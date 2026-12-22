@@ -125,8 +125,11 @@ class Scene:
         d = ImageDraw.Draw(p)
         put(d, (80, 48), song["title"], "#ffffff", 60)
         put(d, (80, 138), f"작곡 {song['model']}   듣고 평가 {song['listener']}   연주 notewright", MIST, 30, False)
-        from_key = f"{round(song['bpm'])} BPM   {song['meter']}박   {s.get('key', song['key'])}"
-        put(d, (1840, 66), from_key, MIST, 34, False, True)
+        fast = song["bpm"] >= 200          # the engine counts eighths there, as on the site
+        pace = song.get("pace") or round(song["bpm"] / (1 if not fast else 2 if song["meter"] % 3 else 3))
+        put(d, (1840, 66), f"{pace} BPM   {'8분의 ' if fast else ''}{song['meter']}박   {s.get('key', song['key'])}", MIST, 34, False, True)
+        if s.get("form"):
+            put(d, (1840, 134), "형식: " + song["form"], BARLEY, 34, True, True)
         self.top, self.high = (560, 280) if s.get("said") else (250, 520)
         self.sheet = None
         if s.get("said"):

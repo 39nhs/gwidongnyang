@@ -6,7 +6,7 @@
 > **지금 공개된 사이트는 그 자리에서 작곡하지 않습니다.** LLM이 악보로 써 둔 36곡(분위기 6가지 × 주인공 악기 6가지) 가운데 적은 말, 레퍼런스에서 잰 값, AI들이 쓴 소리말에 맞는 곡을 고르고, 무엇을 보고 골랐는지 함께 보여 줍니다. 규칙은 [match.js](web/app/match.js)에 있습니다. 작곡실 서버(`runner/app.py`)를 켜고 주소를 저장소 변수 `API_URL`에 넣으면 같은 버튼이 그 자리에서 새 노래를 씁니다.
 
 - **써 보기**: https://39nhs.github.io/gwidongnyang/
-- **시연 영상**: https://youtu.be/2o7m-sCyBjs (3분 58초). 같은 파일이 [docs/demo.mp4](docs/demo.mp4)에도 있습니다.
+- **시연 영상**: https://youtu.be/2o7m-sCyBjs (3분 58초, 아홉 곡이던 때). 36곡으로 늘린 뒤 새로 찍은 영상은 [docs/demo.mp4](docs/demo.mp4)(3분 48초)입니다.
 - **원 저장소**: 이 사이트의 작곡 엔진은 [39nhs/notewright](https://github.com/39nhs/notewright)입니다. 악보를 녹음 악기로 연주하고 소리를 재는 일을 맡으며, 여기서는 고치지 않고 가져다 씁니다.
 
 > **노래 앞에는 음성 워터마크가 붙습니다.** "이 노래는 클로드가 만들었어요. 피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기의 이름을 목소리로 먼저 밝힙니다. AI 표기는 모든 곡에, 악기 표시는 그런 악기를 쓴 곡에 붙습니다. 내려받은 MP3에도 들어 있고, 파일 정보에도 모델과 출처 전체(악기 이름, 만든 사람, 라이선스, 원본 주소)를 적습니다. 규칙은 [greet.py](runner/greet.py)에 있습니다.

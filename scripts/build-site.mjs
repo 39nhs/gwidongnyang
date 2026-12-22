@@ -143,8 +143,8 @@ const SLIDES = [
 <p id="again"><span class="first">GenRank가 매주 새로 측정하면 이 세 곡도 바뀝니다. 받은 노래는 이 기기에 남고, 그 뮤지션에게 새 말이 붙으면 여기서 알려 드립니다.</span></p></div>
 <p class="ways"><button type="button" class="plain" data-go="2">왜 만들었는지 보기</button> <button type="button" class="plain" data-go="5">노래 파일로 고르기</button></p></div>`],
   ['BPM 0번', `<div class="two"><div><h2>AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2>
-<p>${d.weeks.length}주 동안 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 말하고 노래를 시키면 빠르기와 조는 짐작이 됩니다. 그래서 귀동냥은 레퍼런스의 소리를 먼저 잽니다.</p>
-<p class="agree">AI 다섯 곳 이상이 부른 음악가 ${heardOf.length}명 가운데 소리를 두고 다섯 곳 이상의 말이 겹친 사람은 ${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')} ${agreed.length}명뿐입니다.</p>
+<p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 말하고 노래를 시키면 빠르기와 조는 짐작이 됩니다. 그래서 귀동냥은 레퍼런스의 소리를 먼저 잽니다.</p>
+<p class="agree">AI 다섯 곳 이상이 부른 음악가 ${heardOf.length}명 중 소리를 다섯 곳 이상이 같은 말로 설명한 사람은 ${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')} ${agreed.length}명뿐입니다.</p>
 <p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a class="keep" href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
 <figure>${dots}<figcaption>위 그림의 네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div>`],
   ['AI가 한 말', `<div class="two"><div><h2>이 가수의 소리를 AI는 뭐라고 했을까요</h2><p class="hint">장르와 이름을 눌러 보세요. 고른 이름은 레퍼런스 칸에 넣어 둡니다. 여기 없는 이름은 직접 적어도 됩니다.</p>
@@ -238,7 +238,7 @@ page('q/', {
 page('missing/', {
   title: `AI 음악 추천 답 ${num(sumOf('answers'))}편에 BPM은 0번: 귀동냥`, desc: `${bts.name}${josa(bts.name, '은/는')} AI 여섯 곳이 한 주에 ${bts.n}번 불렀지만 소리를 설명한 말은 찾지 못했습니다. ${d.weeks.length}주치 답에서 무엇이 빠졌는지 셌습니다.`,
   card: [`답 ${num(sumOf('answers'))}편에\nBPM은 0번`, `${d.weeks.length}주 동안 AI 음악 추천 답을 셌습니다`],
-  poster: `<h1>AI의 음악 추천 답 ${num(sumOf('answers'))}편에 “BPM”은 한 번도 없었습니다</h1><p class="lead">${d.weeks.length}주 동안 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 이름은 많이 부르지만 어떻게 들리는지는 잘 말하지 않습니다.</p>`,
+  poster: `<h1>AI의 음악 추천 답 ${num(sumOf('answers'))}편에 “BPM”은 한 번도 없었습니다</h1><p class="lead">${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 이름은 많이 부르지만 어떻게 들리는지는 잘 말하지 않습니다.</p>`,
   body: `<section><h2>가장 많이 불렸는데 소리말이 없는 이름</h2><p>${esc(bts.name)}${josa(bts.name, '은/는')} ${day(d.week)} 답에 ${bts.n}번 나왔습니다. 기록, 수상, 인기 이야기는 있지만 어떤 소리인지 설명한 말은 아래 사전으로 찾지 못했습니다.</p>
 <ul class="lines">${missingTop.slice(0, 15).map(a => `<li><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> 답에 ${a.n}번, 소리말 0개 <span class="src">${entity(a.slug, 'GenRank에서 보기')}, ${day(d.week)}</span></li>`).join('')}</ul>
 <p>이 주에 나온 음악가 ${num(d.totals.artists)}명 가운데 ${num(d.totals.noSound)}명이 그렇습니다.</p></section>
