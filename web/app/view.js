@@ -51,7 +51,7 @@ export function saidHtml(a, d, full) {
 
 /** How the song came to be: who wrote, what was read, what was heard, what changed. */
 export function madeHtml(s) {
-  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return h.startsWith('vertexaisearch') ? '읽은 쪽' : h; } catch { return ''; } };
   return `<dl class="made"><dt>작곡</dt><dd>${esc(s.model)}</dd>${s.listener ? `<dt>듣고 평가</dt><dd>${esc(s.listener)}</dd>` : ''}<dt>연주</dt><dd>notewright, 녹음 악기</dd>${s.credits?.length ? `<dt>소리 출처</dt><dd class="credits">${s.credits.map(esc).join('<br>')}</dd>` : ''}</dl>
 ${s.heard?.length ? `<h3>${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul>` : ''}
 ${s.changes?.length ? `<h3>듣고 나서 고친 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}

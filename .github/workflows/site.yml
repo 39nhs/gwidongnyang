@@ -7,7 +7,7 @@ on:
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: site, cancel-in-progress: false }
 env:
-  NOTEWRIGHT_REF: 4382deb
+  NOTEWRIGHT_REF: 4382deb0a1f257ce8d8ada5a2a2d794689698a4b
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: gwidongnyang }
       - uses: actions/checkout@v4
-        with: { repository: 39nhs/notewright, ref: "${{ env.NOTEWRIGHT_REF }}", path: notewright-src, fetch-depth: 0 }
+        with: { repository: 39nhs/notewright, ref: "${{ env.NOTEWRIGHT_REF }}", path: notewright-src }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
