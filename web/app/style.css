@@ -79,6 +79,7 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
 .more { display: flex; flex-wrap: wrap; gap: 0 var(--s4); } .more a { min-height: 44px; display: inline-flex; align-items: center; }
 .fold { border-bottom: 1px solid var(--line); } .fold summary { cursor: pointer; padding: var(--s3) 0; min-height: 48px; } .fold summary h2 { display: inline; font-size: 20px; } .fold[open] { padding-bottom: var(--s4); }
 .news li { display: grid; grid-template-columns: 1fr; } .news li { display: block; } .news .button { display: flex; justify-content: flex-start; margin-top: var(--s1); font-size: 15px; } .news .button::before { content: ""; border-left: 9px solid var(--pine); border-block: 6px solid transparent; margin-right: 10px; }
+.news .button small { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--soft); }
 #again { background: var(--slip); border: 1px solid var(--line); border-radius: 8px; padding: var(--s2) var(--s4); max-width: none; }
 /* 장르를 고르면 그 장르의 이름만 보인다 */
 .tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-top: var(--s2); } .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; min-height: 44px; padding: 6px 2px; font-size: 15px; font-weight: 500; color: var(--soft); } .tabs button[aria-pressed=true] { border-color: var(--pine); color: var(--ink); font-weight: 700; }

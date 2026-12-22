@@ -57,7 +57,7 @@ export const padsHtml = (mood, star) => [['분위기', MOODS, mood, 'mood'], ['�
 export function pickedHtml({ choice, why = '', song, count, artist = null, week = '', example = '', pads = true, at: files }) {
   const signs = choice ? `<p>${esc(reason(choice.mood, MOODS))} → <b>${MOODS[choice.mood.key]}</b></p><p>${esc(reason(choice.star, STARS))} → <b>${STARS[choice.star.key]}</b></p>` : why;
   return `<p role="status"><b>${example ? `“${esc(example)}”이라고 적으면 이 곡이 나옵니다.` : `미리 만들어 둔 ${count}곡 가운데 이 곡을 골랐습니다.`}</b></p>${signs}${artist?.slug && week ? `<p class="src">AI들이 쓴 말의 출처 ${entity(artist.slug, `GenRank ${esc(artist.name)} 쪽`)}, ${day(week)}</p>` : ''}
-<div class="todo"><h3>마음에 들면 이어서</h3><p>주문서를 내 Claude에 붙여 넣으면 이 결로 내 노래를 새로 씁니다. MIDI와 악보로는 음 하나까지 직접 고칩니다.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}</div></div>
+<div class="todo"><h3>마음에 들면 이어서</h3><p>작곡 플러그인을 설치한 Claude Code에 주문서를 붙여 넣으면 이 결로 새 노래를 씁니다. MIDI와 악보로는 음 하나까지 직접 고칩니다.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}</div></div>
 ${pads ? `<div class=\"swap\"><h3>다르게 듣기</h3>${padsHtml(song.mood, song.star)}</div>` : ''}`;
 }
 
@@ -70,7 +70,7 @@ export function madeHtml(s) {
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return h.startsWith('vertexaisearch') ? '읽은 쪽' : h; } catch { return ''; } };
   return `<dl class="made"><dt>작곡</dt><dd>${esc(s.model)}</dd>${s.listener ? `<dt>듣고 평가</dt><dd>${esc(s.listener)}</dd>` : ''}<dt>연주</dt><dd>notewright, 녹음 악기</dd>${s.credits?.length ? `<dt>소리 출처</dt><dd class="credits">${s.credits.map(c => `<span>${credit(c)}</span>`).join(' ')}</dd>` : ''}</dl>
 ${s.heard?.length ? `<div class="noted"><h3>${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul></div>` : ''}
-${s.changes?.length ? `<div><h3>듣고 나서 고친 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+${s.changes?.length ? `<div><h3>듣고 나서 고치거나 그대로 둔 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
 ${s.research?.length ? `<div><h3>쓰기 전에 찾아 읽은 곡</h3><ul class="lines">${s.research.map(r => `<li><b>${esc(r.song)}</b> ${esc(r.learned)} ${host(r.source) ? `<a class="src" href="${esc(r.source)}" rel="nofollow noopener">${esc(host(r.source))}</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }
 
