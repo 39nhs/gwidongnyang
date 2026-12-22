@@ -9,7 +9,7 @@
 - **시연 영상**: [docs/demo.mp4](docs/demo.mp4) (4분쯤, 소리 있음)
 - **원 저장소**: 이 사이트의 작곡 엔진은 [39nhs/notewright](https://github.com/39nhs/notewright)입니다. 악보를 녹음 악기로 연주하고 소리를 재는 일을 맡으며, 여기서는 고치지 않고 가져다 씁니다.
 
-> **노래 앞에는 음성 워터마크가 붙습니다.** "이 노래는 클로드가 만들었어요. 피아노와 드럼은 CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기를 목소리로 먼저 밝힙니다. AI 표기는 모든 곡에, 악기 표시는 그런 악기를 쓴 곡에 붙습니다. 내려받은 MP3에도 들어 있고, 파일 정보에도 모델과 출처 전체를 적습니다. 규칙은 [greet.py](runner/greet.py)에 있습니다.
+> **노래 앞에는 음성 워터마크가 붙습니다.** "이 노래는 클로드가 만들었어요. 피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기의 이름을 목소리로 먼저 밝힙니다. AI 표기는 모든 곡에, 악기 표시는 그런 악기를 쓴 곡에 붙습니다. 내려받은 MP3에도 들어 있고, 파일 정보에도 모델과 출처 전체(악기 이름, 만든 사람, 라이선스, 원본 주소)를 적습니다. 규칙은 [greet.py](runner/greet.py)에 있습니다.
 
 **쓰는 사람과 순간**: AI에게 "이 가수처럼 만들어 줘"라고 부탁하려다 뭐라고 적을지 막힌 사람이, 레퍼런스 곡 하나를 들고 엽니다. 들어 볼 노래와 그대로 붙여 넣을 주문서를 받아 갑니다.
 
@@ -94,7 +94,7 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 
 - AI 답 자료: [GenRank.com](https://www.genrank.com). 문장은 70자까지만 옮기고 원래 쪽으로 이어 줍니다.
 - 작곡 엔진: [notewright](https://github.com/39nhs/notewright) (GPL-3.0, 만든 사람 본인의 것).
-- 녹음 악기: Salamander Grand Piano V3, Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), MuldjordKit, Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 웹에 맞게 줄이고 골라 묶었습니다.
+- 녹음 악기: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), [MuldjordKit](https://github.com/freepats/muldjordkit), Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 웹에 맞게 줄이고 골라 묶었습니다.
 - 안내 목소리: VOICEVOX:四国めたん. 그 밖에 [Pyodide](https://pyodide.org) (MPL-2.0), IBM Plex Sans KR (OFL).
 - 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Code 안의 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. "눈 오는 밤의 막차 창가" 한 곡만 작곡실(`runner/studio.py`)이 Gemini 4 Neon으로 썼습니다. Claude로 작곡실을 끝까지 돌리는 시험은 아직 하지 못했습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
 - 이 저장소는 GPL-3.0입니다.

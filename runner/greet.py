@@ -10,7 +10,9 @@ ENGINE = os.environ.get("VOICEVOX_URL", "http://127.0.0.1:50021")
 VOICE = {"credit": "VOICEVOX:四国めたん", "ko": "시코쿠 메탄", "kana": "シコクメタン、イエヨ", "speaker": 2}
 GAP = 1.4                                                    # silence between the voice and the first note
 MODELS = {"claude": ("클로드가", "クロドゥガ"), "gemini": ("제미나이가", "ジェミナイガ"), "gpt": ("지피티가", "ジピティガ")}
-PARTS = {"piano": ("피아노", "ピアノ"), "drums": ("드럼", "ドゥロム")}
+# CC BY asks for the name of the work, so the voice says it: (what the page shows, what VOICEVOX reads, where the recordings come from, the licence)
+PARTS = {"piano": ("피아노는 Salamander Grand Piano", "ピアノヌン、サラマンド、グレンドゥピアノ", "https://archive.org/details/SalamanderGrandPianoV3", "https://creativecommons.org/licenses/by/3.0/"),
+         "drums": ("드럼은 MuldjordKit", "ドゥロムン、ムルヨルドゥ、キッ", "https://github.com/freepats/muldjordkit", "https://creativecommons.org/licenses/by/4.0/")}
 
 
 def words(model, instruments):
@@ -18,10 +20,8 @@ def words(model, instruments):
     who = next((v for k, v in MODELS.items() if k in model.lower()), ("인공지능이", "インゴンジヌンイ"))
     pack = json.loads((ROOT / "web" / "instruments" / "pack.json").read_text("utf-8"))
     by = [i for i in PARTS if i in instruments and "CC BY" in pack[i]["credit"]]
-    if len(by) == 2:
-        ko, kana = "피아노와 드럼은 CC BY 악기예요", "ピアノワ、ドゥロムン、シシバイ、アッキエヨ"
-    elif by:
-        ko, kana = f"{PARTS[by[0]][0]}{'는' if by[0] == 'piano' else '은'} CC BY 악기예요", f"{PARTS[by[0]][1]}{'ヌン' if by[0] == 'piano' else 'ン'}、シシバイ、アッキエヨ"
+    if by:
+        ko, kana = ", ".join(PARTS[i][0] for i in by) + ", CC BY 악기예요", "、".join(PARTS[i][1] for i in by) + "、シシバイ、アッキエヨ"
     else:
         ko, kana = "녹음한 악기로 연주했어요", "ノグマン、アッキロ、ヨンジュヘッソヨ"
     return f"이 노래는 {who[0]} 만들었어요. {ko}. 저는 {VOICE['ko']}이에요.", f"イ、ノレヌン、{who[1]}、マンドゥロッソヨ。{kana}。チョヌン、{VOICE['kana']}。"
@@ -57,12 +57,19 @@ def credits(instruments):
     return list(dict.fromkeys(pack[i]["credit"] for i in instruments if i in pack))
 
 
+def tag(instruments):
+    """The credits for the file itself: a page can link, a file has to carry the addresses and say what was changed."""
+    pack = json.loads((ROOT / "web" / "instruments" / "pack.json").read_text("utf-8"))
+    links = {pack[i]["credit"]: f"{pack[i]['credit']} {PARTS[i][2]} {PARTS[i][3]}" for i in PARTS if "CC BY" in pack[i]["credit"]}
+    return "; ".join([links.get(c, c) for c in credits(instruments)] + ["악기는 mp3로 줄이고 음역마다 골라 묶어 썼습니다"])
+
+
 def publish(wav, mp3, title, model, instruments):
     """Voice, a pause, then the song, in one MP3, so the credit travels with the file. Says what the page needs to line its picture up."""
     text, kana = words(model, instruments)
-    voice, tags = speak(kana), ["-metadata", f"title={title}", "-metadata", f"artist=귀동냥, {model}", "-metadata", f"comment={'; '.join(credits(instruments) + ([VOICE['credit']]))}"]
+    voice, tags = speak(kana), ["-metadata", f"title={title}", "-metadata", f"artist=귀동냥, {model}", "-metadata", f"comment={tag(instruments)}; {VOICE['credit']}"]
     if not voice:
-        subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(wav), *tags[:-1], f"comment={'; '.join(credits(instruments))}", "-b:a", "192k", str(mp3)], check=True)
+        subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(wav), *tags[:-1], f"comment={tag(instruments)}", "-b:a", "192k", str(mp3)], check=True)
         return {"lead": 0, "greeting": "", "credits": credits(instruments)}
     raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(voice), "-f", "s16le", "-ac", "2", "-ar", "44100", "-"], capture_output=True, check=True).stdout
     lead = len(raw) / 176400 + GAP

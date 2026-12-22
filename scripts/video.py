@@ -248,11 +248,11 @@ class Scene:
             d.rectangle([80, 196, 1840, 258], NIGHT)
             put(d, (80, 204), "노래 앞에는 음성 워터마크가 붙습니다", BARLEY, 34)
             d.rectangle([80, 262, 1840, 524], PAPER)
-            for i, (line, what) in enumerate(zip(re.findall(r"[^.]+\.", song["greeting"]), ("AI가 만들었다는 표기", "사용 표시가 필요한 악기", "목소리 출처: VOICEVOX"))):
-                put(d, (140, 282 + i * 78), f"“{line.strip()}”", INK, 46)
-                put(d, (1780, 292 + i * 78), what, PINE, 32, True, True)
+            for i, (line, what) in enumerate(zip(re.findall(r"[^.]+\.", song["greeting"]), ("AI가 만들었다는 표기", "CC BY 악기 이름", "목소리 출처: VOICEVOX"))):
+                put(d, (120, 286 + i * 78), f"“{line.strip()}”", INK, 40)
+                put(d, (1800, 292 + i * 78), what, PINE, 30, True, True)
             put(d, (self.left, y), "AI 표기는 모든 곡에, 악기 표시는 그런 악기를 쓴 곡에 붙습니다", BARLEY, 26)
-            put(d, (self.left, y + 40), "내려받은 MP3에도 그대로 들어 있습니다", "#ffffff", 28, False)
+            put(d, (self.left, y + 40), "내려받은 MP3에도 들어 있고, 파일 정보에 만든 사람과 원본 주소까지 적습니다", "#ffffff", 28, False)
         elif t >= greet and s.get("fixes"):
             f = s["fixes"][min(len(s["fixes"]) - 1, int((t - greet) / ((s["seconds"] - greet) / len(s["fixes"]))))]
             put(d, (self.left, y), f"나머지는 AI가 맡습니다: {song['listener'].split()[0]}가 듣고 짚은 것을 {song['model'].split()[0]}가 고친 곳", BARLEY, 26)

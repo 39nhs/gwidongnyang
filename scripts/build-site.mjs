@@ -57,7 +57,7 @@ ${tool || body.includes('data-song') ? `<script type="module" src="${up}${APP}/a
 }
 
 const CREDITS = `<p>AI 답 자료 출처: <a href="${GENRANK}">GenRank.com</a>, ${day(d.week)} 측정(방법론 7.2). 답에 이름이 나온 횟수일 뿐 음악의 품질이나 인기 순위가 아닙니다.</p>
-<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: Salamander Grand Piano V3, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), MuldjordKit, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
+<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
 <p>레퍼런스 소리는 이 기기 안에서만 재고 어디로도 보내지 않습니다. <a href="${REPO}">소스와 만든 방법</a></p>`;
 /** The bar under the slides. */
 const turn = names => `<nav id="turn" aria-label="장 넘기기"><button type="button" class="back">이전</button><ol>${names.map((n, i) => `<li><button type="button" class="plain" data-go="${i + 1}">${n}</button></li>`).join('')}</ol><span class="count" aria-live="polite">1 / ${names.length}</span><button type="button" class="next go" form="ask">다음</button></nav>`;
@@ -204,9 +204,9 @@ page('how/', {
 <li><b>AI가 만들었다고 먼저 밝힙니다.</b> 노래 앞의 <a href="#watermark">음성 워터마크</a>가 AI 표기와 악기 출처를 읽습니다.</li></ul></section>
 <section id="watermark"><h2>노래 앞에 붙는 음성 워터마크</h2><p>AI가 만든 노래인지, 어떤 악기를 썼는지 듣는 사람이 바로 알 수 있게 노래 앞에서 목소리로 밝힙니다. ${ready.length}곡 모두에 붙어 있습니다.</p>
 <ul class="lines"><li><b>AI 표기.</b> “이 노래는 클로드가 만들었어요.” 실제로 쓴 모델에 맞춰 바뀌며, 모든 곡에 붙습니다.</li>
-<li><b>악기 사용 표시.</b> “피아노와 드럼은 CC BY 악기예요.” 출처를 밝혀야 쓸 수 있는 악기가 들어간 곡에서, 그 악기만 골라 읽습니다.</li>
+<li><b>악기 사용 표시.</b> “피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요.” 출처를 밝혀야 쓸 수 있는 악기가 들어간 곡에서, 그 악기의 이름을 읽습니다. 만든 사람, 원본 주소, 라이선스는 노래 쪽과 MP3 파일 정보에 적습니다.</li>
 <li><b>목소리 출처.</b> “저는 시코쿠 메탄이에요.” 읽는 목소리는 VOICEVOX:四国めたん입니다.</li></ul>
-<p>내려받은 MP3에도 그대로 들어 있고, 파일 정보에도 모델 이름과 악기 출처 전체를 적어 둡니다. MIDI와 악보에는 소리가 없어 붙지 않습니다. 노래를 올리거나 나눌 때는 노래 쪽에 적힌 출처도 함께 적어 주세요.</p>
+<p>내려받은 MP3에도 그대로 들어 있고, 파일 정보에도 모델 이름과 악기 출처 전체, 원본 주소를 적어 둡니다. MIDI와 악보에는 소리가 없어 붙지 않습니다. 노래를 올리거나 나눌 때는 노래 쪽에 적힌 출처도 함께 적어 주세요.</p>
 <p><a class="button" href="${REPO}/blob/main/runner/greet.py">붙이는 규칙 보기</a></p></section>
 <section><h2>${API ? '작곡실이 닫혀 있을 때' : '지금 버튼을 누르면'}</h2><p>노래 한 곡을 쓰고 듣고 고치는 데는 10분 넘게 걸리고, AI를 부를 서버가 있어야 합니다. ${API ? '작곡실이 닫혀 있으면' : '지금 이 사이트에는 그 서버가 없어서'} 위 순서로 미리 만들어 둔 ${ready.length}곡 가운데 하나가 나옵니다. 분위기 ${Object.keys(MOODS).length}가지(${Object.values(MOODS).join(', ')})와 주인공 악기 ${Object.keys(STARS).length}가지(${Object.values(STARS).join(', ')})를 짝지은 곡들입니다.</p>
 <p>적은 말을 가장 크게 보고, 그다음 레퍼런스에서 잰 값, AI들이 그 가수에게 쓴 소리말 순으로 봅니다. 무엇을 보고 골랐는지 결과에 적어 드립니다.</p><p><a class="button" href="${REPO}/blob/main/web/app/match.js">고르는 규칙 보기</a></p></section>
