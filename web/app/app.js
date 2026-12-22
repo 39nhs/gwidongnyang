@@ -1,8 +1,8 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, reason, MOODS, STARS } from './match.js';
+import { choose, named, MOODS, STARS } from './match.js';
 import { deck } from './deck.js';
-import { saidHtml, madeHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, place } from './view.js';
+import { saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, place } from './view.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -192,17 +192,14 @@ async function follow(id) {
 }
 /* ---------- 미리 만들어 둔 노래 ---------- */
 function answer(body) {
-  const { mood, star } = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard });
-  offer(mood.key, star.key, `<p>${esc(reason(mood, MOODS))} → <b>${MOODS[mood.key]}</b></p><p>${esc(reason(star, STARS))} → <b>${STARS[star.key]}</b></p>${artist?.slug && data ? `<p class="src">AI들이 쓴 말의 출처 ${entity(artist.slug, `GenRank ${esc(artist.name)}`)}, ${day(data.week)}</p>` : ''}`, body);
+  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard });
+  offer(choice.mood.key, choice.star.key, { choice }, body);
 }
 /** One of the finished songs, why it was picked, and the other cases one press away. */
-async function offer(mood, star, why, body) {
+async function offer(mood, star, told, body) {
   const s = ready.find(x => x.mood === mood && x.star === star) || ready.find(x => x.mood === mood) || ready[0];
-  const row = (label, names, now, go) => `<div class="cases" role="group" aria-label="${label}">${Object.entries(names).map(([k, t]) => `<button type="button" data-${go}="${k}" aria-pressed="${k === now}">${t}</button>`).join('')}</div>`;
-  note(work, `<p role="status"><b>미리 만들어 둔 ${ready.length}곡 가운데 이 곡을 골랐습니다.</b></p>${why}<p class="src">방금 새로 작곡한 곡은 아닙니다. 아래에서 분위기나 주인공 악기를 바꿔 들을 수 있습니다.</p>${row('분위기', MOODS, s.mood, 'mood')}${row('주인공 악기', STARS, s.star, 'star')}`, 'busy');
-  const other = (m, t) => offer(m, t, `<p>직접 고른 경우: <b>${MOODS[m]}</b>, <b>${STARS[t]}</b></p>`);
-  for (const b of work.querySelectorAll('[data-mood]')) b.onclick = () => other(b.dataset.mood, s.star);
-  for (const b of work.querySelectorAll('[data-star]')) b.onclick = () => other(s.mood, b.dataset.star);
+  note(work, pickedHtml({ ...told, song: s, count: ready.length, artist, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
+  swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
   history.replaceState(null, '', '#' + s.id);
@@ -211,7 +208,24 @@ async function offer(mood, star, why, body) {
     if (!res.ok) throw new Error(res.status);
     const song = await res.json();
     if (location.hash === '#' + s.id) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
-  } catch { sorry(work, '노래를 받지 못했습니다.', '인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.', () => offer(mood, star, why, body)); }
+  } catch { sorry(work, '노래를 받지 못했습니다.', '인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.', () => offer(mood, star, told, body)); }
+}
+/** The buttons under a picked song: another mood, another instrument, the order sheet. */
+function swaps(s) {
+  const other = (m, t) => offer(m, t, { why: `<p>직접 고른 경우: <b>${MOODS[m]}</b>, <b>${STARS[t]}</b></p>` });
+  const mood = work.querySelector('[data-mood]'), star = work.querySelector('[data-star]');
+  mood.onchange = star.onchange = () => other(mood.value, star.value);
+  work.querySelector('[data-order]').onclick = e => copy(e.target, orderText({ wish: $('#wish').value.trim() || $('#line')?.dataset.example || '', reference: $('#reference').value.trim(), heard, artist, week: data?.week }));
+}
+/** The example in the first HTML becomes a real player before anyone orders. It does not start by itself. */
+async function example() {
+  const s = home && ready.find(x => x.id === work.dataset.example), idle = () => !live && !playing && !$('#s6').classList.contains('got');
+  if (!s || !idle()) return;
+  swaps(s);
+  try {
+    const song = await (await fetch(`${base}songs/${s.id}/song.json`)).json();
+    if (idle()) player($('#player'), { ...song, src: `${base}songs/${s.id}/${song.audio}` });
+  } catch { /* the plain player from the first HTML stays */ }
 }
 let playing, loaded;
 const arrived = new Promise(done => { loaded = done; });      // the artists' words are here, or are not coming
@@ -229,10 +243,16 @@ function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
   if (home) { if (live) toSong(); } else (live ? $('#stage') : work).scrollIntoView({ block: 'start' });
   audio.play().catch(() => {});
 }
+/** What the first screen says to someone who has been here: the last song, and what the AIs have newly said about its reference. */
+function again(s) {
+  const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week;
+  const fresh = !a?.slug ? [] : later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : a.newWords || [];
+  return `<b>지난번에 받은 노래</b> <a href="#${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}에게 이번 주 새로 붙은 말: ${fresh.length ? fresh.map(said).join(' ') : '없음'} ${entity(a.slug, 'GenRank에서 보기')}` : ''}`;
+}
 function mineList() {
   const all = (store.get('songs') || []).filter(s => s.title), el = $('#mine');
   el.hidden = !all.length;
-  if ($('#again') && all[0]) { $('#again').hidden = false; $('#again').innerHTML = `지난번에 받은 노래 <a href="#${esc(all[0].id)}">${esc(all[0].title)}</a>`; }
+  if ($('#again') && all[0]) { $('#again').hidden = false; $('#again').innerHTML = again(all[0]); }
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
     return `<li><a href="#${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, 'GenRank에서 보기')}</p>` : ''}</li>`;
@@ -258,7 +278,7 @@ async function start() {
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
   $('#listen').onclick = listen; $('#file').onclick = () => $('#file-in').click();
   $('#file-in').onchange = e => { const f = e.target.files[0]; if (f) measure(f, f.name.replace(/\.\w+$/, '')); e.target.value = ''; };
-  const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, ''); else if (home && (!id || /^s\d$/.test(id))) { if (deck.on()) deck.go(+id.slice(1) || 1, { push: false }); } else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
+  const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, {}); else if (home && (!id || /^s\d$/.test(id))) { if (deck.on()) deck.go(+id.slice(1) || 1, { push: false }); } else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
   addEventListener('hashchange', open);
   const studio = document.body.dataset.api || !location.hostname.endsWith('.github.io');      // the public pages have no studio to ask
   [live, ready] = await Promise.all([state === 'closed' || !studio ? false : call('hello').then(() => true, () => false), fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).catch(() => [])]);
@@ -284,7 +304,7 @@ async function start() {
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
   };
-  await load(); loaded();
+  await load(); loaded(); example();
 }
 /* ---------- 첫 화면의 장마다 하는 일 ---------- */
 const EXAMPLE = '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.';
@@ -322,6 +342,11 @@ function tutorial() {
   $('#copy').onclick = e => { writeOrder(); copy(e.target, $('#order').textContent); };
   if (deck.on() && deck.now > 3) enter(deck.now);
   for (const b of $$('[data-wish]')) b.onclick = () => { stop(); wish.value = b.dataset.wish; wish.dataset.seeded = 1; $('#seed').hidden = true; draft(); };
+  for (const b of $$('[data-genre]')) b.onclick = () => {
+    for (const o of $$('[data-genre]')) o.setAttribute('aria-pressed', o === b);
+    for (const g of $$('[data-names]')) g.hidden = g.dataset.names !== b.dataset.genre;
+    $(`[data-names="${b.dataset.genre}"] [data-who]`).click();
+  };
   for (const b of $$('[data-who]')) b.onclick = () => {
     if (!data) return;
     for (const o of $$('[data-who]')) o.setAttribute('aria-pressed', o === b);

@@ -13,6 +13,37 @@
 
 **쓰는 사람과 순간**: AI에게 "이 가수처럼 만들어 줘"라고 부탁하려다 뭐라고 적을지 막힌 사람이, 레퍼런스 곡 하나를 들고 엽니다. 들어 볼 노래와 그대로 붙여 넣을 주문서를 받아 갑니다.
 
+## 화면에서 바로 확인하기
+
+첫 HTML에 결과까지 들어 있어, 아무것도 누르지 않아도 읽을 수 있습니다.
+
+| 확인할 것 | 있는 곳 |
+|---|---|
+| 한 줄로 바로 쓰기 | [첫 화면](https://39nhs.github.io/gwidongnyang/)의 "좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요" |
+| 실제 GenRank 자료로 나온 결과 | 첫 화면의 "고른 노래". "루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌"에 고른 곡, 고른 이유, AI들이 루시에게 쓴 말의 출처 |
+| 결과를 보고 할 일 | 같은 자리의 "마음에 들면 이어서": 주문서 복사, MP3, MIDI, 악보 |
+| 다시 올 이유 | 첫 화면의 "이번 주 새로 붙은 말"과 [이번 주 AI가 새로 한 말](https://39nhs.github.io/gwidongnyang/week/). 노래를 받은 뒤 다시 오면 그 뮤지션에게 새로 붙은 말이 첫 화면에 나옵니다 |
+| 여기서 처음 알게 되는 사실 | [AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/): 답 1,580편에 BPM 0번, 다섯 곳 이상이 같은 소리말을 쓴 음악가는 162명 가운데 3명, AI별로 소리를 말한 비율 |
+
+### 자료마다 달린 GenRank 링크
+
+| 우리 화면 | 이어지는 GenRank 쪽 |
+|---|---|
+| 첫 화면, 자료 출처 | [카테고리 content-music-ballad](https://www.genrank.com/ko-kr/c/content-music-ballad) |
+| [루시](https://39nhs.github.io/gwidongnyang/a/%EB%A3%A8%EC%8B%9C/) 등 가수별 쪽 | [브랜드 루시](https://www.genrank.com/ko-kr/e/%EB%A3%A8%EC%8B%9C), 인용한 문장마다 그 질문 쪽 |
+| [록 음악 질문](https://39nhs.github.io/gwidongnyang/q/music-rock-best-general-2/) 등 질문별 쪽 | [질문 music-rock-best-general-2](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), 이름마다 브랜드 쪽 |
+| 가수 목록, 이번 주 새로 붙은 말, 소리말 없는 이름 | 이름마다 브랜드 쪽 |
+
+링크를 만드는 곳은 [view.js](web/app/view.js)의 `entity`, `question`, `category` 셋이고, 출처 옆에는 측정 주를 함께 적습니다.
+
+## 음악 생성 AI 없이, LLM API만으로 작곡 서비스를
+
+음악 생성 전용 모델을 쓰지 않습니다. LLM이 음과 박자, 악기를 **악보(JSON)**로 쓰면 notewright가 녹음된 악기로 연주합니다. 그래서 LLM을 부를 수 있으면 작곡 서비스를 만들 수 있고, 결과는 MP3만이 아니라 고칠 수 있는 악보로 남습니다.
+
+- **부르는 곳**: [studio.py](runner/studio.py)의 `ask_anthropic`(Anthropic API)과 `ask_command`(명령줄). 쓰기 → 연주 → 듣기 → 고쳐 쓰기를 한 번에 잇습니다.
+- **모델 바꾸기**: [routes.json](runner/routes.json)에 한 줄을 더합니다.
+- **웹 서비스로 열기**: [app.py](runner/app.py)를 켜고 저장소 변수 `API_URL`에 주소를 넣으면, 사이트의 같은 버튼이 그 자리에서 새 노래를 씁니다.
+
 ## 무엇이 다른가
 
 | | 귀동냥의 노래 |
@@ -29,7 +60,7 @@ MIDI를 주는 서비스가 귀동냥뿐인 것은 아닙니다. [Suno Studio](h
 
 | 휴대폰 세로 375×812 (아래로 읽기) | PC 1280×720 (한 장씩 넘기기) |
 |---|---|
-| <img src="docs/phone.png" width="240" alt="세로 휴대폰에서 고른 노래와 고른 이유"> | <img src="docs/desktop.png" width="560" alt="PC에서 고른 노래와 고른 이유"><br>휴대폰 가로 740×340 (PC와 같게)<br><img src="docs/sideways.png" width="480" alt="가로 휴대폰에서 고른 노래와 고른 이유"> |
+| <img src="docs/phone-first.png" width="240" alt="세로 휴대폰 첫 화면: 한 줄 칸과 이번 주 새로 붙은 말"><br><img src="docs/phone.png" width="240" alt="세로 휴대폰에서 고른 노래"> | <img src="docs/desktop.png" width="560" alt="PC에서 고른 노래와 고른 이유"><br>휴대폰 가로 740×340 (PC와 같게)<br><img src="docs/sideways.png" width="480" alt="가로 휴대폰에서 고른 노래와 고른 이유"> |
 
 첫 화면은 8장입니다: 시작, BPM 0번, AI가 한 말, 느낌, 레퍼런스, 노래, 만든 과정, 직접 만들기. 가로 화면에서는 "다음", 방향키, 옆으로 밀기로 넘기고, 세로 휴대폰에서는 같은 내용을 아래로 읽습니다. 화면을 돌려도 적은 내용과 보던 자리가 남습니다([deck.js](web/app/deck.js)). "다음"만 눌러도 예시가 적히고 노래까지 이어집니다. 첫 장의 한 줄 칸에 "루시 노래처럼 …"이라고 적으면 문장 속 뮤지션을 알아듣고(`named`, [match.js](web/app/match.js)) 바로 노래로 갑니다. 다시 오면 지난번에 받은 노래가 첫 장에 보입니다.
 
@@ -42,9 +73,9 @@ python runner/app.py                                      # http://127.0.0.1:876
 ```
 
 - **쓰는 GenRank API**: `/api/v2`의 `/runs`, `/models`, `/categories/content-music/questions`, `/questions/results`, `/questions/{slug}/results?week=`. 부르는 곳은 [fetch-genrank.mjs](scripts/fetch-genrank.mjs), [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs) 둘뿐입니다.
-- **주간 갱신**: [site.yml](.github/workflows/site.yml)이 월요일마다 새 주를 받아 다시 만듭니다. 저장한 노래의 가수에게 새 소리말이 붙으면 "내가 받은 노래"에 표시합니다.
+- **주간 갱신**: [site.yml](.github/workflows/site.yml)의 `schedule: cron "30 1 * * 1"`이 월요일 오전 10시 30분(한국 시간)에 돕니다. 새 주가 있으면 `fetch-genrank.mjs` → `fetch-past-weeks.mjs` → `derive.py` 순서로 받아 `data/`에 저장하고 모든 쪽을 다시 만듭니다. 방문자는 저장한 자료만 읽습니다.
 - **키**: GitHub Secret이나 이 컴퓨터의 암호화된 파일에만 둡니다([set-key.ps1](scripts/set-key.ps1)). 화면이 받는 파일에는 키도 AI 답 원문도 없습니다.
-- **안내 화면**: 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실이 닫혔을 때)를 붙이면 볼 수 있습니다. 코드는 [app.js](web/app/app.js)의 `start()`.
+- **안내 화면**: 빈 결과, 느린 응답, 받지 못한 자료, 오래된 자료를 화면에서 알려 줍니다. 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실이 닫혔을 때)를 붙이면 볼 수 있습니다. 코드는 [app.js](web/app/app.js)의 `start()`.
 
 ## 내 Claude에서 직접 만들기
 
@@ -86,9 +117,12 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 ## 화면
 
 - 노래를 고르면 넣은 느낌, 레퍼런스에서 잰 값, GenRank 답의 소리말을 한 글로 묶은 주문서가 나옵니다. 복사해서 내 Claude에 붙여 넣으면 됩니다(`orderText`, [view.js](web/app/view.js)).
-- 디자인 토큰(색, 글꼴, 간격)은 [style.css](web/app/style.css) 맨 위 `:root`에, 반응형 규칙(640px, 960px)은 맨 아래에 있습니다.
-- 본문 글자 대비 13:1, 버튼 6.4:1입니다.
-- 가수별 `/a/…/`, 질문별 `/q/…/`, 노래별 `/songs/…/` 주소는 처음 받는 HTML에 본문이 들어 있고, 제목, 설명, 공유 그림이 쪽마다 다릅니다.
+- **정보의 순서**: 적는 칸 → 고른 노래와 이유 → 이어서 할 일 → 만든 과정. 자료의 출처는 언제나 그 자료 바로 아래에 둡니다.
+- **색**: 바탕은 옅은 녹회색, 누를 것은 솔잎색 하나, AI가 쓴 말에만 보리색 밑줄, 연주 화면만 짙은 청록입니다. 그라데이션 배경, 이모지, 카드 격자는 쓰지 않습니다.
+- **휴대폰**: 세로(375×812)에서는 한 줄로 읽고, 가로(740×340)에서는 위쪽 줄을 접어 8장이 모두 스크롤 없이 들어갑니다. 누르는 곳은 40px 이상, 입력 글자는 16px 이상이라 눌러도 화면이 확대되지 않습니다.
+- **글자**: IBM Plex Sans KR 한 가지. 본문 대비 13:1, 버튼 6.4:1입니다.
+- 토큰(색, 글꼴, 간격)은 [style.css](web/app/style.css) 맨 위 `:root`에, 화면 크기별 규칙은 맨 아래에 있습니다.
+- 가수 305쪽(`/a/루시/`), 질문 61쪽(`/q/music-rock-best-general-2/`), 노래별 쪽(`/songs/after-rain/`)이 따로 열립니다. 처음 받는 HTML에 본문이 들어 있고 `<title>`, `description`, `og:image`가 쪽마다 다릅니다. 만드는 곳은 [build-site.mjs](scripts/build-site.mjs)의 `page()`와 [og.py](scripts/og.py)입니다.
 
 ## 출처와 AI를 쓴 범위
 

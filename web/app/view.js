@@ -1,9 +1,14 @@
 // Pieces of HTML made both when the site is built (so search engines and slow phones get the words at once) and in the page.
+import { reason, MOODS, STARS } from './match.js';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 const at = (kind, slug) => `${GENRANK}/${kind}/${encodeURIComponent(slug)}`;
 export const entity = (slug, text) => `<a href="${at('e', slug)}">${text}</a>`;
 export const question = (slug, text) => `<a href="${at('q', slug)}">${text}</a>`;
+/** The address of a GenRank page as people read it, so the source is plain even on paper. */
+export const address = (kind, slug) => `<span class="addr"> (genrank.com/ko-kr/${kind}/${esc(slug)})</span>`;
+export const MUSIC = 'content-music-ballad';
+export const category = text => `<a href="${at('c', MUSIC)}">${text}</a>`;
 export const day = week => { const [y, m, d] = week.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주`; };
 export const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** 은/는, 이/가, 을/를 after a word in any script. */
@@ -41,12 +46,21 @@ const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력'
 /** What the six AIs wrote about how this artist sounds, and what they left out. */
 export function saidHtml(a, d, full) {
   if (!a) return '';
-  const src = `<span class="src">출처 ${a.slug ? entity(a.slug, `GenRank ${esc(a.name)}`) : `<a href="${GENRANK}">GenRank.com</a>`}, ${day(d.week)}</span>`;
+  const src = `<span class="src">출처 ${a.slug ? `${entity(a.slug, `GenRank ${esc(a.name)} 쪽`)}${address('e', a.slug)}` : category('GenRank.com 음악 카테고리')}, ${day(d.week)}</span>`;
   if (!a.slug) return `<p>${esc(a.name)}${josa(a.name, '은/는')} 음악 추천 질문 ${d.questions}개의 AI 답에 나오지 않았습니다. 노래 파일을 함께 넣으면 소리를 재서 씁니다. ${src}</p>`;
   const words = a.words || [];
   const line = words.length ? `AI들이 ${esc(a.name)}의 소리에 쓴 말은 ${words.slice(0, full ? 10 : 5).map(w => said(w[0])).join(' ')} 입니다.${words.every(w => VAGUE.has(w[0])) ? ' 어떤 소리인지는 이 말만으로 알 수 없습니다.' : ''} BPM을 적은 답은 없었습니다.`
     : `AI들의 답 ${d.answers}편에서 ${esc(a.name)}${josa(a.name, '을/를')} ${a.n ? `${a.n}번 불렀지만` : '불렀지만'} 소리를 설명한 말은 찾지 못했습니다.`;
-  return `<p>${line} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, '질문 보기')}</span></li>`).join('')}</ul>` : ''}`;
+  return `<p>${line} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, 'GenRank에서 이 질문 보기')}</span></li>`).join('')}</ul>` : ''}`;
+}
+
+/** Which finished song answered, what it was picked from, and what to do with it next. Built into the first HTML with an example, and again for every order. */
+export function pickedHtml({ choice, why = '', song, count, artist = null, week = '', example = '', at: files }) {
+  const menu = (label, names, now, go) => `<label>${label}<select data-${go}>${Object.entries(names).map(([k, t]) => `<option value="${k}"${k === now ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  const signs = choice ? `<p>${esc(reason(choice.mood, MOODS))} → <b>${MOODS[choice.mood.key]}</b></p><p>${esc(reason(choice.star, STARS))} → <b>${STARS[choice.star.key]}</b></p>` : why;
+  return `<p role="status"><b>${example ? `“${esc(example)}”이라고 적으면 이 곡이 나옵니다.` : `미리 만들어 둔 ${count}곡 가운데 이 곡을 골랐습니다.`}</b></p>${signs}${artist?.slug && week ? `<p class="src">AI들이 쓴 말의 출처 ${entity(artist.slug, `GenRank ${esc(artist.name)} 쪽`)}, ${day(week)}</p>` : ''}
+<div class="todo"><h3>마음에 들면 이어서</h3><p>주문서를 내 Claude에 붙여 넣으면 이 결로 내 노래를 새로 씁니다. MIDI와 악보로는 음 하나까지 직접 고칩니다.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}</div></div>
+<div class="swap"><h3>다르게 듣기</h3><div class="menus">${menu('분위기', MOODS, song.mood, 'mood')}${menu('주인공 악기', STARS, song.star, 'star')}</div><p class="src">방금 새로 작곡한 곡은 아닙니다. 미리 만들어 둔 ${count}곡에서 고릅니다.</p></div>`;
 }
 
 /** CC BY recordings link to where they come from and to their licence. */
