@@ -25,7 +25,7 @@ export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
   where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${esc(s.bpm)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${esc(s.meter)}박</span><span>${clock(s.seconds)}</span></p>
-<canvas role="img" aria-label="음표 그림. 누르면 그 자리부터 들립니다"></canvas>${s.greeting ? `<p class="greeting">${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
+<canvas role="img" aria-label="음표 그림. 누르면 그 자리부터 들립니다"></canvas>${s.greeting ? `<p class="greeting"><b>노래 앞 음성 워터마크</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
   where.append(audio);
   const canvas = where.querySelector('canvas'), g = canvas.getContext('2d');
   let still;

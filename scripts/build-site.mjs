@@ -105,7 +105,7 @@ const SLIDES = [
 <p id="seed" class="src" hidden>예시를 적어 두었습니다. 지우고 마음대로 바꿔도 됩니다.</p><p class="pick">이런 말도 됩니다</p><div class="cases tall">${WISHES.map(w => `<button type="button" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</div>`],
   ['레퍼런스', `<form id="ask"><h2><label for="reference">비슷한 결의 곡이 있나요</label></h2><p>노래 파일을 넣으면 이 기기 안에서 빠르기와 조를 잽니다. 이름만 적어도 됩니다.</p>${refField()}<div id="tell" hidden></div><div id="data-note" hidden></div><button class="go order" type="submit">노래 만들기</button>${readyNote}</form>`, '노래 만들기'],
   ['노래', `<h2>고른 노래</h2><p class="none">아직 고른 노래가 없습니다. <button type="button" class="plain" data-go="5">레퍼런스로 돌아가기</button></p><div class="result"><div id="stage" hidden><div class="stage" id="player"></div></div><div id="work" hidden></div></div>`],
-  ['만든 과정', `<h2 id="how-title">이 노래들이 만들어진 순서</h2><div id="made"><ol class="flow"><li><b>조사하고 씁니다</b> Claude Opus 5.6이 참고곡을 골라 찾아 읽고 새 노래를 악보로 씁니다.</li><li><b>연주합니다</b> notewright가 녹음 악기로 연주합니다.</li><li><b>듣습니다</b> Gemini 4 Neon이 처음부터 끝까지 듣고 몇 초에 무엇이 약한지 적습니다.</li><li><b>고칩니다</b> Claude가 맞는 지적만 골라 고칩니다.</li></ol><p>노래를 고르면 이 자리에 그 곡의 주문서와 고친 곳이 나옵니다.</p></div><div class="row" id="files"></div>${fixForm}`],
+  ['만든 과정', `<h2 id="how-title">이 노래들이 만들어진 순서</h2><div id="made"><ol class="flow"><li><b>조사하고 씁니다</b> Claude Opus 5.6이 참고곡을 골라 찾아 읽고 새 노래를 악보로 씁니다.</li><li><b>연주합니다</b> notewright가 녹음 악기로 연주합니다.</li><li><b>듣습니다</b> Gemini 4 Neon이 처음부터 끝까지 듣고 몇 초에 무엇이 약한지 적습니다.</li><li><b>고칩니다</b> Claude가 맞는 지적만 골라 고칩니다.</li><li><b>워터마크를 붙입니다</b> 노래 앞에서 AI가 만들었다는 것과 출처를 밝혀야 하는 악기를 목소리로 알립니다.</li></ol><p>노래를 고르면 이 자리에 그 곡의 주문서와 고친 곳이 나옵니다.</p></div><div class="row" id="files"></div>${fixForm}`],
   ['직접 만들기', `<div class="two"><div><h2>내 Claude에서 새로 만들려면</h2><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
 <pre class="code">/plugin marketplace add 39nhs/notewright
 /plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 느낌이나 레퍼런스를 넣으면 그 내용으로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.', artist: DEFAULT, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></div>
@@ -195,7 +195,13 @@ page('how/', {
 <li><b>연주한다.</b> 작곡 엔진 notewright가 녹음 악기 9종으로 연주합니다. 악보가 틀리면 오류를 돌려주어 고치게 합니다.</li>
 <li><b>듣는다.</b> Gemini가 완성된 소리를 처음부터 끝까지 듣고, 몇 초에 무엇이 약한지 적습니다.</li>
 <li><b>고친다.</b> 다시 Claude가 맞는 지적만 골라 고칩니다. 무엇을 듣고 무엇을 고쳤는지 노래마다 남깁니다.</li>
-<li><b>출처를 읽고 시작한다.</b> 노래는 가사 없이 악기로만 만듭니다. 시작하기 전에 VOICEVOX의 시코쿠 메탄이 누가 만들었고 어떤 악기에 출처 표시가 필요한지 말하고, 잠깐 쉰 뒤 노래가 나옵니다.</li></ul></section>
+<li><b>음성 워터마크를 붙인다.</b> 노래는 가사 없이 악기로만 만듭니다. 시작하기 전에 어떤 AI가 만들었는지, 어떤 악기에 출처 표시가 필요한지 목소리로 알립니다.</li></ul></section>
+<section id="watermark"><h2>노래 앞에 붙는 음성 워터마크</h2><p>AI가 만든 노래인지, 어떤 악기를 썼는지 듣는 사람이 바로 알 수 있게 노래 앞에서 목소리로 밝힙니다. ${ready.length}곡 모두에 붙어 있습니다.</p>
+<ul class="lines"><li><b>AI 표기.</b> “이 노래는 클로드가 만들었어요.” 실제로 쓴 모델에 맞춰 바뀌며, 모든 곡에 붙습니다.</li>
+<li><b>악기 사용 표시.</b> “피아노와 드럼은 CC BY 악기예요.” 출처를 밝혀야 쓸 수 있는 악기가 들어간 곡에서, 그 악기만 골라 읽습니다.</li>
+<li><b>목소리 출처.</b> “저는 시코쿠 메탄이에요.” 읽는 목소리는 VOICEVOX:四国めたん입니다.</li></ul>
+<p>내려받은 MP3에도 그대로 들어 있고, 파일 정보에도 모델 이름과 악기 출처 전체를 적어 둡니다. MIDI와 악보에는 소리가 없어 붙지 않습니다. 노래를 올리거나 나눌 때는 노래 쪽에 적힌 출처도 함께 적어 주세요.</p>
+<p><a class="button" href="${REPO}/blob/main/runner/greet.py">붙이는 규칙 보기</a></p></section>
 <section><h2>${API ? '작곡실이 닫혀 있을 때' : '지금 버튼을 누르면'}</h2><p>노래 한 곡을 쓰고 듣고 고치는 데는 10분 넘게 걸리고, AI를 부를 서버가 있어야 합니다. ${API ? '작곡실이 닫혀 있으면' : '지금 이 사이트에는 그 서버가 없어서'} 위 순서로 미리 만들어 둔 ${ready.length}곡 가운데 하나가 나옵니다. 분위기 ${Object.keys(MOODS).length}가지(${Object.values(MOODS).join(', ')})와 주인공 악기 ${Object.keys(STARS).length}가지(${Object.values(STARS).join(', ')})를 짝지은 곡들입니다.</p>
 <p>적은 말을 가장 크게 보고, 그다음 레퍼런스에서 잰 값, AI들이 그 가수에게 쓴 소리말 순으로 봅니다. 무엇을 보고 골랐는지 결과에 적어 드립니다.</p><p><a class="button" href="${REPO}/blob/main/web/app/match.js">고르는 규칙 보기</a></p></section>
 <section id="plugin"><h2>내 Claude에서 직접 만들려면</h2><p>이 사이트의 노래는 공개된 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>의 엔진으로 만들었습니다. Claude Code에 설치하면 간단한 설정 뒤에 같은 방식으로 새 노래를 만들 수 있습니다.</p>
@@ -204,7 +210,7 @@ page('how/', {
 /plugin install notewright@notewright</pre></li>
 <li>이렇게 부탁합니다.<pre class="code">비 그친 뒤 자전거 타고 나가는 느낌으로 1분 30초짜리 노래를 만들어 줘.
 레퍼런스는 이 폴더의 song.mp3야. 빠르기와 조를 재고, 참고곡을 찾아 읽은 뒤에 써 줘.</pre></li></ol>
-<p>재기, 조사, 작곡, 연주, 고치기는 Claude와 플러그인이 합니다. Gemini가 듣는 단계는 플러그인에 없어서 따로 연결해야 하며, 없으면 Claude가 잰 숫자를 보고 고칩니다. 노래 앞의 출처 안내 목소리도 이 사이트에만 있습니다. 쓰는 모델과 악기에 따라 결과는 달라집니다.</p>
+<p>재기, 조사, 작곡, 연주, 고치기는 Claude와 플러그인이 합니다. Gemini가 듣는 단계는 플러그인에 없어서 따로 연결해야 하며, 없으면 Claude가 잰 숫자를 보고 고칩니다. 노래 앞의 음성 워터마크도 이 사이트에만 있으니, 플러그인으로 만든 노래를 나눌 때는 AI 표기와 악기 출처를 직접 적어 주세요. 쓰는 모델과 악기에 따라 결과는 달라집니다.</p>
 <p><a class="button" href="https://github.com/39nhs/notewright#설치">설치 방법 자세히 보기</a></p></section>
 <section><h2>더 좋은 모델이 나오면</h2><p>누가 무엇을 맡는지는 파일 하나에 순서대로 적혀 있습니다. 위에서부터 지금 부를 수 있는 첫 모델이 맡으므로, 새 모델은 한 줄만 더하면 됩니다.</p><p>없는 악기를 GPT가 듣고 만드는 단계도 자리를 만들어 두었습니다. 아직 시험하지 못해 꺼 두었고, 그동안 없는 악기는 가장 가까운 녹음 악기로 연주합니다.</p><p><a class="button" href="${REPO}/blob/main/runner/routes.json">모델 순서 보기</a></p></section>
 <section><h2>지키는 것</h2><p>레퍼런스의 선율, 가사, 리프를 옮기지 않습니다. 결만 닮은 새 곡을 씁니다. 그래도 우연히 닮은 곳이 있을 수 있으니, 공개하기 전에 한 번 들어 보세요.</p></section>`,
