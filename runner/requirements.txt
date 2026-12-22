@@ -1,0 +1,4 @@
+anthropic>=2.24
+imageio-ffmpeg
+numpy
+scipy

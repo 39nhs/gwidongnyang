@@ -1,0 +1,13 @@
+{
+ "compose": [
+  {"name": "Claude Opus 5.6", "kind": "anthropic", "model": "claude-opus-5-6", "effort": "xhigh"},
+  {"name": "Claude Opus 5.6", "kind": "command", "run": ["claude", "-p", "--model", "claude-opus-5-6", "--effort", "xhigh", "--allowedTools", "WebSearch,WebFetch"], "stdin": true},
+  {"name": "Gemini 4 Neon", "kind": "command", "run": ["%LOCALAPPDATA%\\agy\\bin\\agy.exe", "-p", "{prompt}", "--output-format", "json", "--print-timeout", "10m", "--model", "gemini-4-neon-medium"]}
+ ],
+ "listen": [
+  {"name": "Gemini 4 Neon", "run": ["%LOCALAPPDATA%\\agy\\bin\\agy.exe", "-p", "{prompt}", "--output-format", "json", "--print-timeout", "6m", "--model", "gemini-4-neon-medium"]}
+ ],
+ "instrument": [
+  {"name": "GPT-6.3 Astra", "off": true, "why": "아직 시험하지 않음: 부를 수 있는 GPT 계정이 없어 꺼 두었습니다. 켜기 전에 실제로 소리를 듣고 악기를 만드는지 먼저 확인합니다."}
+ ]
+}

@@ -1,0 +1,54 @@
+# Every Monday: read the new GenRank week, derive, build, publish. On a push: build and publish only.
+name: site
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: "30 1 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+env:
+  NOTEWRIGHT_REF: 4382deb
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: gwidongnyang }
+      - uses: actions/checkout@v4
+        with: { repository: 39nhs/notewright, ref: "${{ env.NOTEWRIGHT_REF }}", path: notewright-src, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: New GenRank week
+        if: github.event_name != 'push'
+        working-directory: gwidongnyang
+        env: { GENRANK_API_KEY: "${{ secrets.GENRANK_API_KEY }}" }
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then echo "::warning::GENRANK_API_KEY is not set, keeping the last week"; exit 0; fi
+          node scripts/fetch-genrank.mjs
+          GENRANK_PER_MINUTE=20 node scripts/fetch-past-weeks.mjs 3
+          python scripts/derive.py
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data && (git diff --cached --quiet || (git commit -m "data: new GenRank week" && git push))
+      - name: Engine
+        working-directory: gwidongnyang/engine-web
+        run: dotnet publish -c Release -o out
+      - name: Pages
+        working-directory: gwidongnyang
+        env: { API_URL: "${{ vars.API_URL }}" }
+        run: |
+          sudo apt-get install -y -q fonts-noto-cjk && pip install -q pillow
+          node scripts/build-site.mjs && python scripts/og.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: gwidongnyang/site }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

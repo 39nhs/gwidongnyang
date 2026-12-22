@@ -1,0 +1,9 @@
+.env*
+*.key
+node_modules/
+engine-web/bin/
+engine-web/obj/
+engine-web/out/
+site/
+work/
+__pycache__/

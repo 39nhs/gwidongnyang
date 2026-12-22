@@ -1,0 +1,188 @@
+"""Turns one week of GenRank answers (work/raw/<week>) into the small derived file the site uses (data/derived.json).
+
+What is kept: who was named by which AI, how often, which words about *sound* were used for them, and one short excerpt each.
+The answers themselves stay in work/ and are never published."""
+import json, re, sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "work" / "raw"
+
+# word shown on the site -> what counts as that word
+SOUND = {
+ "소리 재료": {
+  "바이올린": r"바이올린|violin", "기타": r"(?<![가-힣])기타(?=[가-힣]{0,3}[ ,.리사연톤])(?! (?:등|국내|밴드|음악|추천|아티스트|가수))|일렉트릭 기타|통기타|guitar",
+  "베이스": r"베이스(?!볼)|\bbass\b", "드럼": r"드럼|\bdrum", "피아노": r"피아노|piano", "건반": r"건반|키보드|오르간",
+  "신스": r"신스|신디사이저|synth", "브라스": r"브라스|트럼펫|색소폰|관악", "현악": r"현악|스트링|첼로|오케스트라", "국악기": r"국악기|거문고|가야금|해금|대금|판소리",
+  "샘플": r"샘플링|샘플을", "808": r"\b808\b"},
+ "목소리": {
+  "허스키": r"허스키", "미성": r"미성", "고음": r"고음", "저음": r"저음", "가성": r"가성|팔세토|falsetto", "음색": r"음색|보이스|목소리",
+  "가창력": r"가창력|성량", "화음": r"화음|하모니", "오토튠": r"오토튠|auto-?tune", "랩": r"래핑|랩 스타일|플로우|딜리버리"},
+ "움직임": {
+  "빠르기": r"템포|\bbpm\b|빠르기", "그루브": r"그루브|groov", "리듬": r"리듬|비트감|박자|엇박", "리프": r"리프|\briff", "멜로디": r"멜로디|선율|훅이|훅을"},
+ "질감": {
+  "청량": r"청량|시원한", "몽환": r"몽환|드리미|dreamy", "사이키델릭": r"사이키델릭|싸이키|싸이델릭|psychedel", "빈티지": r"빈티지|레트로|복고", "거친 소리": r"거친|날것|거칠|로파이|lo-?fi|디스토션",
+  "어쿠스틱": r"어쿠스틱|acoustic", "따뜻함": r"따뜻|포근", "강렬함": r"강렬|파워풀|폭발적인? (?:가창|보컬|사운드|고음|에너지|연주|라이브)|폭발력", "서정": r"서정|애절", "경쾌함": r"경쾌|업템포", "웅장함": r"웅장|장대", "미니멀": r"미니멀"},
+}
+RX = {w: re.compile(p, re.I) for g in SOUND.values() for w, p in g.items()}
+GROUP = {w: g for g, ws in SOUND.items() for w in ws}
+# A number or a name a player could act on: what a brief for a song needs.
+EXACT = re.compile(r"\d{2,3}\s?bpm|분당 \d+|(?:[A-G][#♭b]?|[가-사]) ?(?:장조|단조|메이저 키|마이너 키)|\d/\d ?박|코드 진행|[IVi]+[-–][IVi]+", re.I)
+CLEAN = re.compile(r"\*\*|__|`|<[^>]+>|\[강조 표시 (?:시작|끝)\]|\(\[[^\]]*\]\([^)]*\)\)|\[\d+(?:, ?\d+)*\]")
+LINK = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+BULLET = re.compile(r"^\s*(?:[-*•|]|\d+[.)])\s*")
+
+
+def tidy(line):
+    line = LINK.sub(r"\1", CLEAN.sub("", line))
+    return re.sub(r"\s+", " ", re.sub(r"^[#>\s|*•-]+|[|\s]+$", "", line)).strip()
+
+
+def aliases(text, name):
+    """Other spellings the answer itself gives next to the name: "실리카겔 (Silica Gel)", "BTS(방탄소년단)"."""
+    base = re.sub(r"\s*\([^)]*\)", "", name).strip() or name
+    found = {name, base} | set(re.findall(r"\(([^)]*)\)", name))
+    for a in re.findall(re.escape(base) + r"\**\s*\(([^)\d]{2,30})\)", text):
+        found.add(a.split(",")[0].strip())
+    for a in re.findall(r"([A-Za-z가-힣0-9.&' ]{2,24}?)\**\s*\(" + re.escape(base) + r"\)", text):
+        found.add(a.strip())
+    return {a for a in found if len(a) > 1 and not re.search(r"그룹|가수|밴드|멤버|출신|보컬|피처링", a)} | {name}
+
+
+def blocks(text, names):
+    """(artist id, sentence) pairs; names maps every spelling to its artist: sentences about exactly one artist, and the bullets under a heading that names one."""
+    current = None
+    for raw in text.splitlines():
+        line = tidy(raw)
+        if not line:
+            continue
+        heading = raw.lstrip().startswith("#") or (len(line) < 45 and not re.search(r"[.!?다요]$", line))
+        if re.search(r"https?://|^출처|^\[?\d+\]? ?\[", line):
+            continue
+        spelled = [a for a in names if a in line]
+        spelled = [a for a in spelled if not any(a != b and a in b for b in spelled)]
+        here = list(dict.fromkeys(names[a] for a in spelled))
+        if len(here) == 1:
+            current = here[0]
+            yield current, line
+        elif len(here) > 1:
+            current = None
+            for sentence in re.split(r"(?<=[.!?])\s+", line):
+                one = list(dict.fromkeys(names[a] for a in spelled if a in sentence))
+                if len(one) == 1:
+                    yield one[0], sentence
+        elif heading:
+            current = None
+        elif current and (BULLET.match(raw) or raw[:1] in " \t"):
+            yield current, line
+
+
+def excerpt(sentence, word):
+    """At most 70 characters around the word: enough to show the claim, not to replace the answer."""
+    m = RX[word].search(sentence)
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+| \| ", sentence)]
+    for p in parts:
+        if RX[word].search(p):
+            sentence, m = p, RX[word].search(p)
+            break
+    if len(sentence) <= 70:
+        return sentence
+    a = max(0, m.start() - 34)
+    b = min(len(sentence), a + 68)
+    a = 0 if a == 0 else sentence.find(" ", a) + 1
+    b = len(sentence) if b == len(sentence) else sentence.rfind(" ", a, b)
+    return ("…" if a else "") + sentence[a:b] + ("…" if b < len(sentence) else "")
+
+
+def derive(week):
+    raw = RAW / week
+    results = [r for f in sorted(raw.glob("results-*.json")) for r in json.loads(f.read_text("utf-8"))["results"]]
+    models = json.loads((raw / "models.json").read_text("utf-8"))["models"]
+    order = [m["model_id"] for m in models]
+    artists, questions, totals = {}, [], Counter()
+    said = defaultdict(lambda: defaultdict(set))
+    quotes = defaultdict(dict)
+    for r in results:
+        q = {"slug": r["question"]["slug"], "text": r["question"]["text"], "named": Counter(), "sound": Counter(), "answers": 0}
+        for a in r["responses"]:
+            if a["status"] != "ok" or not a.get("response_text"):
+                continue
+            q["answers"] += 1
+            if a["model_id"] not in order:                   # an AI measured only in an earlier week
+                order.append(a["model_id"])
+            m, text = order.index(a["model_id"]), a["response_text"]
+            totals["answers"] += 1
+            totals["characters"] += len(text)
+            totals["exact"] += len(EXACT.findall(text))
+            totals["bpm"] += len(re.findall(r"\bbpm\b", text, re.I))
+            by_name = {}
+            for e in a["entities"]:
+                x = artists.setdefault(e["id"], {"slug": e["slug"], "name": e["name"], "by": defaultdict(set)})
+                x["by"][m].add(q["slug"])
+                q["named"][e["id"]] += 1
+                by_name.update({a: e["id"] for a in aliases(text, e["name"])})
+            for who, sentence in blocks(text, by_name):
+                totals["sentences"] += 1
+                body = sentence
+                for a, i in by_name.items():
+                    body = body.replace(a, "") if i == who else body
+                hits = [w for w, rx in RX.items() if rx.search(body)]
+                totals["soundSentences"] += bool(hits)
+                for w in hits:
+                    said[who][w].add(m)
+                    q["sound"][w] += 1
+                    old = quotes[who].get(w)
+                    new = (m, excerpt(sentence, w), q["slug"])
+                    if not old or (len(new[1]) > 18 and abs(len(new[1]) - 50) < abs(len(old[1]) - 50)):
+                        quotes[who][w] = new
+        questions.append({"slug": q["slug"], "text": q["text"], "answers": q["answers"], "named": len(q["named"]),
+                          "top": [artists[i]["slug"] for i, _ in q["named"].most_common(12)], "sound": q["sound"].most_common(8)})
+    out = []
+    for i, x in artists.items():
+        words = sorted(said[i].items(), key=lambda kv: -len(kv[1]))
+        picked, seen = [], set()
+        for w, by in words:
+            m, text, slug = quotes[i][w]
+            if text not in seen and len(picked) < 3 and len(text) > 14:
+                seen.add(text)
+                picked.append({"by": m, "text": text, "q": slug})
+        slugs = sorted({s for by in x["by"].values() for s in by})
+        out.append({"slug": x["slug"], "name": x["name"], "by": [len(x["by"].get(m, ())) for m in range(len(order))], "q": slugs,
+                    "words": [[w, sorted(by)] for w, by in words[:10]], "quotes": picked})
+    out.sort(key=lambda a: (-sum(1 for n in a["by"] if n), -sum(a["by"]), a["name"]))
+    totals["artists"] = len(out)
+    totals["onlyOne"] = sum(sum(1 for n in a["by"] if n) == 1 for a in out)
+    totals["all"] = sum(all(a["by"]) for a in out)
+    totals["noSound"] = sum(not a["words"] for a in out)
+    totals["allNoSound"] = sum(all(a["by"]) and not a["words"] for a in out)
+    data = {"week": week, "models": [{"id": m["model_id"], "name": m["name"]} for m in models], "groups": {g: list(w) for g, w in SOUND.items()},
+            "totals": dict(totals), "questions": questions, "artists": out}
+    return data
+
+
+def main():
+    weeks = sorted(p.name for p in RAW.iterdir() if (p / "done.json").exists())[-4:]
+    every = [derive(w) for w in weeks]
+    data, before = every[-1], every[:-1]
+    data["weeks"] = [{"week": d["week"], **{k: d["totals"].get(k, 0) for k in ("answers", "characters", "bpm", "artists", "noSound")}} for d in every]
+    seen = {a["slug"] for d in before for a in d["artists"]}
+    last = {a["slug"]: a for a in before[-1]["artists"]} if before else {}
+    for a in data["artists"]:
+        old = {w for w, _ in last.get(a["slug"], {}).get("words", [])}
+        if before and a["slug"] not in seen:
+            a["new"] = 1                                     # first time in the stored weeks
+        elif a["slug"] in last:
+            fresh = [w for w, _ in a["words"] if w not in old]
+            if fresh:
+                a["newWords"] = fresh[:4]                    # sound words that were not there last week
+    now = {a["slug"] for a in data["artists"]}
+    data["gone"] = [a["name"] for a in sorted(last.values(), key=lambda a: -sum(a["by"])) if a["slug"] not in now][:12]
+    (ROOT / "data").mkdir(exist_ok=True)
+    (ROOT / "data" / "derived.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(data["weeks"], sum(1 for a in data["artists"] if a.get("new")), "new", data["gone"][:6])
+
+
+if __name__ == "__main__":
+    main()
