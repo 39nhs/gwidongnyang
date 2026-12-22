@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { MOODS, STARS, choose, named, madeFor, songFor } from '../web/app/match.js';
 import { tempo, beats, address, category, MUSIC, pickedHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, GENRANK } from '../web/app/view.js';
 import { place } from '../web/app/places.js';
-import { tuneHtml } from '../web/app/tune.js';
+import { tuneHtml, base, SLOWEST, FASTEST } from '../web/app/tune.js';
 import { head as headOf, picture } from './head.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), web = path.join(root, 'web'), out = path.join(root, 'site');
@@ -182,10 +182,12 @@ page('c/', {
 /* ---------- 홈 (장르별 숫자를 쓰므로 여기서 만든다) ---------- */
 const later = new Date(Date.parse(d.week) + 7 * 864e5), next = `${later.getUTCMonth() + 1}월 ${later.getUTCDate()}일`;
 /* The artists the AIs name most, and those among them whose sound no answer describes */
-const mostNamed = [...pub.artists].filter(x => x.n && x.slug).sort((x, y) => y.n - x.n), unheard = mostNamed.filter(x => !x.words.length);
+const mostNamed = [...pub.artists].filter(x => x.n && x.slug).sort((x, y) => y.n - x.n), top = mostNamed.slice(0, 10), silent = top.find(a => !a.words.length) || mostNamed.find(a => !a.words.length), spoken = [...top].sort((a, b) => b.words.length - a.words.length)[0];
+/* How many different performances the dials give: every whole BPM they reach, in twelve keys */
+const plays = songs.filter(s => s.case).reduce((n, s) => n + (Math.floor(base(s) * FASTEST) - Math.ceil(base(s) * SLOWEST) + 1) * 12, 0);
 page('', {
   title: '귀동냥: 느낌과 레퍼런스로 찾는, AI가 쓴 새 노래', tool: true, broad: true, poster: '',
-  desc: `좋아하는 뮤지션과 느낌을 한 줄 적거나 단추를 누르면, AI가 악보로 미리 써 둔 ${ready.length}곡 가운데 결이 맞는 새 노래가 바로 나옵니다. 노래 파일을 넣으면 빠르기와 조를 재서 고릅니다.`,
+  desc: `좋아하는 뮤지션과 느낌을 한 줄 적거나 단추를 누르면, AI가 악보로 미리 써 둔 ${ready.length}곡 가운데 결이 맞는 새 노래가 바로 나옵니다. 노래 파일을 넣으면 그 빠르기와 조로 브라우저가 다시 연주합니다.`,
   card: ['좋아하는 노래와\n같은 결의 새 노래', '한 줄 적거나 단추를 누르면 바로 들립니다'],
   head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr' }),
   body: `<section id="home" aria-label="노래 고르기"><div class="choose"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
@@ -198,12 +200,14 @@ page('', {
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}<form id="tune" class="tune">${tuneHtml(FIRST.song)}</form></div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div></div>
 <div class="by"><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
 <p>넣은 노래를 이 기기 안에서 재고, 고른 곡을 그 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
-<p class="src">노래는 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 미리 써 둔 ${ready.length}곡에서 고릅니다. 그 자리에서 새로 작곡하지는 않습니다.</p></div></section>
-<section class="found" aria-labelledby="t-found"><h2 id="t-found">AI가 ${unheard[0].n}번 부른 ${esc(unheard[0].name)}, 소리를 설명한 말은 0번</h2>
-<p>${unheard[0] === mostNamed[0] ? `이번 주 AI들이 가장 많이 부른 음악가인데, 그 이름이 나온 줄에서 소리를 설명한 말은 찾지 못했습니다.` : '그 이름이 나온 줄에서 소리를 설명한 말은 찾지 못했습니다.'} ${unheard.slice(1, 4).map(a => `${esc(a.name)} ${a.n}번`).join(', ')}도 같습니다. “이 가수처럼 만들어 줘”라고만 하면 AI가 소리를 짐작해야 하는 까닭입니다.</p>
-<p class="src">출처 ${unheard.slice(0, 4).map(a => entity(a.slug, `GenRank ${esc(a.name)}`)).join(', ')}, ${day(d.week)}. <a href="#t-bpm">빠르기를 말한 답도 0편</a>, <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></section>
+<p class="src">노래는 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 미리 써 둔 ${ready.length}곡에서 고르고, 빠르기와 조를 바꿔 ${num(plays)}가지로 연주합니다. 그 자리에서 새로 작곡하지는 않습니다.</p></div></section>
+<section class="found" aria-labelledby="t-found"><h2 id="t-found">AI들은 ${esc(silent.name)}${josa(silent.name, '을/를')} ${silent.n}번 불렀지만, 소리를 설명한 말은 0번</h2>
+<p>${esc(spoken.name)}${josa(spoken.name, '은/는')} ${spoken.n}번 불리고 소리말이 ${spoken.words.length}가지 붙었습니다. 많이 불리는 이름일수록 소리 설명이 따라오는 것은 아닙니다. 그래서 “이 가수처럼 만들어 줘”라고만 하면 AI가 소리를 짐작하게 됩니다.</p>
+<table class="loud"><caption>이번 주 AI들이 가장 많이 부른 음악가 ${top.length}명과, 그 소리에 쓴 말 (${day(d.week)})</caption><thead><tr><th scope="col">음악가 (GenRank 쪽)</th><th scope="col">부른 답</th><th scope="col">소리에 쓴 말</th></tr></thead><tbody>
+${top.map(a => `<tr><th scope="row">${entity(a.slug, esc(a.name))}</th><td>${a.n}번</td><td>${a.words.length ? a.words.map(w => said(w[0])).join(' ') : '없음'}</td></tr>`).join('\n')}</tbody></table>
+<p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 이름을 누르면 그 음악가의 GenRank 쪽이 열립니다. 이름이 나온 줄에서 소리말 목록에 있는 말만 셌습니다. <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></section>
 <section aria-labelledby="t-week"><h2 id="t-week">이번 주 AI들이 새로 한 말과 어울리는 노래</h2><p>지난주에는 없다가 ${day(d.week)}에 새로 붙은 말입니다. 노래 이름을 누르면 바로 들립니다. 다음 측정은 ${next}이고, 새 자료가 나오면 아래 목록이 바뀝니다.</p>
-<ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span><a class="button" href="#${weekSong(a).id}">${esc(weekSong(a).title)}<small>${MOODS[weekSong(a).mood].replace(/ 곡$/, '')} ${STARS[weekSong(a).star]}</small></a></li>`).join('')}</ul>
+<ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, `GenRank ${esc(a.name)}`)}</span><a class="button" href="#${weekSong(a).id}">${esc(weekSong(a).title)}<small>${MOODS[weekSong(a).mood].replace(/ 곡$/, '')} ${STARS[weekSong(a).star]}</small></a></li>`).join('')}</ul>
 <p id="again" hidden></p><p class="src"><a href="{up}week/">새 말이 붙은 ${changed.length}명 모두 보기</a>. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p></section>
 <section aria-labelledby="t-who"><h2 id="t-who">이 가수의 소리를 AI는 뭐라고 했을까요</h2><div class="two"><div>
 <div class="tabs" role="group" aria-label="장르">${GENRES.map(([g]) => `<button type="button" data-genre="${g}" aria-pressed="${g === '밴드'}">${g}</button>`).join('')}</div>
