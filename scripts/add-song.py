@@ -9,6 +9,7 @@ import greet  # noqa: E402
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument("id"), p.add_argument("answer", type=Path), p.add_argument("order", type=Path)
+p.add_argument("--mood", choices=["calm", "bright", "fierce"]), p.add_argument("--star", choices=["piano", "violin", "guitar"])
 p.add_argument("--about", required=True), p.add_argument("--model", required=True), p.add_argument("--listener", default=""), p.add_argument("--hear", type=Path), p.add_argument("--note", default="", help="what a reader should know about the order below"), p.add_argument("--made", default="2026-12-22")
 a = p.parse_args()
 out, base = ROOT / "web" / "songs" / a.id, a.answer.with_suffix("")
@@ -16,7 +17,7 @@ out.mkdir(parents=True, exist_ok=True)
 page = json.loads(Path(f"{base}.report.json").read_text("utf-8"))["page"]
 song = {"id": a.id, "about": a.about, "made": a.made, "model": a.model, "listener": a.listener, "audio": "song.mp3",
         **{k: page[k] for k in ("title", "bpm", "meter", "key", "seconds", "sections", "tracks", "research", "changes")},
-        "heard": json.loads(a.hear.read_text("utf-8"))["notes"].get("fix", []) if a.hear else [], "order": a.order.read_text("utf-8"), "note": a.note}
+        "heard": json.loads(a.hear.read_text("utf-8"))["notes"].get("fix", []) if a.hear else [], "order": a.order.read_text("utf-8"), "note": a.note, **({"case": {"mood": a.mood, "star": a.star}} if a.mood and a.star else {})}
 song |= greet.publish(f"{base}.wav", out / "song.mp3", song["title"], a.model, [t["instrument"] for t in song["tracks"]])
 (out / "song.json").write_text(json.dumps(song, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 for kind in ("mid", "musicxml"):

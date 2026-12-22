@@ -1,11 +1,21 @@
 # 귀동냥
 
-**원하는 느낌 한 줄과 레퍼런스 곡 하나를 주면, 같은 결의 새 노래를 만들어 주는 사이트입니다.**
-레퍼런스의 파형을 재고, 필요한 곡을 스스로 찾아 조사하고, 새로 써서 들어 본 뒤 고쳐서 줍니다.
+**원하는 느낌 한 줄과 레퍼런스 곡 하나를 주면, 결이 맞는 새 노래를 들려주는 사이트입니다.** 로그인은 필요 없습니다.
+노래는 AI가 참고곡을 조사해 쓰고, 들어 보고, 고친 것입니다.
 
-| 휴대폰 375×812 | PC 1280×720 |
+> **지금 공개된 사이트는 그 자리에서 작곡하지 않습니다.** 미리 만들어 둔 아홉 곡(분위기 3가지 × 주인공 악기 3가지) 가운데 적은 말, 레퍼런스에서 잰 값, AI들이 쓴 소리말에 맞는 곡을 고르고, 무엇을 보고 골랐는지 함께 보여 줍니다. 규칙은 [match.js](web/app/match.js)에 있습니다. 작곡실 서버(`runner/app.py`)를 켜고 주소를 저장소 변수 `API_URL`에 넣으면 같은 버튼이 그 자리에서 새 노래를 씁니다.
+
+- **써 보기**: https://39nhs.github.io/gwidongnyang/
+- **시연 영상**: [docs/demo.mp4](docs/demo.mp4) (3분쯤, 소리 있음)
+- **원 저장소**: 이 사이트의 작곡 엔진은 [39nhs/notewright](https://github.com/39nhs/notewright)입니다. 악보를 녹음 악기로 연주하고 소리를 재는 일을 맡으며, 여기서는 고치지 않고 가져다 씁니다.
+
+**쓰는 사람과 순간**: AI에게 "이 가수처럼 만들어 줘"라고 부탁하려다 뭐라고 적을지 막힌 사람이, 레퍼런스 곡 하나를 들고 엽니다. 들어 볼 노래와 그대로 붙여 넣을 주문서를 받아 갑니다.
+
+| 휴대폰 세로 375×812 (아래로 읽기) | PC 1280×720 (한 장씩 넘기기) |
 |---|---|
-| <img src="docs/phone.png" width="240" alt="휴대폰 첫 화면"> | <img src="docs/desktop.png" width="560" alt="PC 첫 화면"> |
+| <img src="docs/phone.png" width="240" alt="세로 휴대폰에서 고른 노래와 고른 이유"> | <img src="docs/desktop.png" width="560" alt="PC에서 고른 노래와 고른 이유"><br>휴대폰 가로 740×340 (PC와 같게)<br><img src="docs/sideways.png" width="480" alt="가로 휴대폰에서 고른 노래와 고른 이유"> |
+
+첫 화면은 8장입니다: 시작, BPM 0번, AI가 한 말, 느낌, 레퍼런스, 노래, 만든 과정, 직접 만들기. 가로 화면에서는 "다음", 방향키, 옆으로 밀기로 넘기고, 세로 휴대폰에서는 같은 내용을 아래로 읽습니다. 화면을 돌려도 적은 내용과 보던 자리가 남습니다([deck.js](web/app/deck.js)). "다음"만 눌러도 예시가 적히고 노래까지 이어집니다.
 
 ```sh
 git clone https://github.com/39nhs/gwidongnyang && git clone https://github.com/39nhs/notewright notewright-src && cd gwidongnyang
@@ -16,9 +26,24 @@ python runner/app.py                                      # http://127.0.0.1:876
 ```
 
 - **쓰는 GenRank API**: `/api/v2`의 `/runs`, `/models`, `/categories/content-music/questions`, `/questions/results`, `/questions/{slug}/results?week=`. 부르는 곳은 [fetch-genrank.mjs](scripts/fetch-genrank.mjs), [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs) 둘뿐입니다.
-- **주간 갱신**: [site.yml](.github/workflows/site.yml)이 월요일마다 새 주를 받아 다시 만듭니다. 저장한 노래의 가수에게 새 소리말이 붙으면 "내가 만든 노래"에 표시합니다.
+- **주간 갱신**: [site.yml](.github/workflows/site.yml)이 월요일마다 새 주를 받아 다시 만듭니다. 저장한 노래의 가수에게 새 소리말이 붙으면 "내가 받은 노래"에 표시합니다.
 - **키**: GitHub Secret이나 이 컴퓨터의 암호화된 파일에만 둡니다([set-key.ps1](scripts/set-key.ps1)). 화면이 받는 파일에는 키도 AI 답 원문도 없습니다.
-- **안내 화면**: 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실 닫힘)를 붙이면 볼 수 있습니다. 코드는 [app.js](web/app/app.js)의 `start()`.
+- **안내 화면**: 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실이 닫혔을 때)를 붙이면 볼 수 있습니다. 코드는 [app.js](web/app/app.js)의 `start()`.
+
+## 내 Claude에서 직접 만들기
+
+공개 사이트는 미리 만든 노래를 들려주지만, 작곡 플러그인 [notewright](https://github.com/39nhs/notewright)를 Claude Code에 설치하면 간단한 설정 뒤에 같은 방식으로 새 노래를 만들 수 있습니다.
+
+```
+/plugin marketplace add 39nhs/notewright
+/plugin install notewright@notewright
+```
+
+그다음 이렇게 부탁합니다: "비 그친 뒤 자전거 타고 나가는 느낌으로 1분 30초짜리 노래를 만들어 줘. 레퍼런스는 이 폴더의 song.mp3야. 빠르기와 조를 재고, 참고곡을 찾아 읽은 뒤에 써 줘."
+
+- 필요한 것: 로그인된 Claude Code, Python 3.9 이상. macOS와 Linux는 .NET 8 SDK나 Mono도 필요합니다. Windows는 .NET 8 SDK가 있으면 더 빠릅니다.
+- 같은 점: 재기, 조사, 작곡, 연주, 고치기.
+- 다른 점: Gemini가 듣는 단계와 노래 앞 출처 안내는 플러그인에 없습니다. 듣는 단계까지 쓰려면 이 저장소의 `runner/`를 씁니다. 쓰는 모델과 악기에 따라 결과는 달라집니다.
 
 ## GenRank 자료로 알게 된 것
 
@@ -44,6 +69,7 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 
 ## 화면
 
+- 노래를 고르면 넣은 느낌, 레퍼런스에서 잰 값, GenRank 답의 소리말을 한 글로 묶은 주문서가 나옵니다. 복사해서 내 Claude에 붙여 넣으면 됩니다(`orderText`, [view.js](web/app/view.js)).
 - 디자인 토큰(색, 글꼴, 간격)은 [style.css](web/app/style.css) 맨 위 `:root`에, 반응형 규칙(640px, 960px)은 맨 아래에 있습니다.
 - 본문 글자 대비 13:1, 버튼 6.4:1입니다.
 - 가수별 `/a/…/`, 질문별 `/q/…/`, 노래별 `/songs/…/` 주소는 처음 받는 HTML에 본문이 들어 있고, 제목, 설명, 공유 그림이 쪽마다 다릅니다.
@@ -54,5 +80,5 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 - 작곡 엔진: [notewright](https://github.com/39nhs/notewright) (GPL-3.0, 만든 사람 본인의 것).
 - 녹음 악기: Salamander Grand Piano V3, Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), MuldjordKit, Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 웹에 맞게 줄이고 골라 묶었습니다.
 - 안내 목소리: VOICEVOX:四国めたん. 그 밖에 [Pyodide](https://pyodide.org) (MPL-2.0), IBM Plex Sans KR (OFL).
-- 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
+- 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Code 안의 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. "눈 오는 밤의 막차 창가" 한 곡만 작곡실(`runner/studio.py`)이 Gemini 4 Neon으로 썼습니다. Claude로 작곡실을 끝까지 돌리는 시험은 아직 하지 못했습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
 - 이 저장소는 GPL-3.0입니다.

@@ -118,6 +118,7 @@ def order(o, data, pack):
         lo, hi = PLAY.get(name, (0, 127))
         out.append(f"- \"{name}\": {p['ko']}" + (" — kick snare hat hat-open ride ride-bell crash crash2 china tom-high tom-mid tom-low tom-floor" if p["kind"] == "drums"
                                               else f", {note(max(p['range'][0], lo))}–{note(min(p['range'][1], hi))}"))
+    out.append("- 드라이브 걸린 기타가 필요하면 기타 트랙에 \"effects\": {\"Amp\": true, \"AmpModel\": \"Crunch\", \"AmpGainDb\": 24, \"Cabinet\": \"Open2x12\", \"CabinetMix\": 1}을 건다. 트랙 gain은 앰프보다 먼저 걸리므로 gain이 0.2보다 작으면 거의 찌그러지지 않는다. gain이나 AmpGainDb를 더 올리고 소리 크기는 버스에서 낮춘다.")
     out += ["", "## 7. 답하는 형식", "아래는 형식을 보여 주는 짧은 예입니다. 음과 구성은 새로 쓰세요.", "```json", FORMAT, "```",
             "- 시간 단위는 박. \"notes\"는 \"시작박 길이 음[,음] @세기\"를 | 로 잇고, \"melody\"는 \"음:길이\"를 차례로 잇는다(r은 쉼표, @0.7은 그 뒤 음의 세기). \"drums\"는 한 글자가 16분음표(X 강하게, x 보통, o 약하게, g 아주 약하게, . 쉼).",
             "- \"bars\"에 적은 마디 수와 음 길이의 합을 맞춘다. 구간보다 짧은 악구는 저절로 되풀이되고, [\"a\",\"b\"]는 차례로 연주된다.",

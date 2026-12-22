@@ -52,8 +52,18 @@ export function saidHtml(a, d, full) {
 /** How the song came to be: who wrote, what was read, what was heard, what changed. */
 export function madeHtml(s) {
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return h.startsWith('vertexaisearch') ? '읽은 쪽' : h; } catch { return ''; } };
-  return `<dl class="made"><dt>작곡</dt><dd>${esc(s.model)}</dd>${s.listener ? `<dt>듣고 평가</dt><dd>${esc(s.listener)}</dd>` : ''}<dt>연주</dt><dd>notewright, 녹음 악기</dd>${s.credits?.length ? `<dt>소리 출처</dt><dd class="credits">${s.credits.map(esc).join('<br>')}</dd>` : ''}</dl>
-${s.heard?.length ? `<h3>${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul>` : ''}
-${s.changes?.length ? `<h3>듣고 나서 고친 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-${s.research?.length ? `<h3>쓰기 전에 찾아 읽은 곡</h3><ul class="lines">${s.research.map(r => `<li><b>${esc(r.song)}</b> ${esc(r.learned)} ${host(r.source) ? `<a class="src" href="${esc(r.source)}" rel="nofollow noopener">${esc(host(r.source))}</a>` : ''}</li>`).join('')}</ul>` : ''}`;
+  return `<dl class="made"><dt>작곡</dt><dd>${esc(s.model)}</dd>${s.listener ? `<dt>듣고 평가</dt><dd>${esc(s.listener)}</dd>` : ''}<dt>연주</dt><dd>notewright, 녹음 악기</dd>${s.credits?.length ? `<dt>소리 출처</dt><dd class="credits">${s.credits.map(c => `<span>${esc(c)}</span>`).join(' ')}</dd>` : ''}</dl>
+${s.heard?.length ? `<div class="noted"><h3>${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul></div>` : ''}
+${s.changes?.length ? `<div><h3>듣고 나서 고친 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+${s.research?.length ? `<div><h3>쓰기 전에 찾아 읽은 곡</h3><ul class="lines">${s.research.map(r => `<li><b>${esc(r.song)}</b> ${esc(r.learned)} ${host(r.source) ? `<a class="src" href="${esc(r.source)}" rel="nofollow noopener">${esc(host(r.source))}</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
+}
+
+/** What to ask one's own Claude for: the wish, the measured numbers and the AIs' own words, in one piece of text. */
+export function orderText({ wish = '', reference = '', heard = null, artist = null, week = '' }) {
+  const words = (artist?.words || []).map(w => w[0]), name = reference || artist?.name || '';
+  return [`새 노래를 1분 30초쯤으로 만들어 줘.${wish ? ' 원하는 느낌: ' + wish : ''}`,
+    name ? `레퍼런스: ${name}` : '',
+    heard?.ok ? `레퍼런스 소리에서 잰 값: ${Math.round(heard.bpm)} BPM${heard.bpmSure < .2 ? '(확신 낮음)' : ''}, ${keyKo(heard.key)}${heard.keySure < .1 ? '(확신 낮음)' : ''}, ${heard.meter}박, 크기는 ${shape(heard.energy)}` : name ? '레퍼런스의 빠르기와 조는 아직 재지 못했으니, 찾아서 확인한 뒤에 써 줘.' : '',
+    words.length ? `AI들이 ${artist.name}의 소리에 쓴 말: ${words.join(', ')} (GenRank.com, ${day(week)})` : artist?.slug ? `AI들의 답에서 ${artist.name}의 소리를 설명한 말은 찾지 못했어. 직접 조사해 줘.` : '',
+    '쓰기 전에 참고곡을 찾아 읽고 주소를 남겨 줘. 레퍼런스의 선율, 가사, 리프는 옮기지 말고 결만 닮게 써 줘.'].filter(Boolean).join('\n');
 }

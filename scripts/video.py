@@ -167,9 +167,10 @@ class Scene:
             name = [f for a, f in self.shots if a <= t * s.get("speed", 1)][-1]
             if name != self.seen:
                 self.seen, self.base = name, Image.open(Path(s["folder"]) / name).convert("RGB").resize((W, H))
-                d = ImageDraw.Draw(self.base)
-                d.rectangle([0, H - 84, W, H], NIGHT)
-                put(d, (60, H - 72), s["caption"], "#ffffff", 34, False)
+                if s.get("caption"):
+                    d = ImageDraw.Draw(self.base)
+                    d.rectangle([0, H - 84, W, H], NIGHT)
+                    put(d, (60, H - 72), s["caption"], "#ffffff", 34, False)
             return self.base
         if s["kind"] == "text":
             return self.base

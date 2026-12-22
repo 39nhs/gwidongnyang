@@ -1,5 +1,8 @@
-// One text box, one reference, one song. The ear runs on this device; the studio (runner/app.py) writes the song.
-import { saidHtml, madeHtml, said, esc, entity, day, clock, keyKo, shape, place } from './view.js';
+// One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
+// without one, the closest of the songs finished beforehand answers, and the page says so.
+import { choose, reason, MOODS, STARS } from './match.js';
+import { deck } from './deck.js';
+import { saidHtml, madeHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, place } from './view.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -9,7 +12,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem('gwidongnyang.' + k, JSON.stringify(v)); } catch { /* full or blocked: the song still plays */ } },
 };
 const RATE = 44100, NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼' };
-let data, artist = null, heard = null;
+let data, artist = null, heard = null, ready = [], live = false;
 
 /* ---------- 알림 ---------- */
 function note(el, html, kind = '') { el.className = 'note ' + kind; el.innerHTML = html; el.hidden = false; }
@@ -120,7 +123,17 @@ async function listen() {
 }
 
 /* ---------- 주문 ---------- */
-const draft = () => { if (!form.dataset.artist) store.set('draft', { wish: $('#wish').value, reference: $('#reference').value, heard }); };
+/** The order sheet on the last slide follows whatever is in the boxes. */
+function writeOrder() {
+  const el = $('#order'), wish = $('#wish').value.trim(), reference = $('#reference').value.trim();
+  if (el && (wish || reference || heard)) el.textContent = orderText({ wish, reference, heard, artist, week: data?.week });
+}
+async function copy(button, text) {
+  const was = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = '복사했습니다'; } catch { button.textContent = '복사하지 못했습니다'; }
+  setTimeout(() => { button.textContent = was; }, 2000);
+}
+const draft = () => { writeOrder(); if (!form.dataset.artist) store.set('draft', { wish: $('#wish').value, reference: $('#reference').value, heard }); };
 function setReference(name) {
   const plain = s => s.toLowerCase().replace(/\s*\([^)]*\)/g, '').trim(), want = plain(name);
   const parts = [want, ...name.split(/\s[-–—:/]\s|의 |,/).map(plain)];
@@ -138,11 +151,14 @@ async function call(path, body) {
   if (!res.ok) throw Object.assign(new Error(out.error), { told: true });
   return out;
 }
-const work = $('#work');
+const work = $('#work'), home = !!$('#s6');
+/** The place where the song appears: its own slide on the first page, further down on the others. */
+const toSong = () => { if (home) { $('#s6').classList.add('got'); deck.go(6); } else work.scrollIntoView({ block: 'start' }); };
 async function send(body) {
+  if (!live && ready.length) return answer(body);
   for (const b of $$('button[type=submit]')) b.disabled = true;
   note(work, '<p role="status"><b>주문을 보내는 중</b></p>', 'busy');
-  work.scrollIntoView({ block: 'center' });
+  toSong();
   try {
     if (state === 'closed') throw new TypeError('closed');
     const { id } = await call('songs', body);
@@ -174,17 +190,42 @@ async function follow(id) {
   }
   for (const b of $$('button[type=submit]')) b.disabled = false;
 }
+/* ---------- 미리 만들어 둔 노래 ---------- */
+function answer(body) {
+  const { mood, star } = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard });
+  offer(mood.key, star.key, `<p>${esc(reason(mood, MOODS))} → <b>${MOODS[mood.key]}</b></p><p>${esc(reason(star, STARS))} → <b>${STARS[star.key]}</b></p>${artist?.slug && data ? `<p class="src">AI들이 쓴 말의 출처 ${entity(artist.slug, `GenRank ${esc(artist.name)}`)}, ${day(data.week)}</p>` : ''}`, body);
+}
+/** One of the finished songs, why it was picked, and the other cases one press away. */
+async function offer(mood, star, why, body) {
+  const s = ready.find(x => x.mood === mood && x.star === star) || ready.find(x => x.mood === mood) || ready[0];
+  const row = (label, names, now, go) => `<div class="cases" role="group" aria-label="${label}">${Object.entries(names).map(([k, t]) => `<button type="button" data-${go}="${k}" aria-pressed="${k === now}">${t}</button>`).join('')}</div>`;
+  note(work, `<p role="status"><b>미리 만들어 둔 ${ready.length}곡 가운데 이 곡을 골랐습니다.</b></p>${why}<p class="src">방금 새로 작곡한 곡은 아닙니다. 아래에서 분위기나 주인공 악기를 바꿔 들을 수 있습니다.</p>${row('분위기', MOODS, s.mood, 'mood')}${row('주인공 악기', STARS, s.star, 'star')}`, 'busy');
+  const other = (m, t) => offer(m, t, `<p>직접 고른 경우: <b>${MOODS[m]}</b>, <b>${STARS[t]}</b></p>`);
+  for (const b of work.querySelectorAll('[data-mood]')) b.onclick = () => other(b.dataset.mood, s.star);
+  for (const b of work.querySelectorAll('[data-star]')) b.onclick = () => other(s.mood, b.dataset.star);
+  if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
+  toSong();
+  history.replaceState(null, '', '#' + s.id);
+  try {
+    const res = await fetch(`${base}songs/${s.id}/song.json`);
+    if (!res.ok) throw new Error(res.status);
+    const song = await res.json();
+    if (location.hash === '#' + s.id) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
+  } catch { sorry(work, '노래를 받지 못했습니다.', '인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.', () => offer(mood, star, why, body)); }
+}
 let playing;
-function show(id, s) {
+function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
   playing = id;
-  const src = f => `${API}api/songs/${id}/${f}`;
+  $('#fix').hidden = !live;
   $('#stage').hidden = false;
   const audio = player($('#player'), { ...s, src: src('song.mp3') });
-  $('#files').innerHTML = [['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${src(f)}" download="${esc(s.title)}.${f.split('.')[1]}">${t} 받기</a>`).join('');
+  $('#files').innerHTML = [['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${src(f)}" download="${esc(s.title)}.${f.split('.')[1]}">${t} 받기</a>`).join('') + (home && !live ? `<a class="button" href="${base}songs/${id}/">기록 모두 보기</a><button type="button" id="share">노래 주소 복사</button>` : '');
+  if ($('#share')) $('#share').onclick = e => copy(e.target, `${base}songs/${id}/`);
+  if ($('#how-title')) $('#how-title').textContent = `“${s.title}”을 이렇게 만들었습니다`.replace('”을', '”' + josa(s.title, '을/를'));
   $('#made').innerHTML = `${madeHtml(s)}<details class="slip"><summary>작곡가에게 준 주문서 전문</summary><pre>${esc(s.order)}</pre></details>`;
   const all = store.get('songs') || [], mine = all.find(x => x.id === id);
   if (mine) { mine.title = s.title; store.set('songs', all); mineList(); }
-  $('#stage').scrollIntoView({ block: 'start' });
+  if (home) { if (live) toSong(); } else (live ? $('#stage') : work).scrollIntoView({ block: 'start' });
   audio.play().catch(() => {});
 }
 function mineList() {
@@ -201,19 +242,24 @@ async function start() {
   form.onsubmit = e => {
     e.preventDefault();
     const body = { wish: $('#wish').value.trim(), reference: $('#reference').value.trim(), heard };
-    if (!body.wish && !body.reference && !heard) { sorry(work, '아직 비어 있습니다.', '어떤 노래를 원하는지 적거나 레퍼런스를 하나 넣어 주세요.'); return $('#wish').focus(); }
+    const tell = $('#tell') || work;
+    hide(tell);
+    if (!body.wish && !body.reference && !heard) { sorry(tell, '아직 비어 있습니다.', '어떤 노래를 원하는지 적거나 레퍼런스를 하나 넣어 주세요.'); return deck.on() ? $('#reference').focus() : $('#wish').focus(); }
     send(body);
   };
   $('#fix').onsubmit = e => { e.preventDefault(); const wish = $('#fix-wish').value.trim(); if (!wish) return $('#fix-wish').focus(); send({ wish, reference: $('#reference').value.trim(), heard, parent: playing }); };
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
   $('#listen').onclick = listen; $('#file').onclick = () => $('#file-in').click();
   $('#file-in').onchange = e => { const f = e.target.files[0]; if (f) measure(f, f.name.replace(/\.\w+$/, '')); e.target.value = ''; };
-  const open = () => { const id = location.hash.slice(1); if (/^[\w-]{8,20}$/.test(id)) follow(id); };
+  const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, ''); else if (home && (!id || /^s\d$/.test(id))) { if (deck.on()) deck.go(+id.slice(1) || 1, { push: false }); } else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
   addEventListener('hashchange', open);
-  (state === 'closed' ? Promise.reject() : call('hello')).catch(() => { if (work.hidden) note(work, `<p><b>작곡실이 지금 닫혀 있습니다.</b></p><p>소리를 재고 주문을 적어 두는 것은 됩니다. 적은 내용은 이 기기에 남습니다. 그동안 <a href="${base}songs/">먼저 만든 노래</a>를 들어 보세요.</p>`); });
+  const studio = document.body.dataset.api || !location.hostname.endsWith('.github.io');      // the public pages have no studio to ask
+  [live, ready] = await Promise.all([state === 'closed' || !studio ? false : call('hello').then(() => true, () => false), fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).catch(() => [])]);
+  $('#ready').hidden = live || !ready.length;
   const saved = form.dataset.artist ? null : store.get('draft');
   if (saved) { $('#wish').value = saved.wish || ''; $('#reference').value = saved.reference || ''; heard = saved.heard; showHeard(); }
   open();
+  if (home) tutorial();
   const load = async () => {
     hide($('#data-note'));
     const slow = setTimeout(() => note($('#data-note'), '<p role="status">가수 자료를 받는 데 시간이 걸리고 있습니다. 노래는 지금도 만들 수 있습니다.</p>', 'busy'), 4000);
@@ -232,6 +278,37 @@ async function start() {
     setReference($('#reference').value); mineList();
   };
   await load();
+}
+/* ---------- 첫 화면의 장마다 하는 일 ---------- */
+const EXAMPLE = '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.';
+let picked = '루시', stop = () => {};
+/** Someone who only presses 다음 still gets an order: an example writes itself into an empty box, once. */
+function write(el, text, done) {
+  el.dataset.seeded = 1;
+  let i = 0, timer;
+  const end = () => { clearInterval(timer); stop = () => {}; el.value = text; done?.(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return end();
+  timer = setInterval(() => { i += 2; if (i >= text.length) return end(); el.value = text.slice(0, i); }, 40);
+  el.addEventListener('pointerdown', () => stop(), { once: true });
+  stop = end;
+}
+function tutorial() {
+  const wish = $('#wish'), ref = $('#reference');
+  const enter = n => {
+    stop(); if (n > 5) writeOrder();
+    if (n === 4 && !wish.value && !wish.dataset.seeded) write(wish, EXAMPLE, () => { $('#seed').hidden = false; });
+    if (n === 5 && !ref.value && !ref.dataset.seeded && !heard) write(ref, picked, () => setReference(picked));
+  };
+  deck.onEnter(enter);
+  $('#copy').onclick = e => { writeOrder(); copy(e.target, $('#order').textContent); };
+  if (deck.on() && deck.now > 3) enter(deck.now);
+  for (const b of $$('[data-wish]')) b.onclick = () => { stop(); wish.value = b.dataset.wish; wish.dataset.seeded = 1; $('#seed').hidden = true; draft(); };
+  for (const b of $$('[data-who]')) b.onclick = () => {
+    if (!data) return;
+    for (const o of $$('[data-who]')) o.setAttribute('aria-pressed', o === b);
+    picked = b.dataset.who; $('#who').innerHTML = saidHtml(data.artists.find(a => a.name === picked), data, true);
+    ref.value = picked; ref.dataset.seeded = 1; setReference(picked);
+  };
 }
 if (form) start();
 /* 만든 노래: 미리 만들어 둔 음표 그림과 소리 */
