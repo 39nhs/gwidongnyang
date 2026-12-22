@@ -33,7 +33,7 @@ export function shape(energy) {
 }
 /** From 200 up the engine is counting eighth notes. People count the longer pulse: 348 in six is 116, 288 in seven is 144. */
 export const tempo = s => s.pace || (s.bpm >= 200 ? Math.round(s.bpm / (s.meter % 3 ? 2 : 3)) : s.bpm);
-export const beats = s => s.bpm >= 200 ? `8분의 ${s.meter}박` : `${s.meter}박`;
+export const beats = s => s.count || (s.bpm >= 200 ? `8분의 ${s.meter}박` : `${s.meter}박`);
 export const said = w => `<span class="said">${esc(w)}</span>`;
 
 /** Words that name a part of the sound without saying what it is like. */

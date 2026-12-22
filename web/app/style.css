@@ -90,6 +90,11 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
 select { display: block; width: 100%; font: 600 16px/1.3 var(--text); color: var(--ink); background: var(--slip); border: 1.5px solid var(--soft); border-radius: 6px; min-height: 48px; padding: 8px 10px; }
 .news { list-style: none; padding: 0; margin: var(--s2) 0; display: grid; gap: var(--s2) var(--s4); } .news .src { font-size: 13px; } .news .gives { display: inline-block; }
 figure { margin: var(--s4) 0 0; } figure svg { display: block; width: 100%; height: auto; } figcaption { font-size: 14px; color: var(--soft); margin-top: var(--s2); }
+/* 연주 화면 아래: 빠르기와 조를 바꿔 다시 연주 */
+.tune { background: var(--slip); border: 1px solid var(--line); border-radius: 8px; padding: var(--s3) var(--s4) var(--s4); margin-top: var(--s3); } .tune h3 { font-size: 17px; margin: 0; } .tune p { margin: var(--s1) 0 0; font-size: 15px; } .tune .row { margin: var(--s3) 0 0; } .tune .row > * { margin: 0; } .tune .note { margin: var(--s3) 0 0; }
+#now .tune { margin: 0; border-radius: 0; border-block: 0; } #now .tune .note { margin-top: var(--s3); border-radius: 6px; } #now .tune[hidden] { display: none; }
+.found h2 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.3; } .found p { max-width: 46em; }
+.dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s2) var(--s4); margin-top: var(--s3); } .dials label { font-weight: 600; font-size: 15px; } .dials output { float: right; font-variant-numeric: tabular-nums; } input[type=range] { display: block; width: 100%; height: 48px; margin: 0; accent-color: var(--pine); cursor: pointer; }
 .panel { background: var(--slip); border: 1px solid var(--line); border-radius: 8px; padding: var(--s2) var(--s4); margin-top: var(--s4); }
 .flow { padding-left: 1.3em; } .flow li { padding: var(--s1) 0; } .flow b { display: block; }
 @media (max-width: 639px) { .todo .row > .go { flex: 1 0 100%; } #made .lines > li:nth-child(n+4) { display: none; } }
