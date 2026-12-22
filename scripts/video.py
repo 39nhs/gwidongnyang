@@ -127,7 +127,32 @@ class Scene:
         put(d, (80, 138), f"작곡 {song['model']}   듣고 평가 {song['listener']}   연주 notewright", MIST, 30, False)
         from_key = f"{round(song['bpm'])} BPM   {song['meter']}박   {s.get('key', song['key'])}"
         put(d, (1840, 66), from_key, MIST, 34, False, True)
-        # the order, on paper
+        self.top, self.high = (560, 280) if s.get("said") else (250, 520)
+        self.sheet = None
+        if s.get("said"):
+            put(d, (80, 204), "사이트에 이 한마디만 적으면 나옵니다", BARLEY, 34)
+            d.rectangle([80, 262, 1840, 524], PAPER)
+            size, rows = 66, []
+            while not rows or len(rows) > 2:
+                size, rows = size - 2, wrap(d, f"“{s['said']}”", size - 2, True, 1640)
+            y = 393 - len(rows) * size * .75
+            for row in rows:
+                put(d, (140, y), row, INK, size)
+                y += size * 1.45
+        else:
+            self.order(s, d)
+        left, wide = (80, 1760) if s.get("said") else (890, 970)
+        self.left, self.wide = left, wide
+        p.paste(notes(song, wide, self.high), (left, self.top))
+        x, y = left, self.top + self.high + 14
+        for i in dict.fromkeys(t["instrument"] for t in song["tracks"]):
+            d.rectangle([x, y + 18, x + 22, y + 26], COLORS[i])
+            put(d, (x + 28, y), NAMES[i], MIST, 21, False)
+            x += 42 + width(d, NAMES[i], 21, False)
+        put(d, (80, 1024), "소리 출처: " + ", ".join(c.split(",")[0] + (" (" + c.split("(")[-1] if "(" in c else "") for c in song["credits"]), MIST, 22, False)
+        return p
+
+    def order(self, s, d):
         rows, sheet = [], ImageDraw.Draw(Image.new("RGB", (1, 1)))
         for line in s["order"].split("\n"):
             head = line.startswith("#")
@@ -136,16 +161,7 @@ class Scene:
         e = ImageDraw.Draw(self.sheet)
         for i, (r, head) in enumerate(rows):
             put(e, (50, 24 + i * 44), r, INK if head else "#2f423d", 27, head)
-        self.picture = notes(song, 970, 520)
-        p.paste(self.picture, (890, 250))
         put(d, (80, 196), s.get("label", "작곡가에게 실제로 보낸 주문서 (발췌)"), BARLEY, 28)
-        x = 890
-        for i in dict.fromkeys(t["instrument"] for t in song["tracks"]):
-            d.rectangle([x, 802, x + 22, 810], COLORS[i])
-            put(d, (x + 28, 784), NAMES[i], MIST, 21, False)
-            x += 42 + width(d, NAMES[i], 21, False)
-        put(d, (80, 1024), "소리 출처: " + ", ".join(c.split(",")[0] + (" (" + c.split("(")[-1] if "(" in c else "") for c in song["credits"]), MIST, 22, False)
-        return p
 
     def old(self, s):
         p = Image.new("RGB", (W, H), NIGHT)
@@ -181,19 +197,20 @@ class Scene:
             d.rectangle([x, 600, x + 3, 920], "#ffffff")
             return p
         greet, song = s.get("greet", 0), self.data
-        roll = max(0, t - s.get("hold", 4)) * s.get("roll", 40)
-        roll = min(roll, max(0, self.sheet.height - 700))
-        p.paste(self.sheet.crop((0, int(roll), 790, int(roll) + 700)), (80, 250))
+        if self.sheet:
+            roll = min(max(0, t - s.get("hold", 4)) * s.get("roll", 40), max(0, self.sheet.height - 700))
+            p.paste(self.sheet.crop((0, int(roll), 790, int(roll) + 700)), (80, 250))
         at = s["at"] + max(0, t - greet)
-        x = 890 + at / song["seconds"] * 970
-        d.rectangle([x, 250, x + 3, 770], "#ffffff")
+        x = self.left + at / song["seconds"] * self.wide
+        d.rectangle([x, self.top, x + 3, self.top + self.high], "#ffffff")
+        y = self.top + self.high + 62
         if t < greet - 1.2:
-            put(d, (890, 850), "먼저 출처를 읽습니다", BARLEY, 26)
-            paragraph(d, 890, 890, song["greeting"], "#ffffff", 32, True, 960)
+            put(d, (self.left, y), "먼저 출처를 읽습니다", BARLEY, 26)
+            paragraph(d, self.left, y + 40, song["greeting"], "#ffffff", 30, True, self.wide)
         elif t >= greet and s.get("fixes"):
             f = s["fixes"][min(len(s["fixes"]) - 1, int((t - greet) / ((s["seconds"] - greet) / len(s["fixes"]))))]
-            put(d, (890, 850), "Gemini가 듣고 짚은 것을 Claude가 고친 곳", BARLEY, 26)
-            paragraph(d, 890, 890, f, "#ffffff", 28, False, 960)
+            put(d, (self.left, y), f"나머지는 AI가 맡습니다: {song['listener'].split()[0]}가 듣고 짚은 것을 {song['model'].split()[0]}가 고친 곳", BARLEY, 26)
+            paragraph(d, self.left, y + 40, f, "#ffffff", 28, False, self.wide)
         return p
 
 

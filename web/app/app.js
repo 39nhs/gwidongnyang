@@ -241,6 +241,7 @@ function mineList() {
 async function start() {
   form.onsubmit = e => {
     e.preventDefault();
+    if (document.activeElement === $('#reference')) $('#reference').blur();
     const body = { wish: $('#wish').value.trim(), reference: $('#reference').value.trim(), heard };
     const tell = $('#tell') || work;
     hide(tell);
@@ -248,6 +249,8 @@ async function start() {
     send(body);
   };
   $('#fix').onsubmit = e => { e.preventDefault(); const wish = $('#fix-wish').value.trim(); if (!wish) return $('#fix-wish').focus(); send({ wish, reference: $('#reference').value.trim(), heard, parent: playing }); };
+  // Leaving the reference box adds lines above the button, so the press would miss it: hold the box until the order is in.
+  form.querySelector('.order')?.addEventListener('mousedown', e => e.preventDefault());
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
   $('#listen').onclick = listen; $('#file').onclick = () => $('#file-in').click();
   $('#file-in').onchange = e => { const f = e.target.files[0]; if (f) measure(f, f.name.replace(/\.\w+$/, '')); e.target.value = ''; };
