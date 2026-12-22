@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { MOODS, STARS, choose, named } from '../web/app/match.js';
-import { address, category, MUSIC, pickedHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, GENRANK } from '../web/app/view.js';
+import { MOODS, STARS, choose, named, madeFor, songFor } from '../web/app/match.js';
+import { tempo, beats, address, category, MUSIC, pickedHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, GENRANK } from '../web/app/view.js';
+import { place } from '../web/app/places.js';
 
 const root = path.resolve(import.meta.dirname, '..'), web = path.join(root, 'web'), out = path.join(root, 'site');
 const SITE = (process.env.SITE_URL || 'https://39nhs.github.io/gwidongnyang/').replace(/\/?$/, '/');
@@ -27,11 +28,11 @@ const byName = new Map(pub.artists.map(a => [a.slug, a]));
 const DEFAULT = pub.artists.find(a => a.name === '루시') || pub.artists[0];
 // The folder name changes with the code, so a visitor never runs a new page with an old worker.
 const APP = 'app-' + crypto.createHash('sha256').update(fs.readdirSync(path.join(web, 'app')).filter(f => /\.(js|css|py)$/.test(f)).map(f => fs.readFileSync(path.join(web, 'app', f), 'utf8')).join('')).digest('hex').slice(0, 8);
-const ready = songs.filter(s => s.case).map(s => ({ id: s.id, title: s.title, mood: s.case.mood, star: s.case.star }));
+const ready = songs.filter(s => s.case).map(s => ({ id: s.id, title: s.title, mood: s.case.mood, star: s.case.star, reference: s.reference || '' }));
 const API = process.env.API_URL || '';        // where runner/app.py answers, when it is not the same address as the pages
 const og = [];
 
-fs.rmSync(out, { recursive: true, force: true });
+fs.rmSync(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 const write = (f, text) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
 const urls = [];
 function page(dir, { title, desc, card, body, head = '', poster, tool = false, index = true, slides = false }) {
@@ -56,8 +57,8 @@ ${slides ? turn(slides) : `<footer class="wrap">${CREDITS}</footer>`}
 ${tool || body.includes('data-song') ? `<script type="module" src="${up}${APP}/app.js"></script>` : ''}</body></html>`);
 }
 
-const CREDITS = `<p>AI 답 자료 출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)} 측정(방법론 7.2). 답에 이름이 나온 횟수일 뿐 음악의 품질이나 인기 순위가 아닙니다.</p>
-<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
+const CREDITS = `<p>AI 답 자료 출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)} 측정(GenRank 방법론 7.2). 답에 이름이 나온 횟수일 뿐 음악의 품질이나 인기 순위가 아닙니다.</p>
+<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE (CC0), Emilyguitar (CC0), Finger Bass YR (FreePats, CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
 <p>레퍼런스 소리는 이 기기 안에서만 재고 어디로도 보내지 않습니다. <a href="${REPO}">소스와 만든 방법</a></p>`;
 /** The bar under the slides. */
 const turn = names => `<nav id="turn" aria-label="장 넘기기"><button type="button" class="back">이전</button><ol>${names.map((n, i) => `<li><button type="button" class="plain" data-go="${i + 1}">${n}</button></li>`).join('')}</ol><span class="count" aria-live="polite">1 / ${names.length}</span><button type="button" class="next go" form="ask">다음</button></nav>`;
@@ -66,21 +67,22 @@ const MARK_PATH = '<path d="M20 40V26a13 13 0 0 1 26 0c0 9-9 10-9 18a7 7 0 0 1-1
 const MARK = `<svg viewBox="8 6 48 50" aria-hidden="true">${MARK_PATH}</svg>`;
 
 /** One text box and one reference. On an artist's page the reference is filled in and the AIs' own sentences are shown. */
-const refField = a => `<div class="ref"><input id="reference" type="text" list="names" maxlength="120" value="${a ? esc(a.name) : ''}" placeholder="곡 이름이나 가수" autocomplete="off" enterkeyhint="done"><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">들려주기</button></div><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+const refField = a => `<div class="ref"><input id="reference" type="text" list="names" maxlength="120" value="${a ? esc(a.name) : ''}" placeholder="곡 이름이나 가수" autocomplete="off" enterkeyhint="done"><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div id="ear-note" hidden></div><div id="heard" hidden></div><div id="said">${a ? saidHtml(a, pub, true) : ''}</div>`;
+const ORDER = API ? '노래 만들기' : '맞는 노래 듣기';
 const readyNote = `<p class="src" id="ready"${API ? ' hidden' : ''}>지금은 AI가 미리 만들어 둔 ${ready.length}곡 가운데 가장 맞는 곡이 나옵니다. 로그인은 필요 없습니다. 그 자리에서 새로 만들려면 <a href="{up}how/#plugin">내 Claude에 플러그인을 설치</a>하면 됩니다.</p>`;
-const fixForm = `<form id="fix"${API ? '' : ' hidden'}><label for="fix-wish">마음에 안 드는 곳이 있으면 적어 주세요</label><textarea id="fix-wish" rows="2" maxlength="1000" placeholder="예: 40초쯤 바이올린이 너무 높아요. 드럼은 줄여 주세요."></textarea><div class="row"><button class="go" type="submit">고쳐서 다시 만들기</button></div></form>`;
-const mine = '<div id="mine" hidden><h2>내가 받은 노래</h2><ul class="lines" id="mine-list"></ul></div>';
+const fixForm = !API ? '' : `<form id="fix" hidden><label for="fix-wish">마음에 안 드는 곳이 있으면 적어 주세요</label><textarea id="fix-wish" rows="2" maxlength="1000" placeholder="예: 40초쯤 바이올린이 너무 높아요. 드럼은 줄여 주세요."></textarea><div class="row"><button class="go" type="submit">고쳐서 다시 만들기</button></div></form>`;
+const mine = '<div id="mine" hidden></div>';
 const tool = a => `<section aria-label="노래 주문"><form id="ask"${a ? ` data-artist="${esc(a.slug)}"` : ''}>
 <div class="field"><label for="wish">어떤 노래를 만들까요</label><textarea id="wish" rows="3" maxlength="1000" placeholder="예: 비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게."></textarea></div>
 <div class="field"><label for="reference">레퍼런스 곡</label>${refField(a)}</div>
-<button class="go" type="submit">노래 만들기</button>${readyNote}<div id="data-note" hidden></div></form>
+<button class="go" type="submit">${ORDER}</button>${readyNote}<div id="data-note" hidden></div></form>
 <div id="work" hidden></div>
 <div id="stage" hidden><div class="stage" id="player"></div><div class="row" id="files"></div>
 ${fixForm}
 <div id="made"></div></div>
 ${mine}</section>`;
-const songLine = s => `<li><b><a href="{up}songs/${s.id}/">${esc(s.title)}</a></b> ${esc(s.about)} <span class="src">${esc(s.model)} 작곡, ${esc(s.bpm)} BPM, ${keyKo(s.key)}</span></li>`;
+const songLine = s => `<li><b><a href="{up}songs/${s.id}/">${esc(s.title)}</a></b> ${esc(s.about)} <span class="src">${s.form ? `형식: ${esc(s.form)}. ` : ''}${esc(s.model)} 작곡, ${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</span></li>`;
 const missingTop = pub.artists.filter(a => !a.words.length && a.n).sort((a, b) => b.n - a.n);
 const bts = missingTop[0];
 const fresh = d.artists.filter(a => a.new && wide(a) >= 2), freshWords = pub.artists.filter(a => a.newWords && pageSlugs.has(a.slug)).slice(0, 12);
@@ -98,13 +100,13 @@ const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
 
 /* The first HTML already answers: the same rules as the button pick a song for the example line. */
 const pickFor = (wish, reference = '') => {
-  const artist = pub.artists.find(a => a.name === reference) || named(wish, pub.artists), choice = choose({ wish, words: (artist?.words || []).map(w => w[0]) });
-  const hit = ready.find(s => s.mood === choice.mood.key && s.star === choice.star.key) || ready.find(s => s.mood === choice.mood.key) || ready[0];
+  const artist = pub.artists.find(a => a.name === reference) || named(wish, pub.artists), choice = choose({ wish, words: (artist?.words || []).map(w => w[0]), made: madeFor(artist, ready) });
+  const hit = songFor(choice.mood.key, choice.star.key, ready);
   return { artist, choice, song: songs.find(s => s.id === hit.id), ready: hit };
 };
 const FIRST = pickFor(LINE);
 const files = s => `{up}songs/${s.id}/`;
-const firstPlayer = s => `<div class="stage" id="player"><h3>${esc(s.title)}</h3><p class="facts"><span>${esc(s.bpm)} BPM</span><span>${keyKo(s.key)}</span><span>${esc(s.meter)}박</span><span>${esc(s.model)} 작곡</span></p>${s.greeting ? `<p class="greeting"><b>노래 앞 음성 워터마크</b> ${esc(s.greeting)}</p>` : ''}<audio controls preload="none" src="${files(s)}${s.audio}"></audio></div>`;
+const firstPlayer = s => `<div class="stage" id="player"><h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${keyKo(s.key)}</span><span>${beats(s)}</span><span>${esc(s.model)} 작곡</span></p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX)가 하는 말</b> ${esc(s.greeting)}</p>` : ''}<audio controls preload="none" src="${files(s)}${s.audio}"></audio></div>`;
 
 /* Names to press, by kind of music. Anyone else of the ${num(d.totals.artists)} can be typed. */
 const GENRES = Object.entries({
@@ -121,41 +123,47 @@ const plainName = a => a.name.replace(/\s*\([^)]*\)/g, '');
 /* What changed this week */
 const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력']);
 const changed = pub.artists.filter(a => a.newWords && pageSlugs.has(a.slug)).sort((a, b) => b.n - a.n);
-const headline = changed.filter(a => /^[가-힣]/.test(a.name) && a.newWords.some(w => !VAGUE.has(w))).slice(0, 3);
+const clear = a => a.newWords.filter(w => !VAGUE.has(w));
+const weekSong = a => { const own = madeFor(a, ready), mood = choose({ words: clear(a), made: own }).mood.key, star = choose({ words: a.words.map(w => w[0]), made: own }).star.key; return songFor(mood, star, ready); };
+/* Three names whose new words lead to three different songs */
+const headline = [];
+const known = new Set(GENRES.flatMap(([, list]) => list.map(a => a.slug)));      // the names this site already introduces come first
+for (const a of [...changed].sort((a, b) => known.has(b.slug) - known.has(a.slug))) if (headline.length < 3 && /^[가-힣]/.test(a.name) && clear(a).length && !headline.some(h => weekSong(h) === weekSong(a))) headline.push(a);
 /* How far the AIs agree about a sound, and how often each says one */
 const heardOf = d.artists.filter(a => wide(a) >= 5), agreed = heardOf.filter(a => a.words.some(([, by]) => by.length >= 5));
 const speaks = short.map((name, i) => { const said = d.artists.filter(a => a.by[i]); return { name, n: said.length, k: said.filter(a => a.words.some(([, by]) => by.includes(i))).length }; }).sort((a, b) => b.k / b.n - a.k / a.n);
 const pct = x => Math.round(100 * x.k / x.n);
+const models = [...new Set(songs.filter(s => s.case).map(s => s.model.split(' ')[0]))];
 const SLIDES = [
   ['시작', `<div class="cover"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
-<p class="lead">“이 가수처럼 만들어 줘”라고 AI에게 부탁하려다 뭐라고 적을지 막혔을 때 여는 곳입니다. 결이 맞는 노래를 골라 들려주고, 그대로 붙여 넣을 주문서를 써 드립니다.</p>
-<form id="quick"><label for="line">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="line" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: ${LINE}" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div></form>
+<form id="quick"><label for="line">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="line" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤 자전거" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div></form>
+<p class="lead">“이 가수처럼 만들어 줘”라고 AI에게 부탁하려다 뭐라고 적을지 막혔을 때 여는 곳입니다. 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 쓰고 녹음 악기로 연주한 ${ready.length}곡에서 결이 맞는 노래를 골라 드립니다. <span class="more">고칠 수 있는 악보와, 그대로 붙여 넣을 주문서도 함께 받습니다.</span></p>
 <p class="src">AI들이 그 뮤지션의 소리를 뭐라고 했는지도 보고 고릅니다. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p>
-<div class="weekly"><p><b>이번 주 새로 붙은 말</b> ${headline.map(a => `<span class="one"><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${a.newWords.filter(w => !VAGUE.has(w)).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span></span>`).join(' ')} <a class="keep" href="{up}week/">${changed.length}명 모두 보기</a></p>
-<p id="again">노래를 받으면 이 기기에 남겨 두고, 다음에 오면 그 뮤지션에게 새로 붙은 말을 여기에 알려 드립니다.</p></div>
+<div class="weekly"><p><b>이번 주 AI들이 새로 한 말과 어울리는 노래</b> <a class="keep" href="{up}week/">${changed.length}명 모두 보기</a></p><ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span><br><a class="gives" href="#${weekSong(a).id}">→ ${esc(weekSong(a).title)}</a></li>`).join('')}</ul>
+<p id="again"><span class="first">GenRank가 매주 새로 측정하면 이 세 곡도 바뀝니다. 받은 노래는 이 기기에 남고, 그 뮤지션에게 새 말이 붙으면 여기서 알려 드립니다.</span></p></div>
 <p class="ways"><button type="button" class="plain" data-go="2">왜 만들었는지 보기</button> <button type="button" class="plain" data-go="5">노래 파일로 고르기</button></p></div>`],
   ['BPM 0번', `<div class="two"><div><h2>AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2>
 <p>${d.weeks.length}주 동안 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 말하고 노래를 시키면 빠르기와 조는 짐작이 됩니다. 그래서 귀동냥은 레퍼런스의 소리를 먼저 잽니다.</p>
-<p class="agree">AI 다섯 곳 이상이 부른 음악가 ${heardOf.length}명 가운데, 다섯 곳 이상이 같은 소리말을 쓴 사람은 ${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')} ${agreed.length}명뿐입니다.</p>
-<p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a class="keep" href="{up}missing/">센 방법</a></p></div>
-<figure>${dots}<figcaption>네모 하나가 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div>`],
+<p class="agree">AI 다섯 곳 이상이 부른 음악가 ${heardOf.length}명 가운데 소리를 두고 다섯 곳 이상의 말이 겹친 사람은 ${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')} ${agreed.length}명뿐입니다.</p>
+<p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a class="keep" href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
+<figure>${dots}<figcaption>위 그림의 네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div>`],
   ['AI가 한 말', `<div class="two"><div><h2>이 가수의 소리를 AI는 뭐라고 했을까요</h2><p class="hint">장르와 이름을 눌러 보세요. 고른 이름은 레퍼런스 칸에 넣어 둡니다. 여기 없는 이름은 직접 적어도 됩니다.</p>
 <div class="tabs" role="group" aria-label="장르">${GENRES.map(([g]) => `<button type="button" data-genre="${g}" aria-pressed="${g === '밴드'}">${g}</button>`).join('')}</div>
 ${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-label="${g}" data-names="${g}"${g === '밴드' ? '' : ' hidden'}>${list.map((a, i) => `<button type="button" data-who="${esc(a.name)}" aria-pressed="${g === '밴드' && !i}">${esc(plainName(a))}</button>`).join('')}</div>`).join('\n')}
 <p class="src"><a href="{up}a/">가수 ${pages.length}명 모두 보기</a>, <a href="{up}q/">질문 ${d.questions.length}개로 보기</a></p></div><div id="who" class="panel">${saidHtml(GENRES.find(([g]) => g === '밴드')[1][0], pub, true)}</div></div>`],
   ['느낌', `<h2><label for="wish">어떤 노래를 듣고 싶나요</label></h2><textarea id="wish" form="ask" rows="3" maxlength="1000" placeholder="예: 비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게."></textarea>
-<p id="seed" class="src" hidden>예시를 적어 두었습니다. 지우고 마음대로 바꿔도 됩니다.</p><p class="pick">이렇게 적으면 이 곡이 나옵니다</p><div class="cases tall">${WISHES.map(w => `<button type="button" data-wish="${esc(w)}">${esc(w)} <span class="gives">${esc(pickFor(w).song.title)}</span></button>`).join('')}</div>`],
-  ['레퍼런스', `<form id="ask"><h2><label for="reference">비슷한 결의 곡이 있나요</label></h2><p>노래 파일을 넣으면 이 기기 안에서 빠르기와 조를 잽니다. 이름만 적어도 됩니다.</p>${refField()}<div id="tell" hidden></div><div id="data-note" hidden></div><button class="go order" type="submit">노래 만들기</button>${readyNote}</form>`, '노래 만들기'],
+<p id="seed" class="src" hidden></p><p class="pick">이렇게 적으면 이 곡이 나옵니다</p><div class="cases tall">${WISHES.map(w => `<button type="button" data-wish="${esc(w)}">${esc(w)} <span class="gives">→ ${esc(pickFor(w).song.title)}</span></button>`).join('')}</div>`],
+  ['레퍼런스', `<form id="ask"><h2><label for="reference">비슷한 결의 곡이 있나요</label></h2><p>노래 파일을 넣으면 이 기기 안에서 빠르기와 조를 잽니다. 가수 이름만 적으면 AI들이 그 가수에게 쓴 소리말을 보고 고릅니다.</p>${refField()}<div id="tell" hidden></div><div id="data-note" hidden></div><button class="go order" type="submit">${ORDER}</button>${readyNote}</form>`, ORDER],
   ['노래', `<h2>고른 노래</h2><div class="result"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, week: d.week, example: LINE, at: files(FIRST.song) })}</div></div>`],
-  ['만든 과정', `<h2 id="how-title">이 노래들이 만들어진 순서</h2><div id="made"><ol class="flow"><li><b>조사하고 씁니다</b> Claude Opus 5.6이 참고곡을 골라 찾아 읽고 새 노래를 악보로 씁니다.</li><li><b>연주합니다</b> notewright가 녹음 악기로 연주합니다.</li><li><b>듣습니다</b> Gemini 4 Neon이 처음부터 끝까지 듣고 몇 초에 무엇이 약한지 적습니다.</li><li><b>고칩니다</b> Claude가 맞는 지적만 골라 고칩니다.</li><li><b>워터마크를 붙입니다</b> 노래 앞에서 AI가 만들었다는 것과 출처를 밝혀야 하는 악기를 목소리로 알립니다.</li></ol><p>노래를 고르면 이 자리에 그 곡의 주문서와 고친 곳이 나옵니다.</p></div><p class="edit"><b>음 하나까지 직접 고칠 수 있습니다.</b> MIDI는 작곡 프로그램에서, 악보는 MuseScore 같은 악보 프로그램에서 엽니다.</p><div class="row" id="files"></div>${fixForm}`],
+  ['만든 과정', `<h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2><div id="made">${madeHtml(FIRST.song)}<p><a href="${files(FIRST.song)}">작곡가에게 준 주문서 전문 보기</a></p></div><p class="edit"><b>음 하나까지 직접 고칠 수 있습니다.</b> MIDI는 작곡 프로그램에서, 악보는 MuseScore 같은 악보 프로그램에서 엽니다.</p><div class="row" id="files"><a class="button" href="${files(FIRST.song)}${FIRST.song.audio}" download>MP3 받기</a><a class="button" href="${files(FIRST.song)}song.mid" download>MIDI 받기</a><a class="button" href="${files(FIRST.song)}song.musicxml" download>악보 받기</a><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}`],
   ['직접 만들기', `<div class="two"><div><h2>내 Claude에서 새로 만들려면</h2><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
 <pre class="code">/plugin marketplace add 39nhs/notewright
 /plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 느낌이나 레퍼런스를 넣으면 그 내용으로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.', artist: DEFAULT, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></div>
-<div>${mine}<h3>더 보기</h3><p><a href="{up}songs/">만든 노래 ${songs.length}곡</a>, <a href="{up}a/">가수</a>, <a href="{up}q/">질문</a>, <a href="{up}week/">이번 주 새로 붙은 말</a>, <a href="{up}missing/">AI가 빠뜨린 것</a>, <a href="{up}how/">만드는 법</a>, <a href="${VIDEO}">시연 영상</a></p><footer>${CREDITS}</footer></div></div>`],
+<div>${mine}<h3>더 보기</h3><p><a href="{up}songs/">만든 노래 ${songs.length}곡</a>, <a href="{up}a/">가수</a>, <a href="{up}q/">질문</a>, <a href="{up}week/">이번 주 새로 붙은 말</a>, <a href="{up}c/">장르마다 다른 말</a>, <a href="{up}missing/">AI가 빠뜨린 것</a>, <a href="{up}how/">만드는 법</a>, <a href="${VIDEO}">시연 영상</a></p><footer>${CREDITS}</footer></div></div>`],
 ];
 page('', {
   title: '귀동냥: 느낌과 레퍼런스로 찾는, AI가 쓴 새 노래', tool: true, slides: SLIDES.map(s => s[0]), poster: '',
-  desc: '원하는 느낌을 적고 레퍼런스 곡을 하나 주면, 파형에서 빠르기와 조를 재고 가장 맞는 새 노래를 들려줍니다. AI가 참고곡을 조사해 쓰고, 들어 보고, 고친 곡들입니다.',
+  desc: `원하는 느낌을 적고 레퍼런스 곡을 하나 주면, 파형에서 빠르기와 조를 재고, AI가 미리 써 둔 ${ready.length}곡 가운데 가장 맞는 노래를 들려줍니다. AI가 참고곡을 조사해 쓰고, 들어 보고, 고친 곡들입니다.`,
   card: ['좋아하는 노래와\n같은 결의 새 노래', '느낌 한 줄과 레퍼런스 한 곡이면 됩니다'],
   head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr' }),
   body: SLIDES.map(([name, html, next], i) => `<section class="slide${i ? '' : ' on'}" id="s${i + 1}" aria-label="${name}"${next ? ` data-next="${next}"` : ''}><div class="in">${html}</div></section>`).join('\n'),
@@ -176,7 +184,36 @@ const sorted = [...pages].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 page('a/', {
   title: '가수별로 시작하기: 귀동냥', desc: `AI 세 곳 이상이 부른 가수와 작곡가 ${pages.length}명. 이름을 누르면 AI들이 쓴 소리말을 보고 결이 가까운 새 노래를 들을 수 있습니다.`, card: ['누구 같은\n결로 만들까요', `가수와 작곡가 ${pages.length}명`],
   poster: `<h1>누구 같은 결로 만들까요</h1><p class="lead">추천 질문 ${d.questions.length}개에서 AI 세 곳 이상이 부른 ${pages.length}명입니다. 가나다순이며 순위가 아닙니다.</p>`,
-  body: `<section><p class="src">출처: <a href="${GENRANK}/c/content-music-ballad">GenRank.com 음악 카테고리</a>, ${day(d.week)}</p><ul class="names">${sorted.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> <span class="src">${entity(a.slug, 'GenRank')}</span></li>`).join('')}</ul></section>`,
+  body: `<section><p class="src">출처: <a href="${GENRANK}/c/content-music">GenRank.com 음악 카테고리</a>, ${day(d.week)}</p><ul class="names">${sorted.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> <span class="src">${entity(a.slug, 'GenRank')}</span></li>`).join('')}</ul></section>`,
+});
+
+/* ---------- 장르별: GenRank의 하위 카테고리마다 한 쪽 ---------- */
+const CATS = { kpop: 'K팝', hiphop: '힙합', pop: '팝', rock: '록', classical: '클래식', ballad: '발라드', trot: '트로트', jazz: '재즈', electronic: '전자 음악', country: '컨트리', african: '아프리카 음악', indian: '인도 음악', latin: '라틴 음악', world: '국악과 월드 뮤직' };
+const genres = Object.entries(CATS).map(([id, name]) => {
+  const qs = d.questions.filter(q => q.cat === `content-music-${id}`), slugs = new Set(qs.map(q => q.slug)), sum = {};
+  for (const q of qs) for (const [w, n] of q.sound) sum[w] = (sum[w] || 0) + n;
+  const who = d.artists.map(a => ({ ...a, hits: a.q.filter(s => slugs.has(s)).length })).filter(a => a.hits).sort((a, b) => b.hits - a.hits || b.n - a.n);
+  const words = Object.entries(sum).sort((a, b) => b[1] - a[1]), clearWords = words.map(w => w[0]).filter(w => !VAGUE.has(w)).slice(0, 4);
+  return { id, name, key: `content-music-${id}`, qs, who, words, silent: who.filter(a => !a.words.length).length, answers: qs.reduce((n, q) => n + q.answers, 0), clearWords };
+}).filter(g => g.qs.length);
+const genreSong = g => { const c = choose({ words: g.clearWords }); return songFor(c.mood.key, c.star.key, ready); };
+const share = g => Math.round(100 * g.silent / g.who.length), quietest = [...genres].sort((a, b) => share(b) - share(a));
+const inGenre = (g, text) => `<a href="${GENRANK}/c/${g.key}">${text}</a>`;
+for (const g of genres) {
+  const s = genreSong(g);
+  page(`c/${g.id}/`, {
+    title: `AI가 말한 ${g.name}의 소리, ${day(d.week)}: 귀동냥`, desc: `${g.name} 질문 ${g.qs.length}개의 AI 답 ${g.answers}편에 ${g.who.length}명이 나왔고, ${g.silent}명은 소리 설명이 없습니다.${g.clearWords.length ? ` 자주 쓴 말은 ${g.clearWords.join(', ')}.` : ''}`,
+    card: [`AI가 말한\n${g.name}의 소리`, g.clearWords.length ? g.clearWords.join(', ') : '소리말 거의 없음'],
+    poster: `<h1>AI가 말한 ${g.name}의 소리</h1><p class="lead">${g.name} 질문 ${g.qs.length}개의 답 ${g.answers}편에 ${g.who.length}명이 나왔습니다. 그 가운데 ${g.silent}명(${share(g)}%)은 이름만 있고 어떤 소리인지 설명이 없습니다.</p>`,
+    body: `<section><h2>이 장르에 자주 쓴 말과 어울리는 노래</h2><p>${g.words.slice(0, 8).map(([w, n]) => `${said(w)} ${n}번`).join(', ') || '소리말이 없습니다.'}</p><p><b><a href="{up}#${s.id}">${esc(s.title)}</a></b> ${esc(s.about || songs.find(x => x.id === s.id).about)}</p><p class="src">출처 ${inGenre(g, `GenRank.com ${g.name} 카테고리`)}${address('c', g.key)}, ${day(d.week)}</p></section>
+<section><h2>많이 나온 이름</h2><ul class="lines">${g.who.slice(0, 20).map(a => `<li><b>${pageSlugs.has(a.slug) ? `<a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a>` : esc(a.name)}</b> ${a.words.length ? a.words.slice(0, 5).map(w => said(w[0])).join(' ') : '소리말 없음'} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></li>`).join('')}</ul><p class="src">답에 나온 질문 수가 많은 이름부터이며 품질 순위가 아닙니다. ${day(d.week)}</p></section>
+<section><h2>이 장르의 질문</h2><ul class="lines">${g.qs.map(q => `<li><a href="{up}q/${q.slug}/">${esc(q.text)}</a> <span class="src">${question(q.slug, 'GenRank')}</span></li>`).join('')}</ul></section>`,
+  });
+}
+page('c/', {
+  title: `장르마다 다른 AI의 말, ${day(d.week)}: 귀동냥`, desc: `AI는 ${quietest[0].name} 음악가 ${share(quietest[0])}%의 소리를 설명하지 않았고, ${quietest.at(-1).name}은 ${share(quietest.at(-1))}%였습니다. 장르 ${genres.length}개를 견줍니다.`, card: ['장르마다 다른\nAI의 말', `장르 ${genres.length}개, ${day(d.week)}`],
+  poster: `<h1>AI는 어떤 장르의 소리를 가장 설명하지 않을까요</h1><p class="lead">이름만 부르고 소리를 설명하지 않은 비율이 ${quietest[0].name}에서 ${share(quietest[0])}%로 가장 높고, ${quietest.at(-1).name}에서 ${share(quietest.at(-1))}%로 가장 낮습니다.</p>`,
+  body: `<section><div class="scroll"><table><tr><th>장르</th><th>답</th><th>나온 이름</th><th>소리 설명이 없는 이름</th><th>자주 쓴 말</th><th>어울리는 노래</th><th>출처</th></tr>${quietest.map(g => `<tr><td><a href="{up}c/${g.id}/">${g.name}</a></td><td>${g.answers}편</td><td>${g.who.length}명</td><td>${g.silent}명 (${share(g)}%)</td><td>${g.clearWords.slice(0, 3).join(', ') || '없음'}</td><td><a href="{up}#${genreSong(g).id}">${esc(genreSong(g).title)}</a></td><td>${inGenre(g, 'GenRank')}</td></tr>`).join('')}</table></div><p class="src">${day(d.week)}. 우리가 정한 소리말 사전으로 찾은 말만 셌습니다. <a href="{up}missing/#count">센 방법</a></p></section>`,
 });
 
 /* ---------- 질문별 ---------- */
@@ -188,13 +225,13 @@ for (const q of d.questions) {
     poster: `<h1>${esc(q.text)}</h1><p class="lead">AI 답 ${q.answers}편에 ${q.named}명이 나왔습니다. 그 소리를 어떻게 말했는지 보고, 마음에 드는 결로 새 노래를 들어 보세요.</p>`,
     body: `<section><h2>이름과 소리말</h2><p class="src">출처: ${question(q.slug, 'GenRank의 이 질문 페이지')}, ${day(d.week)}. 자주 나온 이름부터 ${top.length}명이며 품질 순위가 아닙니다.</p>
 <ul class="lines">${top.map(a => `<li><b>${pageSlugs.has(a.slug) ? `<a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a>` : esc(a.name)}</b> ${a.words.length ? a.words.slice(0, 5).map(w => said(w[0])).join(' ') : '소리말 없음'} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></li>`).join('')}</ul>
-<p>${silent.length ? `${top.length}명 가운데 ${silent.length}명은 이름만 나오고 소리말이 없습니다. ` : ''}빠르기를 숫자로 적은 답은 한 편도 없습니다.</p><p><a class="button go" href="{up}">이 가운데 한 결로 노래 만들기</a></p></section>`,
+<p>${silent.length ? `${top.length}명 가운데 ${silent.length}명은 이름만 나오고 소리말이 없습니다. ` : ''}빠르기를 숫자로 적은 답은 한 편도 없습니다.</p><p><a class="button go" href="{up}">이 가운데 한 결로 노래 듣기</a></p></section>`,
   });
 }
 page('q/', {
   title: '음악 추천 질문별로 시작하기: 귀동냥', desc: `“노래 잘하는 팝 가수 추천해 줘” 같은 질문 ${d.questions.length}개에서 AI가 소리를 어떻게 말했는지 보고 새 노래를 듣습니다.`, card: ['어떤 질문에서\n시작할까요', `음악 추천 질문 ${d.questions.length}개`],
   poster: `<h1>어떤 질문에서 시작할까요</h1><p class="lead">사람들이 AI에게 묻는 음악 질문 ${d.questions.length}개와, 그 답에 자주 나온 소리말입니다.</p>`,
-  body: `<section><p class="src">출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p><ul class="lines">${d.questions.map(q => `<li><a href="{up}q/${q.slug}/">${esc(q.text)}</a> <span class="src">${q.sound.length ? `소리말 ${q.sound.slice(0, 4).map(s => s[0]).join(', ')}` : '소리말 없음'} · ${question(q.slug, 'GenRank')}</span></li>`).join('')}</ul></section>`,
+  body: `<section><h2>장르로 보기</h2><p>${genres.map(g => `<a href="{up}c/${g.id}/">${g.name}</a>`).join(', ')}</p></section><section><p class="src">출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p><ul class="lines">${d.questions.map(q => `<li><a href="{up}q/${q.slug}/">${esc(q.text)}</a> <span class="src">${q.sound.length ? `소리말 ${q.sound.slice(0, 4).map(s => s[0]).join(', ')}` : '소리말 없음'} · ${question(q.slug, 'GenRank')}</span></li>`).join('')}</ul></section>`,
 });
 
 /* ---------- AI가 빠뜨린 것 ---------- */
@@ -208,10 +245,10 @@ page('missing/', {
 <section><h2>같은 가수를 두고 AI들은 다른 말을 합니다</h2><p>${day(d.week)} 답에서 AI 다섯 곳 이상이 부른 음악가는 ${heardOf.length}명입니다. 그 가운데 다섯 곳 이상이 같은 소리말을 쓴 사람은 ${agreed.map(a => `${entity(a.slug, esc(a.name))}(${a.words.filter(([, by]) => by.length >= 5).map(w => esc(w[0])).join(', ')})`).join(', ')} ${agreed.length}명뿐입니다. ${heardOf.filter(a => !a.words.length).length}명은 다섯 곳 이상이 부르면서도 소리말이 하나도 없습니다.</p>
 <div class="scroll"><table><tr><th>AI</th><th>부른 음악가</th><th>소리까지 말한 음악가</th><th>비율</th></tr>${speaks.map(x => `<tr><td>${esc(x.name)}</td><td>${num(x.n)}명</td><td>${num(x.k)}명</td><td>${pct(x)}%</td></tr>`).join('')}</table></div>
 <p>소리를 가장 자주 말한 곳은 ${esc(speaks[0].name)}(${pct(speaks[0])}%), 가장 드물게 말한 곳은 ${esc(speaks.at(-1).name)}(${pct(speaks.at(-1))}%)입니다. 아래 사전으로 찾은 말만 셌습니다.</p><p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.week)}</p></section>
-<section><h2>주마다 센 결과</h2><div class="scroll"><table><tr><th>측정 주</th><th>답</th><th>글자</th><th>BPM</th><th>나온 이름</th><th>소리말 없는 이름</th></tr>${[...d.weeks].reverse().map(w => `<tr><td>${day(w.week)}</td><td>${num(w.answers)}편</td><td>${num(w.characters)}</td><td>${w.bpm}번</td><td>${num(w.artists)}명</td><td>${num(w.noSound)}명</td></tr>`).join('')}</table></div><p class="src">출처: <a href="${GENRANK}/c/content-music-ballad">GenRank.com 음악 카테고리</a>. 11월 29일 주는 여덟 곳, 그 뒤는 여섯 곳을 쟀습니다.</p></section>
+<section><h2>주마다 센 결과</h2><div class="scroll"><table><tr><th>측정 주</th><th>답</th><th>글자</th><th>BPM</th><th>나온 이름</th><th>소리말 없는 이름</th></tr>${[...d.weeks].reverse().map(w => `<tr><td>${day(w.week)}</td><td>${num(w.answers)}편</td><td>${num(w.characters)}</td><td>${w.bpm}번</td><td>${num(w.artists)}명</td><td>${num(w.noSound)}명</td></tr>`).join('')}</table></div><p class="src">출처: <a href="${GENRANK}/c/content-music">GenRank.com 음악 카테고리</a>. 11월 29일 주는 여덟 곳, 그 뒤는 여섯 곳을 쟀습니다.</p></section>
 <section><h2>이번 주 새로 붙은 소리말</h2><ul class="lines">${freshWords.map(a => `<li><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> ${a.newWords.map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></li>`).join('')}</ul>
 ${fresh.length ? `<p>저장한 지난 주들에 없다가 이번 주 두 곳 이상이 부른 이름: ${fresh.slice(0, 12).map(a => entity(a.slug, esc(a.name))).join(', ')}.</p>` : ''}</section>
-<section><h2>센 방법</h2><p>GenRank가 매주 ${esc(short.join(', '))}에게 같은 질문을 하고 받은 답을 씁니다. 악기, 목소리, 움직임, 질감을 가리키는 말 ${Object.values(d.groups).flat().length}가지를 정해 두고, 한 사람만 다룬 문장이나 그 사람 제목 아래 항목에서 찾았습니다. 사전에 없는 표현은 놓칠 수 있고, 여러 이름이 섞인 문장은 뺐습니다.</p>
+<section id="count"><h2>센 방법</h2><p>GenRank가 매주 ${esc(short.join(', '))}에게 같은 질문을 하고 받은 답을 씁니다. 악기, 목소리, 움직임, 질감을 가리키는 말 ${Object.values(d.groups).flat().length}가지를 정해 두고, 한 사람만 다룬 문장이나 그 사람 제목 아래 항목에서 찾았습니다. 사전에 없는 표현은 놓칠 수 있고, 여러 이름이 섞인 문장은 뺐습니다.</p>
 <p>찾은 말: ${Object.entries(d.groups).map(([g, w]) => `<b>${g}</b> ${w.join(', ')}`).join('. ')}.</p>
 <p>여기서 잰 모델은 여러분이 돈을 내고 쓰는 상위 모델과 다릅니다. 그래서 이 결과는 “AI는 음악을 모른다”가 아니라 “추천을 물으면 소리는 잘 말해 주지 않는다”는 뜻입니다.</p><p><a class="button" href="${REPO}/blob/main/scripts/derive.py">세는 코드 보기</a></p></section>`,
 });
@@ -222,7 +259,7 @@ page('week/', {
   card: [`이번 주 AI가\n새로 한 말`, `가수 ${changed.length}명, ${day(d.week)}`],
   poster: `<h1>이번 주 AI가 새로 한 말</h1><p class="lead">${day(d.week)} 답에서 가수 ${changed.length}명에게 지난주에 없던 소리말이 붙었습니다. 이름을 누르면 그 결로 노래를 고를 수 있습니다.</p>`,
   body: `<section><h2>새로 붙은 소리말</h2><p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.week)}. 많이 불린 이름부터이며 품질 순위가 아닙니다.</p>
-<ul class="lines">${changed.map(a => `<li><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> ${a.newWords.map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></li>`).join('')}</ul></section>
+<ul class="lines">${changed.map(a => `<li><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> ${a.newWords.map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span>${clear(a).length ? ` <a class="gives" href="{up}#${weekSong(a).id}">→ ${esc(weekSong(a).title)}</a>` : ''}</li>`).join('')}</ul></section>
 <section><h2>새로 나온 이름과 빠진 이름</h2><p>저장한 지난 주들에 없다가 이번 주 AI 두 곳 이상이 부른 이름: ${fresh.slice(0, 20).map(a => entity(a.slug, esc(a.name))).join(', ')}.</p>
 <p>지난주에는 나왔지만 이번 주 답에는 없는 이름: ${d.gone.map(esc).join(', ')}.</p></section>
 <section><h2>언제 바뀌나요</h2><p>월요일 오전마다 GenRank API에서 새로 잰 주가 있는지 확인하고, 있으면 이 사이트의 모든 쪽을 다시 만듭니다. 노래를 받은 적이 있으면 첫 화면에서 그 뮤지션에게 새로 붙은 말을 알려 드립니다.</p><p><a class="button go" href="{up}">한 줄 적고 노래 듣기</a> <a class="button" href="${REPO}/blob/main/.github/workflows/site.yml">갱신하는 코드 보기</a></p></section>`,
@@ -232,15 +269,17 @@ page('week/', {
 page('songs/', {
   title: '귀동냥이 만든 노래', desc: '느낌 한 줄과 레퍼런스로 만든 새 노래들입니다. 준 글, 쓴 모델, 찾아 읽은 곡, 듣고 고친 것을 함께 공개합니다.', card: ['귀동냥이\n만든 노래', songs.map(s => s.title).join(', ')],
   poster: `<h1>귀동냥이 만든 노래</h1><p class="lead">작곡가에게 준 글과 쓴 모델, 찾아 읽은 곡, 듣고 고친 것을 그대로 붙였습니다. 사람이 음을 고친 곳은 없습니다.</p>`,
-  body: `<section><ul class="lines">${songs.map(songLine).join('') || '<li>아직 올린 노래가 없습니다. <a href="{up}">첫 노래를 만들어 보세요</a></li>'}</ul></section>`,
+  body: `<section><h2>분위기와 악기로 찾기</h2><div class="scroll"><table class="map"><tr><th>분위기</th>${Object.values(STARS).map(t => `<th scope="col">${t}</th>`).join('')}</tr>${Object.entries(MOODS).map(([m, name]) => `<tr><th scope="row">${name}</th>${Object.keys(STARS).map(t => { const s = ready.find(x => x.mood === m && x.star === t); return `<td>${s ? `<a href="{up}songs/${s.id}/">${esc(s.title)}</a>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div></section>
+${Object.entries(MOODS).map(([m, name]) => [name, songs.filter(s => s.case?.mood === m)]).filter(([, l]) => l.length).map(([name, l]) => `<section><h2>${name} ${l.length}곡</h2><ul class="lines">${l.map(songLine).join('')}</ul></section>`).join('\n')}`,
 });
 for (const s of songs) page(`songs/${s.id}/`, {
-  title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about} ${s.bpm} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
+  title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about}. ${tempo(s)} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
   head: ld({ '@type': 'MusicRecording', name: s.title, url: `${SITE}songs/${s.id}/`, description: s.about, duration: `PT${Math.round(s.seconds + s.lead)}S`, inLanguage: 'ko', audio: { '@type': 'AudioObject', contentUrl: `${SITE}songs/${s.id}/${s.audio}`, encodingFormat: 'audio/mpeg' }, creditText: s.credits.join('; ') }),
   poster: `<h1>${esc(s.title)}</h1><p class="lead">${esc(s.about)}</p>`,
-  body: `<section><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${s.bpm} BPM, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div>
+  body: `<section><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div>
 <div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
-<section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 노래 만들기</a></p></section>`,
+<section><h2>노래의 짜임</h2>${s.form ? `<p>${esc(s.form)}</p>` : ''}<ol class="build">${s.sections.map(x => `<li style="flex-grow:${Math.max(1, Math.round(x.to - x.at))}"><b>${esc(place(x.name))}</b> ${Math.round(x.to - x.at)}초</li>`).join('')}</ol></section>
+<section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 한 줄 적고 노래 듣기</a></p></section>`,
 });
 
 /* ---------- 만드는 법 ---------- */
@@ -255,6 +294,8 @@ page('how/', {
 <li><b>듣는다.</b> Gemini가 완성된 소리를 처음부터 끝까지 듣고, 몇 초에 무엇이 약한지 적습니다.</li>
 <li><b>고친다.</b> 다시 Claude가 맞는 지적만 골라 고칩니다. 무엇을 듣고 무엇을 고쳤는지 노래마다 남깁니다.</li>
 <li><b>음성 워터마크를 붙인다.</b> 노래는 가사 없이 악기로만 만듭니다. 시작하기 전에 어떤 AI가 만들었는지, 어떤 악기에 출처 표시가 필요한지 목소리로 알립니다.</li></ul></section>
+<section id="llm"><h2>음악 생성 AI 없이, LLM API만으로</h2><p>음악 생성 전용 모델은 쓰지 않습니다. 글을 쓰는 LLM이 음과 박자와 악기를 악보로 쓰고, 엔진이 그 악보를 녹음 악기로 연주합니다. 그래서 LLM을 부를 수 있으면 이런 작곡 서비스를 만들 수 있고, 더 좋은 LLM이 나오면 이름 한 줄만 바꿔 같은 자리에 넣습니다.</p>
+<p>이 사이트의 ${ready.length}곡이 그렇게 나온 노래입니다. 형식과 박자를 곡마다 다르게 주문했습니다. <a href="{up}songs/">곡마다 짜임 보기</a></p><p><a class="button" href="${REPO}/blob/main/runner/studio.py">LLM을 부르는 코드 보기</a></p></section>
 <section id="different"><h2>무엇이 다른가요</h2><ul class="lines">
 <li><b>음 하나까지 직접 고칩니다.</b> 소리를 먼저 만들고 음을 짐작해 뽑은 것이 아니라, 처음부터 악보로 쓴 노래입니다. 그 악보를 MIDI와 MusicXML로 로그인 없이 받습니다. 악기마다 줄이 나뉘어 있어 마음에 안 드는 음만 옮기면 됩니다.</li>
 <li><b>말로도 고칩니다.</b> <a href="#plugin">내 Claude에 플러그인을 설치하면</a> “후렴 바이올린을 더 높게”처럼 말로 고치고, 직접 고친 MIDI를 다시 넣어 연주시킬 수도 있습니다. 이때 악기는 플러그인의 기본 악기로 바뀝니다.</li>
@@ -283,7 +324,7 @@ page('how/', {
 page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', head: `<base href="${new URL(SITE).pathname}">`, body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
-for (const f of ['app.js', 'deck.js', 'view.js', 'match.js', 'worker.js', 'style.css']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
+for (const f of ['app.js', 'deck.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'style.css']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
 if (songs.length) fs.cpSync(path.join(web, 'songs'), path.join(out, 'songs'), { recursive: true });
 const built = path.join(root, 'engine-web/out/wwwroot/_framework');
 if (fs.existsSync(built)) fs.cpSync(built, path.join(out, 'engine'), { recursive: true, filter: f => !/\.(br|gz|pdb|symbols)$/.test(f) });

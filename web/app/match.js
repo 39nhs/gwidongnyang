@@ -1,24 +1,38 @@
-// Which finished song answers an order when no studio is open. Three moods by three leading instruments; every choice can say why.
-export const MOODS = { calm: '잔잔한 곡', bright: '신나는 곡', fierce: '몰아치는 곡' };
-export const STARS = { piano: '피아노', violin: '바이올린', guitar: '기타' };
+// Which finished song answers an order when no studio is open. Six moods by six leading instruments; every choice can say why.
+export const MOODS = { calm: '잔잔한 곡', lonely: '쓸쓸한 곡', dreamy: '몽환적인 곡', groove: '그루브 있는 곡', bright: '신나는 곡', fierce: '몰아치는 곡' };
+export const STARS = { piano: '피아노', violin: '바이올린', guitar: '기타', flute: '플루트', cello: '첼로', harp: '하프' };
+/* Words that name the mood or the instrument itself */
 const WISH = {
-  calm: '잔잔|조용|차분|느린|느리|천천히|편안|포근|따뜻|따듯|자기 전|잠들|잠이|밤|새벽|쓸쓸|슬프|슬픈|슬픔|이별|눈 오|눈이|겨울|위로|왈츠|발라드|명상|공부|카페|그리운|그리움|외로|서정|몽환|부드러|은은',
-  bright: '신나|신난|밝|경쾌|상쾌|청량|여름|봄|아침|자전거|여행|산책|통통|즐거|행복|설레|춤|소풍|달리|시원|시장|바다|바닷|주말|맑은|팝',
-  fierce: '몰아|빠르|빠른|강렬|강하|강한|격렬|보스|전투|싸우|싸움|긴장|쫓|폭풍|비장|웅장|분노|화난|메탈|하드|동방|질주|천둥|번개|긴박|압도|마지막 판|결전|거친|거칠',
-  piano: '피아노|건반', violin: '바이올린|현악|스트링|첼로', guitar: '기타|밴드|록 ?음악|록밴드|하드록|리프|어쿠스틱',
+  calm: '잔잔|조용|차분|느린|느리|천천히|편안|포근|따뜻|따듯|위로|명상|은은|부드러|자기 전|고요',
+  lonely: '쓸쓸|슬프|슬픈|슬픔|이별|그리운|그리움|외로|외롭|눈물|우는|울고|애절|애틋|허전|헤어|서글|서러',
+  dreamy: '몽환|꿈|떠다니|떠도|떠오르|부유|신비|아련|물속|바닷속|우주|구름|안개|나른|흐릿|환상|아득',
+  groove: '그루브|그루비|펑크|펑키|힙합|알앤비|R&B|재즈|보사노바|들썩|리듬감|리듬 타|어깨춤|소울|둠칫|흐느적|춤추',
+  bright: '신나|신난|밝|경쾌|상쾌|청량|통통|즐거|행복|설레|소풍|시원|맑은|발랄|씩씩',
+  fierce: '몰아|강렬|강하|강한|격렬|보스|전투|싸우|싸움|긴장|쫓|폭풍|비장|웅장|분노|화난|메탈|하드|동방|질주|천둥|번개|긴박|압도|마지막 판|결전|거친|거칠|휘몰',
+  piano: '피아노|건반', violin: '바이올린|현악|스트링|해금', guitar: '기타|밴드|록 ?음악|록밴드|하드록|리프|어쿠스틱', flute: '플루트|플룻|피리|대금|관악|휘파람', cello: '첼로|낮은 현', harp: '하프|가야금|거문고',
 };
-const SAID = { calm: ['서정', '몽환', '따뜻함', '미니멀', '미성'], bright: ['청량', '경쾌함', '그루브'], fierce: ['강렬함', '웅장함', '거친 소리', '리프'], piano: ['피아노', '건반'], violin: ['바이올린', '현악'], guitar: ['기타', '리프', '어쿠스틱'] };
+/* Scenes that lean one way */
+const SCENE = {
+  calm: '밤|새벽|잠들|잠이|눈 오|눈이|겨울|왈츠|발라드|공부|카페|호수|벽난로', lonely: '혼자|텅 빈|빈 |떠난|막차|첫차|항구|편지|발라드', dreamy: '별빛|달빛|낮잠|졸린|오로라|멍하|창에 기대',
+  groove: '비트|드라이브|농구|장터|부엌|야시장', bright: '여름|봄|아침|자전거|여행|산책|달리|시장|바다|바닷|주말|팝|축제|운동장', fierce: '빠르|빠른|경주|탈출|성문',
+};
+/* What the AIs said about the artist */
+const SAID = {
+  calm: ['따뜻함', '미니멀', '미성'], lonely: ['서정', '허스키'], dreamy: ['몽환', '사이키델릭'], groove: ['그루브', '랩'], bright: ['청량', '경쾌함'], fierce: ['강렬함', '웅장함', '거친 소리', '리프'],
+  piano: ['피아노', '건반'], violin: ['바이올린', '현악'], guitar: ['기타', '리프', '어쿠스틱'], flute: [], cello: [], harp: ['국악기'],
+};
 const NOT = /^[가-힣]{0,3}\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
-function signs(kind, { wish = '', words = [], heard = null }) {
+function signs(kind, { wish = '', words = [], heard = null, made = null }) {
   const out = [];
-  for (const m of wish.matchAll(new RegExp(WISH[kind], 'g'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -3 : 3, '적은 말', m[0]]);
+  for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', m[0].trim()]);
   for (const w of words) if (SAID[kind].includes(w)) out.push([1, 'AI들이 쓴 말', w]);
+  if (made && (made.mood === kind || made.star === kind)) out.push([2, '이 이름으로 주문해 둔 곡', made.title]);
   if (heard?.ok) {
-    const sure = heard.bpmSure >= .2, bpm = Math.round(heard.bpm), dense = heard.onsetsPerSecond;
-    const fits = { calm: sure ? bpm < 100 : dense < 3, bright: sure ? bpm >= 100 && bpm < 155 : dense >= 3 && dense <= 6, fierce: sure ? bpm >= 155 : dense > 6 }[kind];
-    if (fits) out.push([2, '소리에서 잰 값', sure ? `${bpm} BPM` : `1초에 소리 ${dense}번`]);
+    const sure = heard.bpmSure >= .2, bpm = Math.round(heard.bpm), dense = heard.onsetsPerSecond, slow = sure ? bpm < 100 : dense < 3, minor = /min/i.test(heard.key || '') && !(heard.keySure < .1);
+    const fits = { calm: slow && !minor, lonely: slow && minor, bright: sure ? bpm >= 100 && bpm < 155 : dense >= 3 && dense <= 6, fierce: sure ? bpm >= 155 : dense > 6 }[kind];
+    if (fits) out.push([2, '소리에서 잰 값', (sure ? `${bpm} BPM` : `1초에 소리 ${dense}번`) + (slow && minor ? ', 단조' : '')]);
   }
   return out;
 }
@@ -28,12 +42,16 @@ function pick(kinds, order, spare) {
   const won = top.find(a => a.k === spare) || top[0];
   return { key: won.k, why: won.sum > 0 ? won.s.filter(s => s[0] > 0) : [] };
 }
-/** {wish, words, heard} → which mood, which leading instrument, and the signs that led there. */
+/** {wish, words, heard, made} → which mood, which leading instrument, and the signs that led there. made: a finished song ordered with this artist as its reference. */
 export function choose(order) {
-  const mood = pick(['calm', 'bright', 'fierce'], order, 'bright');
-  const star = pick(['piano', 'violin', 'guitar'], order, { calm: 'piano', bright: 'violin', fierce: 'guitar' }[mood.key]);
+  const mood = pick(Object.keys(MOODS), order, 'bright');
+  const star = pick(Object.keys(STARS), order, order.made?.mood === mood.key ? order.made.star : { calm: 'piano', lonely: 'cello', dreamy: 'harp', groove: 'guitar', bright: 'violin', fierce: 'guitar' }[mood.key]);
   return { mood, star };
 }
+/** The finished song that was ordered with this artist, or none. */
+export const madeFor = (artist, ready) => artist && ready.find(s => s.reference === artist.name) || null;
+/** The finished song for a choice: that very pair, or the same mood when the pair is not there. */
+export const songFor = (mood, star, ready) => ready.find(s => s.mood === mood && s.star === star) || ready.find(s => s.mood === mood) || ready[0];
 /** The artist named inside a sentence ("루시 노래 참고해서 …"), or none. Two-letter names are also everyday words, so those need a clearer sign after them. */
 export function named(text, artists) {
   const sign = '처럼|노래|음악|발라드|연주|스타일|풍|레퍼런스|참고|곡', best = { at: null, long: 0 };

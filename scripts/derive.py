@@ -104,7 +104,7 @@ def derive(week):
     said = defaultdict(lambda: defaultdict(set))
     quotes = defaultdict(dict)
     for r in results:
-        q = {"slug": r["question"]["slug"], "text": r["question"]["text"], "named": Counter(), "sound": Counter(), "answers": 0}
+        q = {"slug": r["question"]["slug"], "text": r["question"]["text"], "cat": (r["question"].get("categories") or [""])[0], "named": Counter(), "sound": Counter(), "answers": 0}
         for a in r["responses"]:
             if a["status"] != "ok" or not a.get("response_text"):
                 continue
@@ -136,7 +136,7 @@ def derive(week):
                     new = (m, excerpt(sentence, w), q["slug"])
                     if not old or (len(new[1]) > 18 and abs(len(new[1]) - 50) < abs(len(old[1]) - 50)):
                         quotes[who][w] = new
-        questions.append({"slug": q["slug"], "text": q["text"], "answers": q["answers"], "named": len(q["named"]),
+        questions.append({"slug": q["slug"], "text": q["text"], "cat": q["cat"], "answers": q["answers"], "named": len(q["named"]),
                           "top": [artists[i]["slug"] for i, _ in q["named"].most_common(12)], "sound": q["sound"].most_common(8)})
     out = []
     for i, x in artists.items():

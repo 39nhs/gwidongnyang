@@ -3,7 +3,7 @@
 **한두 문장으로 느낌을 적고 좋아하는 뮤지션이나 곡을 넣으면, 결이 맞는 새 노래를 들려주는 사이트입니다.** 로그인은 필요 없습니다.
 노래는 AI가 참고곡을 조사해 쓰고, 들어 보고, 고친 것입니다.
 
-> **지금 공개된 사이트는 그 자리에서 작곡하지 않습니다.** 미리 만들어 둔 아홉 곡(분위기 3가지 × 주인공 악기 3가지) 가운데 적은 말, 레퍼런스에서 잰 값, AI들이 쓴 소리말에 맞는 곡을 고르고, 무엇을 보고 골랐는지 함께 보여 줍니다. 규칙은 [match.js](web/app/match.js)에 있습니다. 작곡실 서버(`runner/app.py`)를 켜고 주소를 저장소 변수 `API_URL`에 넣으면 같은 버튼이 그 자리에서 새 노래를 씁니다.
+> **지금 공개된 사이트는 그 자리에서 작곡하지 않습니다.** LLM이 악보로 써 둔 36곡(분위기 6가지 × 주인공 악기 6가지) 가운데 적은 말, 레퍼런스에서 잰 값, AI들이 쓴 소리말에 맞는 곡을 고르고, 무엇을 보고 골랐는지 함께 보여 줍니다. 규칙은 [match.js](web/app/match.js)에 있습니다. 작곡실 서버(`runner/app.py`)를 켜고 주소를 저장소 변수 `API_URL`에 넣으면 같은 버튼이 그 자리에서 새 노래를 씁니다.
 
 - **써 보기**: https://39nhs.github.io/gwidongnyang/
 - **시연 영상**: https://youtu.be/2o7m-sCyBjs (3분 58초). 같은 파일이 [docs/demo.mp4](docs/demo.mp4)에도 있습니다.
@@ -19,26 +19,39 @@
 
 | 확인할 것 | 있는 곳 |
 |---|---|
-| 한 줄로 바로 쓰기 | [첫 화면](https://39nhs.github.io/gwidongnyang/)의 "좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요" |
+| 한 줄로 바로 쓰기 | [첫 화면](https://39nhs.github.io/gwidongnyang/) 제목 바로 아래의 "좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요". 설명은 그 아래에 있습니다 |
 | 실제 GenRank 자료로 나온 결과 | 첫 화면의 "고른 노래". "루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌"에 고른 곡, 고른 이유, AI들이 루시에게 쓴 말의 출처 |
 | 결과를 보고 할 일 | 같은 자리의 "마음에 들면 이어서": 주문서 복사, MP3, MIDI, 악보 |
-| 다시 올 이유 | 첫 화면의 "이번 주 새로 붙은 말"과 [이번 주 AI가 새로 한 말](https://39nhs.github.io/gwidongnyang/week/). 노래를 받은 뒤 다시 오면 그 뮤지션에게 새로 붙은 말이 첫 화면에 나옵니다 |
-| 여기서 처음 알게 되는 사실 | [AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/): 답 1,580편에 BPM 0번, 다섯 곳 이상이 같은 소리말을 쓴 음악가는 162명 가운데 3명, AI별로 소리를 말한 비율 |
+| 다시 올 이유 | 첫 화면의 "이번 주 AI들이 새로 한 말과 어울리는 노래". 이름 셋과 노래 셋이 그 주 자료로 정해집니다. 전체는 [이번 주 AI가 새로 한 말](https://39nhs.github.io/gwidongnyang/week/). 노래를 받은 뒤 다시 오면 그 뮤지션에게 새로 붙은 말이 첫 화면에 나옵니다 |
+| 여기서 처음 알게 되는 사실 | [AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/): 답 1,580편에 BPM 0번, 다섯 곳 이상이 같은 소리말을 쓴 음악가는 162명 가운데 3명, AI별로 소리를 말한 비율. [장르마다 다른 AI의 말](https://39nhs.github.io/gwidongnyang/c/): 소리를 설명하지 않은 이름이 K팝은 79%, 재즈는 44% (2026-12-20 주) |
+| 노래마다 다른 짜임 | [만든 노래](https://39nhs.github.io/gwidongnyang/songs/): 분위기와 악기 표, 곡마다 형식·박자·빠르기 |
 
 ### 자료마다 달린 GenRank 링크
 
 | 우리 화면 | 이어지는 GenRank 쪽 |
 |---|---|
-| 첫 화면, 자료 출처 | [카테고리 content-music-ballad](https://www.genrank.com/ko-kr/c/content-music-ballad) |
+| 첫 화면, 자료 출처 | [카테고리 content-music(음악 아티스트)](https://www.genrank.com/ko-kr/c/content-music) |
 | [루시](https://39nhs.github.io/gwidongnyang/a/%EB%A3%A8%EC%8B%9C/) 등 가수별 쪽 | [브랜드 루시](https://www.genrank.com/ko-kr/e/%EB%A3%A8%EC%8B%9C), 인용한 문장마다 그 질문 쪽 |
 | [록 음악 질문](https://39nhs.github.io/gwidongnyang/q/music-rock-best-general-2/) 등 질문별 쪽 | [질문 music-rock-best-general-2](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), 이름마다 브랜드 쪽 |
+| [장르별 쪽](https://39nhs.github.io/gwidongnyang/c/trot/) 14개 | [카테고리 content-music-trot](https://www.genrank.com/ko-kr/c/content-music-trot)처럼 그 장르의 카테고리 쪽 |
 | 가수 목록, 이번 주 새로 붙은 말, 소리말 없는 이름 | 이름마다 브랜드 쪽 |
+
+### API 응답이 화면이 되기까지
+
+첫 화면의 "고른 노래"를 예로 들면 이렇습니다.
+
+1. `GET /questions/results`의 AI 답 366편(2026-12-20 주)을 [fetch-genrank.mjs](scripts/fetch-genrank.mjs)가 받습니다.
+2. [derive.py](scripts/derive.py)가 답에서 루시를 다룬 문장만 골라 소리말을 셉니다. 결과는 [derived.json](data/derived.json)의 `루시.words`: 바이올린, 청량, 멜로디, 따뜻함, 서정.
+3. [match.js](web/app/match.js)의 `choose()`가 "청량 → 신나는 곡", "바이올린 → 바이올린"으로 읽어 "웅덩이마다 하늘"을 고릅니다. 적은 말("자전거")과 레퍼런스에서 잰 값도 함께 봅니다.
+4. [view.js](web/app/view.js)의 `pickedHtml()`이 고른 이유와 GenRank 루시 쪽 링크, 측정 주를 결과 옆에 적습니다.
 
 링크를 만드는 곳은 [view.js](web/app/view.js)의 `entity`, `question`, `category` 셋이고, 출처 옆에는 측정 주를 함께 적습니다.
 
 ## 음악 생성 AI 없이, LLM API만으로 작곡 서비스를
 
 음악 생성 전용 모델을 쓰지 않습니다. LLM이 음과 박자, 악기를 **악보(JSON)**로 쓰면 notewright가 녹음된 악기로 연주합니다. 그래서 LLM을 부를 수 있으면 작곡 서비스를 만들 수 있고, 결과는 MP3만이 아니라 고칠 수 있는 악보로 남습니다.
+
+사이트의 36곡이 그 결과입니다. 절과 후렴이 있는 노래만이 아니라 왈츠, 주제와 변주, 론도, 오스티나토처럼 형식과 박자를 곡마다 다르게 주문했고, 주문서와 LLM이 낸 악보([answer.json](web/songs/after-rain/answer.json))를 노래마다 남겼습니다.
 
 - **부르는 곳**: [studio.py](runner/studio.py)의 `ask_anthropic`(Anthropic API)과 `ask_command`(명령줄). 쓰기 → 연주 → 듣기 → 고쳐 쓰기를 한 번에 잇습니다.
 - **모델 바꾸기**: [routes.json](runner/routes.json)에 한 줄을 더합니다.
@@ -75,7 +88,7 @@ python runner/app.py                                      # http://127.0.0.1:876
 - **쓰는 GenRank API**: `/api/v2`의 `/runs`, `/models`, `/categories/content-music/questions`, `/questions/results`, `/questions/{slug}/results?week=`. 부르는 곳은 [fetch-genrank.mjs](scripts/fetch-genrank.mjs), [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs) 둘뿐입니다.
 - **주간 갱신**: [site.yml](.github/workflows/site.yml)의 `schedule: cron "30 1 * * 1"`이 월요일 오전 10시 30분(한국 시간)에 돕니다. 새 주가 있으면 `fetch-genrank.mjs` → `fetch-past-weeks.mjs` → `derive.py` 순서로 받아 `data/`에 저장하고 모든 쪽을 다시 만듭니다. 방문자는 저장한 자료만 읽습니다.
 - **키**: GitHub Secret이나 이 컴퓨터의 암호화된 파일에만 둡니다([set-key.ps1](scripts/set-key.ps1)). 화면이 받는 파일에는 키도 AI 답 원문도 없습니다.
-- **안내 화면**: 빈 결과, 느린 응답, 받지 못한 자료, 오래된 자료를 화면에서 알려 줍니다. 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실이 닫혔을 때)를 붙이면 볼 수 있습니다. 코드는 [app.js](web/app/app.js)의 `start()`.
+- **안내 화면**: 빈 결과, 느린 응답, 받지 못한 자료, 오래된 자료를 화면에서 알려 줍니다. 주소 뒤에 `?state=error`(자료 못 받음), `slow`(4초 넘김), `empty`(빈 결과), `old`(오래된 자료), `closed`(작곡실이 닫혔을 때)를 붙이면 볼 수 있습니다. 자료를 못 받으면 "가수 자료를 받지 못했습니다. 노래는 그대로 만들 수 있습니다. AI들이 쓴 말만 빠집니다."와 다시 시도 버튼이, 4초를 넘기면 "가수 자료를 받는 데 시간이 걸리고 있습니다."가, AI 답에 없는 가수면 그 사실과 대신 할 일이 나옵니다. 코드는 [app.js](web/app/app.js)의 `start()`와 [view.js](web/app/view.js)의 `saidHtml()`.
 
 ## 내 Claude에서 직접 만들기
 
@@ -118,17 +131,17 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 
 - 노래를 고르면 넣은 느낌, 레퍼런스에서 잰 값, GenRank 답의 소리말을 한 글로 묶은 주문서가 나옵니다. 복사해서 내 Claude에 붙여 넣으면 됩니다(`orderText`, [view.js](web/app/view.js)).
 - **정보의 순서**: 적는 칸 → 고른 노래와 이유 → 이어서 할 일 → 만든 과정. 자료의 출처는 언제나 그 자료 바로 아래에 둡니다.
-- **색**: 바탕은 옅은 녹회색, 누를 것은 솔잎색 하나, AI가 쓴 말에만 보리색 밑줄, 연주 화면만 짙은 청록입니다. 그라데이션 배경, 이모지, 카드 격자는 쓰지 않습니다.
+- **색**: 바탕은 옅은 녹회색, 누를 것은 솔잎색 하나, AI가 쓴 말에만 보리색 밑줄, 연주 화면만 짙은 청록입니다. 그라데이션 배경, 이모지, 카드 격자, 왼쪽에 색 띠를 두른 상자는 쓰지 않습니다.
 - **휴대폰**: 세로(375×812)에서는 한 줄로 읽고, 가로(740×340)에서는 위쪽 줄을 접어 8장이 모두 스크롤 없이 들어갑니다. 누르는 곳은 40px 이상, 입력 글자는 16px 이상이라 눌러도 화면이 확대되지 않습니다.
 - **글자**: IBM Plex Sans KR 한 가지. 본문 대비 13:1, 버튼 6.4:1입니다.
 - 토큰(색, 글꼴, 간격)은 [style.css](web/app/style.css) 맨 위 `:root`에, 화면 크기별 규칙은 맨 아래에 있습니다.
-- 가수 305쪽(`/a/루시/`), 질문 61쪽(`/q/music-rock-best-general-2/`), 노래별 쪽(`/songs/after-rain/`)이 따로 열립니다. 처음 받는 HTML에 본문이 들어 있고 `<title>`, `description`, `og:image`가 쪽마다 다릅니다. 만드는 곳은 [build-site.mjs](scripts/build-site.mjs)의 `page()`와 [og.py](scripts/og.py)입니다.
+- 가수 305쪽(`/a/루시/`), 장르 14쪽(`/c/trot/`), 질문 61쪽(`/q/music-rock-best-general-2/`), 노래 36쪽(`/songs/after-rain/`)이 따로 열립니다. 처음 받는 HTML에 본문이 들어 있고 `<title>`, `description`, `og:image`가 쪽마다 다릅니다. 만드는 곳은 [build-site.mjs](scripts/build-site.mjs)의 `page()`와 [og.py](scripts/og.py)입니다.
 
 ## 출처와 AI를 쓴 범위
 
 - AI 답 자료: [GenRank.com](https://www.genrank.com). 문장은 70자까지만 옮기고 원래 쪽으로 이어 줍니다.
 - 작곡 엔진: [notewright](https://github.com/39nhs/notewright) (GPL-3.0, 만든 사람 본인의 것).
-- 녹음 악기: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), [MuldjordKit](https://github.com/freepats/muldjordkit), Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, FreePats Finger Bass (CC0). 웹에 맞게 줄이고 골라 묶었습니다.
+- 녹음 악기: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), [MuldjordKit](https://github.com/freepats/muldjordkit), Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, Finger Bass YR (FreePats, CC0). 웹에 맞게 줄이고 골라 묶었습니다.
 - 안내 목소리: VOICEVOX:四国めたん. 그 밖에 [Pyodide](https://pyodide.org) (MPL-2.0), IBM Plex Sans KR (OFL).
 - 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Code 안의 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. "눈 오는 밤의 막차 창가" 한 곡만 작곡실(`runner/studio.py`)이 Gemini 4 Neon으로 썼습니다. Claude로 작곡실을 끝까지 돌리는 시험은 아직 하지 못했습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
 - 이 저장소는 GPL-3.0입니다.

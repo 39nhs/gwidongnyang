@@ -1,8 +1,9 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, MOODS, STARS } from './match.js';
+import { choose, named, madeFor, songFor, MOODS, STARS } from './match.js';
 import { deck } from './deck.js';
-import { saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, place } from './view.js';
+import { tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
+import { place } from './places.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -24,8 +25,8 @@ const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano:
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
-  where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${esc(s.bpm)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${esc(s.meter)}박</span><span>${clock(s.seconds)}</span></p>
-<canvas role="img" aria-label="음표 그림. 누르면 그 자리부터 들립니다"></canvas>${s.greeting ? `<p class="greeting"><b>노래 앞 음성 워터마크</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
+  where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds)}</span></p>
+<canvas role="img" aria-label="음표 그림. 누르면 그 자리부터 들립니다"></canvas>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX)가 하는 말</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
   where.append(audio);
   const canvas = where.querySelector('canvas'), g = canvas.getContext('2d');
   let still;
@@ -118,7 +119,7 @@ async function listen() {
   let left = 20;
   const tick = () => { meter(`듣는 중, ${left}초 남음. 폰을 스피커 가까이 두세요`, (20 - left) * 5); if (left-- <= 0) recorder.stop(); };
   const timer = setInterval(tick, 1000);
-  recorder.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); button.textContent = '들려주기'; measure(new Blob(parts, { type: recorder.mimeType }), '들려준 노래'); };
+  recorder.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); button.textContent = '마이크로 들려주기'; measure(new Blob(parts, { type: recorder.mimeType }), '들려준 노래'); };
   recorder.start(); button.textContent = '그만 듣기'; tick();
 }
 
@@ -192,12 +193,12 @@ async function follow(id) {
 }
 /* ---------- 미리 만들어 둔 노래 ---------- */
 function answer(body) {
-  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard });
+  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard, made: madeFor(artist, ready) });
   offer(choice.mood.key, choice.star.key, { choice }, body);
 }
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
-  const s = ready.find(x => x.mood === mood && x.star === star) || ready.find(x => x.mood === mood) || ready[0];
+  const s = songFor(mood, star, ready);
   note(work, pickedHtml({ ...told, song: s, count: ready.length, artist, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
@@ -231,7 +232,7 @@ let playing, loaded;
 const arrived = new Promise(done => { loaded = done; });      // the artists' words are here, or are not coming
 function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
   playing = id;
-  $('#fix').hidden = !live;
+  if ($('#fix')) $('#fix').hidden = !live;
   $('#stage').hidden = false;
   const audio = player($('#player'), { ...s, src: src('song.mp3') });
   $('#files').innerHTML = [['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${src(f)}" download="${esc(s.title)}.${f.split('.')[1]}">${t} 받기</a>`).join('') + (home && !live ? `<a class="button" href="${base}songs/${id}/">기록 모두 보기</a><button type="button" id="share">노래 주소 복사</button>` : '');
@@ -253,6 +254,7 @@ function mineList() {
   const all = (store.get('songs') || []).filter(s => s.title), el = $('#mine');
   el.hidden = !all.length;
   if ($('#again') && all[0]) { $('#again').hidden = false; $('#again').innerHTML = again(all[0]); }
+  el.innerHTML = `<h2>내가 받은 노래</h2><ul class="lines" id="mine-list"></ul>`;
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
     return `<li><a href="#${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, 'GenRank에서 보기')}</p>` : ''}</li>`;
@@ -272,7 +274,7 @@ async function start() {
     if (!body.wish && !body.reference && !heard) { sorry(tell, '아직 비어 있습니다.', '어떤 노래를 원하는지 적거나 레퍼런스를 하나 넣어 주세요.'); return deck.on() ? $('#reference').focus() : $('#wish').focus(); }
     send(body);
   };
-  $('#fix').onsubmit = e => { e.preventDefault(); const wish = $('#fix-wish').value.trim(); if (!wish) return $('#fix-wish').focus(); send({ wish, reference: $('#reference').value.trim(), heard, parent: playing }); };
+  if ($('#fix')) $('#fix').onsubmit = e => { e.preventDefault(); const wish = $('#fix-wish').value.trim(); if (!wish) return $('#fix-wish').focus(); send({ wish, reference: $('#reference').value.trim(), heard, parent: playing }); };
   // Leaving the reference box adds lines above the button, so the press would miss it: hold the box until the order is in.
   form.querySelector('.order')?.addEventListener('mousedown', e => e.preventDefault());
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
@@ -323,7 +325,7 @@ function tutorial() {
   const wish = $('#wish'), ref = $('#reference');
   const enter = n => {
     stop(); if (n > 5) writeOrder();
-    if (n === 4 && !wish.value && !wish.dataset.seeded) write(wish, EXAMPLE, () => { $('#seed').hidden = false; });
+    if (n === 4 && !wish.value && !wish.dataset.seeded) write(wish, EXAMPLE, () => { $('#seed').hidden = false; $('#seed').textContent = '예시로 적은 글입니다. 지우고 마음대로 바꿔도 됩니다.'; });
     if (n === 5 && !ref.value && !ref.dataset.seeded && !heard) write(ref, picked, () => setReference(picked));
   };
   deck.onEnter(enter);

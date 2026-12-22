@@ -42,7 +42,8 @@
     "EqMidDb": -2.5,
     "EqMidQ": 0.8,
     "EqHighHz": 6500,
-    "EqHighDb": -3
+    "EqHighDb": -3,
+    "Eq": true
    },
    "sends": [
     {
@@ -377,7 +378,8 @@
    "effects": {
     "HighPassHz": 170,
     "EqHighHz": 6500,
-    "EqHighDb": -4
+    "EqHighDb": -4,
+    "Eq": true
    },
    "sends": [
     {
