@@ -306,6 +306,8 @@ async function start() {
   if ($('#ready')) $('#ready').hidden = live || !ready.length;
   const saved = home || form.dataset.artist ? null : store.get('draft');
   if (saved) { $('#wish').value = saved.wish || ''; $('#reference').value = saved.reference || ''; heard = saved.heard; showHeard(); }
+  const first = home && ready.find(x => x.id === work.dataset.example);
+  if (first) swaps(first);                         // the buttons know which song is on before the artist data arrives
   open();
   if (home) buttons();
   const load = async () => {
@@ -320,7 +322,8 @@ async function start() {
       if (state === 'old') data.week = '2026-11-01';
       clearTimeout(slow); hide($('#data-note'));
       const days = Math.floor((Date.now() - Date.parse(data.week)) / 864e5);
-      if (days > 14) note($('#data-note'), `<p><b>AI 답 자료가 ${days}일 전 것입니다.</b> 새 주 자료를 아직 받지 못해 ${day(data.week)}에 잰 값으로 보여 드립니다.</p>`);
+      if (!data.artists.length) note($('#data-note'), '<p><b>이번 자료에 가수가 없습니다.</b> 적은 말과 단추로 노래를 고릅니다. AI들이 쓴 말은 다음 측정이 나오면 다시 붙습니다.</p>');
+      else if (days > 14) note($('#data-note'), `<p><b>AI 답 자료가 ${days}일 전 것입니다.</b> 새 주 자료를 아직 받지 못해 ${day(data.week)}에 잰 값으로 보여 드립니다.</p>`);
     } catch { clearTimeout(slow); return sorry($('#data-note'), '가수 자료를 받지 못했습니다.', '노래는 그대로 만들 수 있습니다. AI들이 쓴 말만 빠집니다.', load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
@@ -331,6 +334,10 @@ async function start() {
 function buttons() {
   const ask = line => { $('#wish').value = line; heard = null; showHeard(); form.requestSubmit(); };
   let picked = $('[data-who][aria-pressed=true]').dataset.who;
+  const words = () => {                            // never leave another artist's words under the pressed name
+    const a = data?.artists.find(x => x.name === picked);
+    $('#who').innerHTML = a ? saidHtml(a, data, true) : `<p role="status">${esc(picked)}에게 AI들이 쓴 말을 ${data ? '이번 자료에서 찾지 못했습니다' : '아직 받지 못했습니다'}. 노래는 들을 수 있습니다.</p>`;
+  };
   for (const b of $$('[data-wish]')) b.onclick = () => ask(b.dataset.wish);
   for (const b of $$('[data-genre]')) b.onclick = () => {
     for (const o of $$('[data-genre]')) o.setAttribute('aria-pressed', o === b);
@@ -340,7 +347,7 @@ function buttons() {
   for (const b of $$('[data-who]')) b.onclick = () => {
     for (const o of $$('[data-who]')) o.setAttribute('aria-pressed', o === b);
     picked = b.dataset.who; $('#who-go').textContent = `${b.textContent} 결로 노래 듣기`;
-    if (data) $('#who').innerHTML = saidHtml(data.artists.find(a => a.name === picked), data, true);
+    words(); if (!data) arrived.then(words);
   };
   $('#who-go').onclick = () => ask(`${picked.replace(/\s*\([^)]*\)/g, '')}처럼`);
   $('#copy').onclick = e => copy(e.target, $('#order').textContent);
