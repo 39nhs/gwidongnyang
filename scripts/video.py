@@ -168,13 +168,19 @@ class Scene:
         d = ImageDraw.Draw(p)
         put(d, (80, 60), s["title"], "#ffffff", 72)
         put(d, (80, 166), f"작곡 {s['model']}", MIST, 32, False)
-        put(d, (80, 270), "그때 한 말 그대로", BARLEY, 28)
+        put(d, (80, 252), s.get("label", "그때 한 말 그대로"), BARLEY, 34)
         d.rectangle([80, 326, 1840, 326 + 210], PAPER)
-        paragraph(d, 130, 356, f"“{s['said']}”", INK, 42, True, 1660, 1.6)
+        size, rows = 60, []
+        while not rows or len(rows) > 2:
+            size, rows = size - 2, wrap(d, f"“{s['said']}”", size - 2, True, 1640)
+        y = 431 - len(rows) * size * .75
+        for row in rows:
+            put(d, (140, y), row, INK, size)
+            y += size * 1.45
         picture, self.total = wave(s["audio"], 1760, 320, s["at"], s["seconds"])
         p.paste(picture, (80, 600))
         put(d, (80, 950), s["credit"], MIST, 26, False)
-        put(d, (80, 1000), "이 사이트를 만들기 전에, 취향과 레퍼런스를 말로 주고 만든 곡", MIST, 26, False)
+        put(d, (80, 1000), s.get("foot", "이 사이트를 만들기 전에, 취향과 레퍼런스를 말로 주고 만든 곡"), MIST, 26, False)
         return p
 
     def frame(self, t):
