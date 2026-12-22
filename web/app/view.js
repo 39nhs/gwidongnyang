@@ -27,7 +27,7 @@ export function shape(energy) {
   return out.filter((v, i) => v !== out[i - 1]).join(', ');
 }
 const PLACES = [['last chorus', '마지막 후렴'], ['final chorus', '마지막 후렴'], ['pre chorus', '후렴 앞'], ['prechorus', '후렴 앞'], ['chorus', '후렴'], ['bridge', '브리지'], ['intro', '전주'], ['outro', '끝'], ['coda', '끝'], ['verse', '절'],
-  ['still', '고요'], ['drop', '절정'], ['rise', '고조'], ['build', '고조'], ['break', '쉼'], ['interlude', '간주'], ['solo', '독주'], ['contrast', '대비'], ['theme', '주제'], ['hook', '주제']];
+  ['still', '고요'], ['drop', '절정'], ['rise', '고조'], ['build', '고조'], ['break', '쉼'], ['interlude', '간주'], ['solo', '독주'], ['contrast', '대비'], ['theme', '주제'], ['hook', '주제'], ['answer', '대답']];
 /** "verse 2" → "2절", "drop 1" → "절정 1": the engine's section names, read in Korean when a known word is in them. */
 export const place = name => {
   const plain = String(name).toLowerCase().replace(/[-_]/g, ' '), ko = PLACES.find(([w]) => plain.includes(w))?.[1], n = / (\d+)$/.exec(plain)?.[1];
