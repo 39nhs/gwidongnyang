@@ -72,7 +72,7 @@ const readyNote = `<p class="src" id="ready"${API ? ' hidden' : ''}>지금은 AI
 const fixForm = !API ? '' : `<form id="fix" hidden><label for="fix-wish">마음에 안 드는 곳이 있으면 적어 주세요</label><textarea id="fix-wish" rows="2" maxlength="1000" placeholder="예: 40초쯤 바이올린이 너무 높아요. 드럼은 줄여 주세요."></textarea><div class="row"><button class="go" type="submit">고쳐서 다시 만들기</button></div></form>`;
 const mine = '<div id="mine" hidden></div>';
 const tool = a => `<section aria-label="노래 주문"><form id="ask"${a ? ` data-artist="${esc(a.slug)}"` : ''}>
-<div class="field"><label for="wish">어떤 노래를 만들까요</label><textarea id="wish" rows="3" maxlength="1000" placeholder="예: 비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게."></textarea></div>
+<div class="field"><label for="wish">${API ? '어떤 노래를 만들까요' : '어떤 노래를 듣고 싶으세요'}</label><textarea id="wish" rows="3" maxlength="1000" placeholder="예: 비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게."></textarea></div>
 <div class="field"><label for="reference">레퍼런스 곡</label>${refField(a)}</div>
 <button class="go" type="submit">${ORDER}</button>${readyNote}<div id="data-note" hidden></div></form>
 <div id="work" hidden></div>
@@ -195,7 +195,7 @@ page('', {
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div></div>
 <div class="by"><div class="by-ear"><b>비슷한 노래가 있으면 소리로 찾기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
-<p><a href="#t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</a>이었습니다. 그래서 이 기기 안에서 빠르기와 조를 직접 잽니다. 소리는 어디로도 보내지 않습니다.</p><p>음악 생성 AI 없이 ${models.join('와 ')}가 악보로 쓰고 녹음 악기로 연주한 ${ready.length}곡에서 골라 드립니다. 그 자리에서 새로 만들지는 않습니다.</p></div></section>
+<p><a href="#t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 한 번도 없었습니다</a>(${category('GenRank 음악 카테고리')}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지). 그래서 이 기기 안에서 빠르기와 조를 직접 잽니다. 소리는 어디로도 보내지 않습니다.</p><p>음악 생성 AI 없이 ${models.join('와 ')}가 악보로 쓰고 녹음 악기로 연주한 ${ready.length}곡에서 골라 드립니다. 그 자리에서 새로 만들지는 않습니다.</p></div></section>
 <section aria-labelledby="t-week"><h2 id="t-week">이번 주 AI들이 새로 한 말과 어울리는 노래</h2><p>지난주에는 없다가 ${day(d.week)}에 새로 붙은 말입니다. 노래 이름을 누르면 바로 들립니다. 다음 측정은 ${next}이고, 새 자료가 나오면 아래 목록이 바뀝니다.</p>
 <ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span><a class="button" href="#${weekSong(a).id}">${esc(weekSong(a).title)}</a></li>`).join('')}</ul>
 <p id="again" hidden></p><p class="src"><a href="{up}week/">새 말이 붙은 ${changed.length}명 모두 보기</a>. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p></section>

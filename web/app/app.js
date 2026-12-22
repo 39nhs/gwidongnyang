@@ -312,7 +312,7 @@ async function start() {
   if (home) buttons();
   const load = async () => {
     hide($('#data-note'));
-    const slow = setTimeout(() => note($('#data-note'), '<p role="status">가수 자료를 받는 데 시간이 걸리고 있습니다. 노래는 지금도 만들 수 있습니다.</p>', 'busy'), 4000);
+    const slow = setTimeout(() => note($('#data-note'), '<p role="status">가수 자료를 받는 데 시간이 걸리고 있습니다. 노래는 지금도 들을 수 있습니다.</p>', 'busy'), 4000);
     try {
       if (state === 'slow') await new Promise(r => setTimeout(r, 9000));
       const res = await fetch(base + (state === 'error' ? 'data/none.json' : 'data/artists.json'));
@@ -324,7 +324,7 @@ async function start() {
       const days = Math.floor((Date.now() - Date.parse(data.week)) / 864e5);
       if (!data.artists.length) note($('#data-note'), '<p><b>이번 자료에 가수가 없습니다.</b> 적은 말과 단추로 노래를 고릅니다. AI들이 쓴 말은 다음 측정이 나오면 다시 붙습니다.</p>');
       else if (days > 14) note($('#data-note'), `<p><b>AI 답 자료가 ${days}일 전 것입니다.</b> 새 주 자료를 아직 받지 못해 ${day(data.week)}에 잰 값으로 보여 드립니다.</p>`);
-    } catch { clearTimeout(slow); return sorry($('#data-note'), '가수 자료를 받지 못했습니다.', '노래는 그대로 만들 수 있습니다. AI들이 쓴 말만 빠집니다.', load); }
+    } catch { clearTimeout(slow); return sorry($('#data-note'), '가수 자료를 받지 못했습니다.', '노래는 그대로 들을 수 있습니다. AI들이 쓴 말만 빠집니다.', load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
   };
