@@ -34,6 +34,17 @@ export function choose(order) {
   const star = pick(['piano', 'violin', 'guitar'], order, { calm: 'piano', bright: 'violin', fierce: 'guitar' }[mood.key]);
   return { mood, star };
 }
+/** The artist named inside a sentence ("루시 노래 참고해서 …"), or none. Two-letter names are also everyday words, so those need a clearer sign after them. */
+export function named(text, artists) {
+  const sign = '처럼|노래|음악|발라드|연주|스타일|풍|레퍼런스|참고|곡', best = { at: null, long: 0 };
+  for (const a of artists) {
+    const name = a.name.replace(/\s*\([^)]*\)/g, '').trim();
+    if (name.length < 2 || name.length <= best.long || !text.toLowerCase().includes(name.toLowerCase())) continue;
+    const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`(?:^|[\\s"“'‘(,.])${safe}(?:의|이|가)?\\s*(?:${name.length > 2 ? sign + '|같|느낌|분위기|결' : sign})`, 'i').test(text)) Object.assign(best, { at: a, long: name.length });
+  }
+  return best.at;
+}
 export function reason({ key, why }, names) {
   if (!why.length) return `단서가 없어 ${names[key]}${/[가-힣]$/.test(names[key]) && (names[key].charCodeAt(names[key].length - 1) - 0xac00) % 28 ? '으로' : '로'} 골랐습니다`;
   const by = new Map();

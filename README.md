@@ -6,7 +6,7 @@
 > **지금 공개된 사이트는 그 자리에서 작곡하지 않습니다.** 미리 만들어 둔 아홉 곡(분위기 3가지 × 주인공 악기 3가지) 가운데 적은 말, 레퍼런스에서 잰 값, AI들이 쓴 소리말에 맞는 곡을 고르고, 무엇을 보고 골랐는지 함께 보여 줍니다. 규칙은 [match.js](web/app/match.js)에 있습니다. 작곡실 서버(`runner/app.py`)를 켜고 주소를 저장소 변수 `API_URL`에 넣으면 같은 버튼이 그 자리에서 새 노래를 씁니다.
 
 - **써 보기**: https://39nhs.github.io/gwidongnyang/
-- **시연 영상**: [docs/demo.mp4](docs/demo.mp4) (4분쯤, 소리 있음)
+- **시연 영상**: https://youtu.be/2o7m-sCyBjs (3분 58초). 같은 파일이 [docs/demo.mp4](docs/demo.mp4)에도 있습니다.
 - **원 저장소**: 이 사이트의 작곡 엔진은 [39nhs/notewright](https://github.com/39nhs/notewright)입니다. 악보를 녹음 악기로 연주하고 소리를 재는 일을 맡으며, 여기서는 고치지 않고 가져다 씁니다.
 
 > **노래 앞에는 음성 워터마크가 붙습니다.** "이 노래는 클로드가 만들었어요. 피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기의 이름을 목소리로 먼저 밝힙니다. AI 표기는 모든 곡에, 악기 표시는 그런 악기를 쓴 곡에 붙습니다. 내려받은 MP3에도 들어 있고, 파일 정보에도 모델과 출처 전체(악기 이름, 만든 사람, 라이선스, 원본 주소)를 적습니다. 규칙은 [greet.py](runner/greet.py)에 있습니다.
@@ -31,7 +31,7 @@ MIDI를 주는 서비스가 귀동냥뿐인 것은 아닙니다. [Suno Studio](h
 |---|---|
 | <img src="docs/phone.png" width="240" alt="세로 휴대폰에서 고른 노래와 고른 이유"> | <img src="docs/desktop.png" width="560" alt="PC에서 고른 노래와 고른 이유"><br>휴대폰 가로 740×340 (PC와 같게)<br><img src="docs/sideways.png" width="480" alt="가로 휴대폰에서 고른 노래와 고른 이유"> |
 
-첫 화면은 8장입니다: 시작, BPM 0번, AI가 한 말, 느낌, 레퍼런스, 노래, 만든 과정, 직접 만들기. 가로 화면에서는 "다음", 방향키, 옆으로 밀기로 넘기고, 세로 휴대폰에서는 같은 내용을 아래로 읽습니다. 화면을 돌려도 적은 내용과 보던 자리가 남습니다([deck.js](web/app/deck.js)). "다음"만 눌러도 예시가 적히고 노래까지 이어집니다.
+첫 화면은 8장입니다: 시작, BPM 0번, AI가 한 말, 느낌, 레퍼런스, 노래, 만든 과정, 직접 만들기. 가로 화면에서는 "다음", 방향키, 옆으로 밀기로 넘기고, 세로 휴대폰에서는 같은 내용을 아래로 읽습니다. 화면을 돌려도 적은 내용과 보던 자리가 남습니다([deck.js](web/app/deck.js)). "다음"만 눌러도 예시가 적히고 노래까지 이어집니다. 첫 장의 한 줄 칸에 "루시 노래처럼 …"이라고 적으면 문장 속 뮤지션을 알아듣고(`named`, [match.js](web/app/match.js)) 바로 노래로 갑니다. 다시 오면 지난번에 받은 노래가 첫 장에 보입니다.
 
 ```sh
 git clone https://github.com/39nhs/gwidongnyang && git clone https://github.com/39nhs/notewright notewright-src && cd gwidongnyang

@@ -1,6 +1,6 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, reason, MOODS, STARS } from './match.js';
+import { choose, named, reason, MOODS, STARS } from './match.js';
 import { deck } from './deck.js';
 import { saidHtml, madeHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, place } from './view.js';
 
@@ -213,7 +213,8 @@ async function offer(mood, star, why, body) {
     if (location.hash === '#' + s.id) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
   } catch { sorry(work, '노래를 받지 못했습니다.', '인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.', () => offer(mood, star, why, body)); }
 }
-let playing;
+let playing, loaded;
+const arrived = new Promise(done => { loaded = done; });      // the artists' words are here, or are not coming
 function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
   playing = id;
   $('#fix').hidden = !live;
@@ -231,6 +232,7 @@ function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
 function mineList() {
   const all = (store.get('songs') || []).filter(s => s.title), el = $('#mine');
   el.hidden = !all.length;
+  if ($('#again') && all[0]) { $('#again').hidden = false; $('#again').innerHTML = `지난번에 받은 노래 <a href="#${esc(all[0].id)}">${esc(all[0].title)}</a>`; }
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
     return `<li><a href="#${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, 'GenRank에서 보기')}</p>` : ''}</li>`;
@@ -245,6 +247,8 @@ async function start() {
     const body = { wish: $('#wish').value.trim(), reference: $('#reference').value.trim(), heard };
     const tell = $('#tell') || work;
     hide(tell);
+    const hint = !body.reference && !heard && data && named(body.wish, data.artists);
+    if (hint) { $('#reference').value = body.reference = hint.name; setReference(hint.name); }
     if (!body.wish && !body.reference && !heard) { sorry(tell, '아직 비어 있습니다.', '어떤 노래를 원하는지 적거나 레퍼런스를 하나 넣어 주세요.'); return deck.on() ? $('#reference').focus() : $('#wish').focus(); }
     send(body);
   };
@@ -280,7 +284,7 @@ async function start() {
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
   };
-  await load();
+  await load(); loaded();
 }
 /* ---------- 첫 화면의 장마다 하는 일 ---------- */
 const EXAMPLE = '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.';
@@ -303,6 +307,18 @@ function tutorial() {
     if (n === 5 && !ref.value && !ref.dataset.seeded && !heard) write(ref, picked, () => setReference(picked));
   };
   deck.onEnter(enter);
+  // The first screen takes one line and answers it. An empty box answers with the example it shows.
+  $('#quick').onsubmit = async e => {
+    e.preventDefault();
+    const box = $('#line'), button = e.target.querySelector('button');
+    if (!box.value.trim()) box.value = box.dataset.example;
+    button.disabled = true;
+    await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]);
+    button.disabled = false;
+    stop(); heard = null; showHeard(); ref.value = ''; setReference('');
+    wish.value = box.value.trim(); wish.dataset.seeded = ref.dataset.seeded = 1; $('#seed').hidden = true;
+    form.requestSubmit();
+  };
   $('#copy').onclick = e => { writeOrder(); copy(e.target, $('#order').textContent); };
   if (deck.on() && deck.now > 3) enter(deck.now);
   for (const b of $$('[data-wish]')) b.onclick = () => { stop(); wish.value = b.dataset.wish; wish.dataset.seeded = 1; $('#seed').hidden = true; draft(); };
