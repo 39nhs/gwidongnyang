@@ -105,7 +105,7 @@ const SLIDES = [
 <p id="seed" class="src" hidden>예시를 적어 두었습니다. 지우고 마음대로 바꿔도 됩니다.</p><p class="pick">이런 말도 됩니다</p><div class="cases tall">${WISHES.map(w => `<button type="button" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</div>`],
   ['레퍼런스', `<form id="ask"><h2><label for="reference">비슷한 결의 곡이 있나요</label></h2><p>노래 파일을 넣으면 이 기기 안에서 빠르기와 조를 잽니다. 이름만 적어도 됩니다.</p>${refField()}<div id="tell" hidden></div><div id="data-note" hidden></div><button class="go order" type="submit">노래 만들기</button>${readyNote}</form>`, '노래 만들기'],
   ['노래', `<h2>고른 노래</h2><p class="none">아직 고른 노래가 없습니다. <button type="button" class="plain" data-go="5">레퍼런스로 돌아가기</button></p><div class="result"><div id="stage" hidden><div class="stage" id="player"></div></div><div id="work" hidden></div></div>`],
-  ['만든 과정', `<h2 id="how-title">이 노래들이 만들어진 순서</h2><div id="made"><ol class="flow"><li><b>조사하고 씁니다</b> Claude Opus 5.6이 참고곡을 골라 찾아 읽고 새 노래를 악보로 씁니다.</li><li><b>연주합니다</b> notewright가 녹음 악기로 연주합니다.</li><li><b>듣습니다</b> Gemini 4 Neon이 처음부터 끝까지 듣고 몇 초에 무엇이 약한지 적습니다.</li><li><b>고칩니다</b> Claude가 맞는 지적만 골라 고칩니다.</li><li><b>워터마크를 붙입니다</b> 노래 앞에서 AI가 만들었다는 것과 출처를 밝혀야 하는 악기를 목소리로 알립니다.</li></ol><p>노래를 고르면 이 자리에 그 곡의 주문서와 고친 곳이 나옵니다.</p></div><div class="row" id="files"></div>${fixForm}`],
+  ['만든 과정', `<h2 id="how-title">이 노래들이 만들어진 순서</h2><div id="made"><ol class="flow"><li><b>조사하고 씁니다</b> Claude Opus 5.6이 참고곡을 골라 찾아 읽고 새 노래를 악보로 씁니다.</li><li><b>연주합니다</b> notewright가 녹음 악기로 연주합니다.</li><li><b>듣습니다</b> Gemini 4 Neon이 처음부터 끝까지 듣고 몇 초에 무엇이 약한지 적습니다.</li><li><b>고칩니다</b> Claude가 맞는 지적만 골라 고칩니다.</li><li><b>워터마크를 붙입니다</b> 노래 앞에서 AI가 만들었다는 것과 출처를 밝혀야 하는 악기를 목소리로 알립니다.</li></ol><p>노래를 고르면 이 자리에 그 곡의 주문서와 고친 곳이 나옵니다.</p></div><p class="edit"><b>음 하나까지 직접 고칠 수 있습니다.</b> MIDI는 작곡 프로그램에서, 악보는 MuseScore 같은 악보 프로그램에서 엽니다.</p><div class="row" id="files"></div>${fixForm}`],
   ['직접 만들기', `<div class="two"><div><h2>내 Claude에서 새로 만들려면</h2><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
 <pre class="code">/plugin marketplace add 39nhs/notewright
 /plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 느낌이나 레퍼런스를 넣으면 그 내용으로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.', artist: DEFAULT, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></div>
@@ -180,7 +180,7 @@ for (const s of songs) page(`songs/${s.id}/`, {
   title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about} ${s.bpm} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
   poster: `<h1>${esc(s.title)}</h1><p class="lead">${esc(s.about)}</p>`,
   body: `<section><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${s.bpm} BPM, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div>
-<div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div>${madeHtml(s)}</section>
+<div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
 <section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 노래 만들기</a></p></section>`,
 });
 
@@ -196,6 +196,12 @@ page('how/', {
 <li><b>듣는다.</b> Gemini가 완성된 소리를 처음부터 끝까지 듣고, 몇 초에 무엇이 약한지 적습니다.</li>
 <li><b>고친다.</b> 다시 Claude가 맞는 지적만 골라 고칩니다. 무엇을 듣고 무엇을 고쳤는지 노래마다 남깁니다.</li>
 <li><b>음성 워터마크를 붙인다.</b> 노래는 가사 없이 악기로만 만듭니다. 시작하기 전에 어떤 AI가 만들었는지, 어떤 악기에 출처 표시가 필요한지 목소리로 알립니다.</li></ul></section>
+<section id="different"><h2>무엇이 다른가요</h2><ul class="lines">
+<li><b>음 하나까지 직접 고칩니다.</b> 소리를 먼저 만들고 음을 짐작해 뽑은 것이 아니라, 처음부터 악보로 쓴 노래입니다. 그 악보를 MIDI와 MusicXML로 로그인 없이 받습니다. 악기마다 줄이 나뉘어 있어 마음에 안 드는 음만 옮기면 됩니다.</li>
+<li><b>말로도 고칩니다.</b> <a href="#plugin">내 Claude에 플러그인을 설치하면</a> “후렴 바이올린을 더 높게”처럼 말로 고치고, 직접 고친 MIDI를 다시 넣어 연주시킬 수도 있습니다. 이때 악기는 플러그인의 기본 악기로 바뀝니다.</li>
+<li><b>레퍼런스를 듣고 시작합니다.</b> 가수 이름만 보고 짐작하지 않고 소리에서 빠르기와 조를 잽니다. 그 소리는 기기 밖으로 나가지 않습니다.</li>
+<li><b>만든 과정을 다 보여 줍니다.</b> 준 주문서, 찾아 읽은 곡과 주소, 듣고 고친 곳, 쓴 모델을 노래마다 남깁니다.</li>
+<li><b>AI가 만들었다고 먼저 밝힙니다.</b> 노래 앞의 <a href="#watermark">음성 워터마크</a>가 AI 표기와 악기 출처를 읽습니다.</li></ul></section>
 <section id="watermark"><h2>노래 앞에 붙는 음성 워터마크</h2><p>AI가 만든 노래인지, 어떤 악기를 썼는지 듣는 사람이 바로 알 수 있게 노래 앞에서 목소리로 밝힙니다. ${ready.length}곡 모두에 붙어 있습니다.</p>
 <ul class="lines"><li><b>AI 표기.</b> “이 노래는 클로드가 만들었어요.” 실제로 쓴 모델에 맞춰 바뀌며, 모든 곡에 붙습니다.</li>
 <li><b>악기 사용 표시.</b> “피아노와 드럼은 CC BY 악기예요.” 출처를 밝혀야 쓸 수 있는 악기가 들어간 곡에서, 그 악기만 골라 읽습니다.</li>

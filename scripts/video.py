@@ -1,6 +1,6 @@
 """The demo video: while a song plays, the page shows what was asked and which model wrote it.
 python scripts/video.py plan.json out.mp4 [--from s --to s]     Needs Pillow, NumPy, imageio-ffmpeg and a Korean and a Japanese font.
-plan.json: {"scenes": [{"kind": "text|screen|song|old", "seconds": …, "audio": file, "at": s, …}]}"""
+plan.json: {"scenes": [{"kind": "text|screen|song|old|edit", "seconds": …, "audio": file, "at": s, …}]}"""
 import argparse, json, re, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -184,8 +184,41 @@ class Scene:
         put(d, (80, 1000), s.get("foot", "이 사이트를 만들기 전에, 취향과 레퍼런스를 말로 주고 만든 곡"), MIST, 26, False)
         return p
 
+    def edit(self, s):
+        """One phrase of a song up close: played as it came, then again after some of its notes were moved."""
+        self.data = song = json.loads(Path(s["song"]).read_text("utf-8"))
+        p = Image.new("RGB", (W, H), NIGHT)
+        d = ImageDraw.Draw(p)
+        put(d, (80, 60), "음 하나까지 직접 고칠 수 있습니다", "#ffffff", 64)
+        put(d, (80, 160), "처음부터 악보로 쓴 노래라, 소리와 함께 MIDI와 악보가 나옵니다", MIST, 34, False)
+        d.rectangle([80, 330, 1840, 830], "#1d3a34")
+        put(d, (80, 868), "MIDI: 작곡 프로그램에서 열기     악보(MusicXML): MuseScore 같은 악보 프로그램에서 열기", "#ffffff", 32)
+        put(d, (80, 926), "Claude Code에 notewright 플러그인을 설치하면 “후렴 바이올린을 더 높게”처럼 말로도 고칩니다", MIST, 30, False)
+        put(d, (80, 1000), f"예시: {song['title']}의 첫 후렴, 바이올린 줄", MIST, 26, False)
+        self.notes = [n for t in song["tracks"] if t["instrument"] == s["instrument"] for n in t["notes"] if s["at"] - .05 <= n[0] < s["at"] + s["play"] - .05]
+        return p
+
     def frame(self, t):
         s = self.s
+        if s["kind"] == "edit":
+            p = self.base.copy()
+            d = ImageDraw.Draw(p)
+            play, gap = s["play"], s["gap"]
+            done = min(1, max(0, (t - play) / (gap * .7)))          # the notes slide during the pause
+            done = done * done * (3 - 2 * done)
+            put(d, (80, 262), "받은 그대로" if t < play else "음 여섯 개를 한 옥타브 위로 옮깁니다" if t < play + gap else "같은 악기로 다시 연주한 고친 노래", BARLEY, 36)
+            low = min(n[2] for n in self.notes) - 3
+            high = max(n[2] for n in self.notes) + 14
+            for a, b, k in self.notes:
+                moved = s["from"] < a < s["to"]
+                k += 12 * done * moved
+                x, y = 80 + (a - s["at"]) / play * 1760, 810 - (k - low) / (high - low) * 460
+                d.rounded_rectangle([x + 2, y - 12, min(1838, 80 + (b - s["at"]) / play * 1760 - 2), y + 12], 5, "#f2c46d" if moved and done > 0 else "#d5e3dc")
+            now = t if t < play else t - play - gap
+            if 0 <= now <= play:
+                x = 80 + now / play * 1760
+                d.rectangle([x, 330, x + 3, 830], "#ffffff")
+            return p
         if s["kind"] == "screen":
             name = [f for a, f in self.shots if a <= t * s.get("speed", 1)][-1]
             if name != self.seen:
