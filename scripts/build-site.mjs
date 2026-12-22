@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { MOODS, STARS, choose, named, madeFor, songFor } from '../web/app/match.js';
-import { tempo, beats, address, category, MUSIC, pickedHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, GENRANK } from '../web/app/view.js';
+import { tempo, beats, address, category, MUSIC, pickedHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, GENRANK } from '../web/app/view.js';
 import { place } from '../web/app/places.js';
 
 const root = path.resolve(import.meta.dirname, '..'), web = path.join(root, 'web'), out = path.join(root, 'site');
@@ -35,7 +35,7 @@ const og = [];
 fs.rmSync(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 const write = (f, text) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
 const urls = [];
-function page(dir, { title, desc, card, body, head = '', poster, tool = false, index = true, slides = false }) {
+function page(dir, { title, desc, card, body, head = '', poster, tool = false, index = true, broad = false }) {
   const up = '../'.repeat(dir.split('/').filter(Boolean).length) || './', url = SITE + dir.split('/').map(encodeURIComponent).join('/');
   const img = 'og/' + (dir.replace(/\/$/, '').replace(/[\/]/g, '-') || 'home') + '.png';
   og.push({ file: img, title: card?.[0] || title, sub: card?.[1] || desc });
@@ -48,20 +48,18 @@ function page(dir, { title, desc, card, body, head = '', poster, tool = false, i
 <meta name="theme-color" content="#f2f5f1"><link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="${up}${APP}/style.css">${slides ? `<script>if(matchMedia('(orientation: landscape) and (min-width: 560px)').matches)document.documentElement.classList.add('deck')</script>` : ''}${head}</head><body${API ? ` data-api="${esc(API)}"` : ''}>
+<link rel="stylesheet" href="${up}${APP}/style.css">${head}</head><body${API ? ` data-api="${esc(API)}"` : ''}>
 <a class="skip" href="#main">본문으로</a>
-<header class="head"><div class="wrap"><div class="bar"><a class="mark" href="${up}">${MARK}귀동냥</a><nav aria-label="사이트">${nav.map(([h, t]) => `<a href="${up}${h}"${dir === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>
+<header class="head"><div class="wrap${broad ? ' broad' : ''}"><div class="bar"><a class="mark" href="${up}">${MARK}귀동냥</a><nav aria-label="사이트">${nav.map(([h, t]) => `<a href="${up}${h}"${dir === h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></div>
 ${poster}</div></header>
-<main id="main"${slides ? '' : ' class="wrap"'}>${body.replaceAll('{up}', up)}</main>
-${slides ? turn(slides) : `<footer class="wrap">${CREDITS}</footer>`}
+<main id="main" class="wrap${broad ? ' broad' : ''}">${body.replaceAll('{up}', up)}</main>
+<footer class="wrap${broad ? ' broad' : ''}">${CREDITS}</footer>
 ${tool || body.includes('data-song') ? `<script type="module" src="${up}${APP}/app.js"></script>` : ''}</body></html>`);
 }
 
 const CREDITS = `<p>AI 답 자료 출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)} 측정(GenRank 방법론 7.2). 답에 이름이 나온 횟수일 뿐 음악의 품질이나 인기 순위가 아닙니다.</p>
 <p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE (CC0), Emilyguitar (CC0), Finger Bass YR (FreePats, CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
 <p>레퍼런스 소리는 이 기기 안에서만 재고 어디로도 보내지 않습니다. <a href="${REPO}">소스와 만든 방법</a></p>`;
-/** The bar under the slides. */
-const turn = names => `<nav id="turn" aria-label="장 넘기기"><button type="button" class="back">이전</button><ol>${names.map((n, i) => `<li><button type="button" class="plain" data-go="${i + 1}">${n}</button></li>`).join('')}</ol><span class="count" aria-live="polite">1 / ${names.length}</span><button type="button" class="next go" form="ask">다음</button></nav>`;
 
 const MARK_PATH = '<path d="M20 40V26a13 13 0 0 1 26 0c0 9-9 10-9 18a7 7 0 0 1-13 4" fill="none" stroke="#1f6656" stroke-width="6" stroke-linecap="round"/><path d="M28 28a5 5 0 0 1 10 0" fill="none" stroke="#1f6656" stroke-width="5" stroke-linecap="round"/>';
 const MARK = `<svg viewBox="8 6 48 50" aria-hidden="true">${MARK_PATH}</svg>`;
@@ -90,11 +88,11 @@ const fresh = d.artists.filter(a => a.new && wide(a) >= 2), freshWords = pub.art
 /** The same facts in the form search engines read. */
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replaceAll('<', '\\u003c')}</script>`;
 
-/* ---------- 홈: PC와 가로로 든 휴대폰에서는 한 장씩, 세로 휴대폰에서는 아래로 ---------- */
+/* ---------- 홈: 한 줄 칸과 단추 옆에 노래가 늘 있다 ---------- */
 const allAnswers = sumOf('answers'), COLS = 40;
 const full = Math.floor(allAnswers / COLS), rest = allAnswers % COLS, high = full + (rest ? 1 : 0);
 const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#a9beb5"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
-const WISHES = ['비 그친 뒤 자전거 타고 나가는 느낌. 바이올린이 노래하게.', '자기 전에 불 하나 켜 두고 듣는 잔잔한 기타 곡.', '마지막 판 보스전처럼 피아노가 몰아치는 곡.'];
+const WISHES = ['백예린처럼 밤 버스 창가', '보스전처럼 몰아치는 피아노', '폴킴처럼 잔잔한 새벽'];
 const LINE = '루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌';
 const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
 
@@ -125,50 +123,15 @@ const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력'
 const changed = pub.artists.filter(a => a.newWords && pageSlugs.has(a.slug)).sort((a, b) => b.n - a.n);
 const clear = a => a.newWords.filter(w => !VAGUE.has(w));
 const weekSong = a => { const own = madeFor(a, ready), mood = choose({ words: clear(a), made: own }).mood.key, star = choose({ words: a.words.map(w => w[0]), made: own }).star.key; return songFor(mood, star, ready); };
-/* Three names whose new words lead to three different songs */
+/* Names whose new words lead to different songs */
 const headline = [];
 const known = new Set(GENRES.flatMap(([, list]) => list.map(a => a.slug)));      // the names this site already introduces come first
-for (const a of [...changed].sort((a, b) => known.has(b.slug) - known.has(a.slug))) if (headline.length < 3 && /^[가-힣]/.test(a.name) && clear(a).length && !headline.some(h => weekSong(h) === weekSong(a))) headline.push(a);
+for (const a of [...changed].sort((a, b) => known.has(b.slug) - known.has(a.slug))) if (headline.length < 6 && /^[가-힣]/.test(a.name) && clear(a).length && !headline.some(h => weekSong(h) === weekSong(a))) headline.push(a);
 /* How far the AIs agree about a sound, and how often each says one */
 const heardOf = d.artists.filter(a => wide(a) >= 5), agreed = heardOf.filter(a => a.words.some(([, by]) => by.length >= 5));
 const speaks = short.map((name, i) => { const said = d.artists.filter(a => a.by[i]); return { name, n: said.length, k: said.filter(a => a.words.some(([, by]) => by.includes(i))).length }; }).sort((a, b) => b.k / b.n - a.k / a.n);
 const pct = x => Math.round(100 * x.k / x.n);
 const models = [...new Set(songs.filter(s => s.case).map(s => s.model.split(' ')[0]))];
-const SLIDES = [
-  ['시작', `<div class="cover"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
-<form id="quick"><label for="line">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="line" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤 자전거" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div></form>
-<p class="lead">“이 가수처럼 만들어 줘”라고 AI에게 부탁하려다 뭐라고 적을지 막혔을 때 여는 곳입니다. 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 쓰고 녹음 악기로 연주한 ${ready.length}곡에서 결이 맞는 노래를 골라 드립니다. <span class="more">고칠 수 있는 악보와, 그대로 붙여 넣을 주문서도 함께 받습니다.</span></p>
-<p class="src">AI들이 그 뮤지션의 소리를 뭐라고 했는지도 보고 고릅니다. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p>
-<div class="weekly"><p><b>이번 주 AI들이 새로 한 말과 어울리는 노래</b> <a class="keep" href="{up}week/">${changed.length}명 모두 보기</a></p><ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span><br><a class="gives" href="#${weekSong(a).id}">→ ${esc(weekSong(a).title)}</a></li>`).join('')}</ul>
-<p id="again"><span class="first">GenRank가 매주 새로 측정하면 이 세 곡도 바뀝니다. 받은 노래는 이 기기에 남고, 그 뮤지션에게 새 말이 붙으면 여기서 알려 드립니다.</span></p></div>
-<p class="ways"><button type="button" class="plain" data-go="2">왜 만들었는지 보기</button> <button type="button" class="plain" data-go="5">노래 파일로 고르기</button></p></div>`],
-  ['BPM 0번', `<div class="two"><div><h2>AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2>
-<p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 말하고 노래를 시키면 빠르기와 조는 짐작이 됩니다. 그래서 귀동냥은 레퍼런스의 소리를 먼저 잽니다.</p>
-<p class="agree">AI 다섯 곳 이상이 부른 음악가 ${heardOf.length}명 중 소리를 다섯 곳 이상이 같은 말로 설명한 사람은 ${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')} ${agreed.length}명뿐입니다.</p>
-<p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a class="keep" href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
-<figure>${dots}<figcaption>위 그림의 네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div>`],
-  ['AI가 한 말', `<div class="two"><div><h2>이 가수의 소리를 AI는 뭐라고 했을까요</h2><p class="hint">장르와 이름을 눌러 보세요. 고른 이름은 레퍼런스 칸에 넣어 둡니다. 여기 없는 이름은 직접 적어도 됩니다.</p>
-<div class="tabs" role="group" aria-label="장르">${GENRES.map(([g]) => `<button type="button" data-genre="${g}" aria-pressed="${g === '밴드'}">${g}</button>`).join('')}</div>
-${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-label="${g}" data-names="${g}"${g === '밴드' ? '' : ' hidden'}>${list.map((a, i) => `<button type="button" data-who="${esc(a.name)}" aria-pressed="${g === '밴드' && !i}">${esc(plainName(a))}</button>`).join('')}</div>`).join('\n')}
-<p class="src"><a href="{up}a/">가수 ${pages.length}명 모두 보기</a>, <a href="{up}q/">질문 ${d.questions.length}개로 보기</a></p></div><div id="who" class="panel">${saidHtml(GENRES.find(([g]) => g === '밴드')[1][0], pub, true)}</div></div>`],
-  ['느낌', `<h2><label for="wish">어떤 노래를 듣고 싶나요</label></h2><textarea id="wish" form="ask" rows="3" maxlength="1000" placeholder="예: 비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게."></textarea>
-<p id="seed" class="src" hidden></p><p class="pick">이렇게 적으면 이 곡이 나옵니다</p><div class="cases tall">${WISHES.map(w => `<button type="button" data-wish="${esc(w)}">${esc(w)} <span class="gives">→ ${esc(pickFor(w).song.title)}</span></button>`).join('')}</div>`],
-  ['레퍼런스', `<form id="ask"><h2><label for="reference">비슷한 결의 곡이 있나요</label></h2><p>노래 파일을 넣으면 이 기기 안에서 빠르기와 조를 잽니다. 가수 이름만 적으면 AI들이 그 가수에게 쓴 소리말을 보고 고릅니다.</p>${refField()}<div id="tell" hidden></div><div id="data-note" hidden></div><button class="go order" type="submit">${ORDER}</button>${readyNote}</form>`, ORDER],
-  ['노래', `<h2>고른 노래</h2><div class="result"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, week: d.week, example: LINE, at: files(FIRST.song) })}</div></div>`],
-  ['만든 과정', `<h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2><div id="made">${madeHtml(FIRST.song)}<p><a href="${files(FIRST.song)}">작곡가에게 준 주문서 전문 보기</a></p></div><p class="edit"><b>음 하나까지 직접 고칠 수 있습니다.</b> MIDI는 작곡 프로그램에서, 악보는 MuseScore 같은 악보 프로그램에서 엽니다.</p><div class="row" id="files"><a class="button" href="${files(FIRST.song)}${FIRST.song.audio}" download>MP3 받기</a><a class="button" href="${files(FIRST.song)}song.mid" download>MIDI 받기</a><a class="button" href="${files(FIRST.song)}song.musicxml" download>악보 받기</a><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}`],
-  ['직접 만들기', `<div class="two"><div><h2>내 Claude에서 새로 만들려면</h2><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
-<pre class="code">/plugin marketplace add 39nhs/notewright
-/plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 느낌이나 레퍼런스를 넣으면 그 내용으로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: '비 그친 뒤 자전거 타고 나가는 느낌. 신스 말고 바이올린이 노래하고, 후렴에서 확 올라가게.', artist: DEFAULT, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></div>
-<div>${mine}<h3>더 보기</h3><p><a href="{up}songs/">만든 노래 ${songs.length}곡</a>, <a href="{up}a/">가수</a>, <a href="{up}q/">질문</a>, <a href="{up}week/">이번 주 새로 붙은 말</a>, <a href="{up}c/">장르마다 다른 말</a>, <a href="{up}missing/">AI가 빠뜨린 것</a>, <a href="{up}how/">만드는 법</a>, <a href="${VIDEO}">시연 영상</a></p><footer>${CREDITS}</footer></div></div>`],
-];
-page('', {
-  title: '귀동냥: 느낌과 레퍼런스로 찾는, AI가 쓴 새 노래', tool: true, slides: SLIDES.map(s => s[0]), poster: '',
-  desc: `원하는 느낌을 적고 레퍼런스 곡을 하나 주면, 파형에서 빠르기와 조를 재고, AI가 미리 써 둔 ${ready.length}곡 가운데 가장 맞는 노래를 들려줍니다. AI가 참고곡을 조사해 쓰고, 들어 보고, 고친 곡들입니다.`,
-  card: ['좋아하는 노래와\n같은 결의 새 노래', '느낌 한 줄과 레퍼런스 한 곡이면 됩니다'],
-  head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr' }),
-  body: SLIDES.map(([name, html, next], i) => `<section class="slide${i ? '' : ' on'}" id="s${i + 1}" aria-label="${name}"${next ? ` data-next="${next}"` : ''}><div class="in">${html}</div></section>`).join('\n'),
-});
-
 /* ---------- 가수별 ---------- */
 for (const x of pages) {
   const a = byName.get(x.slug), words = a.words.map(w => w[0]);
@@ -214,6 +177,44 @@ page('c/', {
   title: `장르마다 다른 AI의 말, ${day(d.week)}: 귀동냥`, desc: `AI는 ${quietest[0].name} 음악가 ${share(quietest[0])}%의 소리를 설명하지 않았고, ${quietest.at(-1).name}은 ${share(quietest.at(-1))}%였습니다. 장르 ${genres.length}개를 견줍니다.`, card: ['장르마다 다른\nAI의 말', `장르 ${genres.length}개, ${day(d.week)}`],
   poster: `<h1>AI는 어떤 장르의 소리를 가장 설명하지 않을까요</h1><p class="lead">이름만 부르고 소리를 설명하지 않은 비율이 ${quietest[0].name}에서 ${share(quietest[0])}%로 가장 높고, ${quietest.at(-1).name}에서 ${share(quietest.at(-1))}%로 가장 낮습니다.</p>`,
   body: `<section><div class="scroll"><table><tr><th>장르</th><th>답</th><th>나온 이름</th><th>소리 설명이 없는 이름</th><th>자주 쓴 말</th><th>어울리는 노래</th><th>출처</th></tr>${quietest.map(g => `<tr><td><a href="{up}c/${g.id}/">${g.name}</a></td><td>${g.answers}편</td><td>${g.who.length}명</td><td>${g.silent}명 (${share(g)}%)</td><td>${g.clearWords.slice(0, 3).join(', ') || '없음'}</td><td><a href="{up}#${genreSong(g).id}">${esc(genreSong(g).title)}</a></td><td>${inGenre(g, 'GenRank')}</td></tr>`).join('')}</table></div><p class="src">${day(d.week)}. 우리가 정한 소리말 사전으로 찾은 말만 셌습니다. <a href="{up}missing/#count">센 방법</a></p></section>`,
+});
+
+/* ---------- 홈 (장르별 숫자를 쓰므로 여기서 만든다) ---------- */
+const later = new Date(Date.parse(d.week) + 7 * 864e5), next = `${later.getUTCMonth() + 1}월 ${later.getUTCDate()}일`;
+page('', {
+  title: '귀동냥: 느낌과 레퍼런스로 찾는, AI가 쓴 새 노래', tool: true, broad: true, poster: '',
+  desc: `좋아하는 뮤지션과 느낌을 한 줄 적거나 단추를 누르면, AI가 악보로 미리 써 둔 ${ready.length}곡 가운데 결이 맞는 새 노래가 바로 나옵니다. 노래 파일을 넣으면 빠르기와 조를 재서 고릅니다.`,
+  card: ['좋아하는 노래와\n같은 결의 새 노래', '한 줄 적거나 단추를 누르면 바로 들립니다'],
+  head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr' }),
+  body: `<section id="home" aria-label="노래 고르기"><div class="choose"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
+<p class="lead">AI에게 “이 가수처럼 만들어 줘”라고 하려다 뭐라고 적을지 막혔을 때 엽니다.</p>
+<form id="ask"><label for="wish">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="wish" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div>
+<input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
+<p class="try">${WISHES.map(w => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>
+<div id="tell" hidden></div><div id="data-note" hidden></div></form>
+<div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div>
+<div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div></div>
+<div class="by"><div class="by-ear"><b>비슷한 노래가 있으면 소리로 찾기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
+<p><a href="#t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</a>이었습니다. 그래서 이 기기 안에서 빠르기와 조를 직접 잽니다. 소리는 어디로도 보내지 않습니다.</p><p>음악 생성 AI 없이 ${models.join('와 ')}가 악보로 쓰고 녹음 악기로 연주한 ${ready.length}곡에서 골라 드립니다. 그 자리에서 새로 만들지는 않습니다.</p></div></section>
+<section aria-labelledby="t-week"><h2 id="t-week">이번 주 AI들이 새로 한 말과 어울리는 노래</h2><p>지난주에는 없다가 ${day(d.week)}에 새로 붙은 말입니다. 노래 이름을 누르면 바로 들립니다. 다음 측정은 ${next}이고, 새 자료가 나오면 아래 목록이 바뀝니다.</p>
+<ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank')}</span><a class="button" href="#${weekSong(a).id}">${esc(weekSong(a).title)}</a></li>`).join('')}</ul>
+<p id="again" hidden></p><p class="src"><a href="{up}week/">새 말이 붙은 ${changed.length}명 모두 보기</a>. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p></section>
+<section aria-labelledby="t-who"><h2 id="t-who">이 가수의 소리를 AI는 뭐라고 했을까요</h2><div class="two"><div>
+<div class="tabs" role="group" aria-label="장르">${GENRES.map(([g]) => `<button type="button" data-genre="${g}" aria-pressed="${g === '밴드'}">${g}</button>`).join('')}</div>
+${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-label="${g}" data-names="${g}"${g === '밴드' ? '' : ' hidden'}>${list.map((a, i) => `<button type="button" data-who="${esc(a.name)}" aria-pressed="${g === '밴드' && !i}">${esc(plainName(a))}</button>`).join('')}</div>`).join('\n')}
+<p class="src"><a href="{up}a/">가수 ${pages.length}명 모두 보기</a>, <a href="{up}q/">질문 ${d.questions.length}개로 보기</a></p></div>
+<div class="panel"><div id="who">${saidHtml(GENRES.find(([g]) => g === '밴드')[1][0], pub, true)}</div><button type="button" class="go" id="who-go">${esc(plainName(GENRES.find(([g]) => g === '밴드')[1][0]))} 결로 노래 듣기</button></div></div></section>
+<section aria-labelledby="t-bpm"><h2 id="t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2><div class="two"><div>
+<p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 말하고 노래를 시키면 빠르기와 조는 짐작이 됩니다. 그래서 노래 파일을 넣으면 귀동냥이 소리를 직접 잽니다.</p>
+<ul class="lines"><li><b>${quietest[0].name} 음악가의 ${share(quietest[0])}%</b>는 이름만 나오고 소리 설명이 없습니다. ${quietest.at(-1).name}는 ${share(quietest.at(-1))}%입니다. <span class="src">${inGenre(quietest[0], `GenRank ${quietest[0].name}`)}, ${inGenre(quietest.at(-1), `GenRank ${quietest.at(-1).name}`)}, ${day(d.week)}. <a href="{up}c/">장르 ${genres.length}개 견주기</a></span></li>
+<li>AI 다섯 곳 이상이 부른 음악가 <b>${heardOf.length}명 중 ${agreed.length}명</b>만 소리를 다섯 곳 이상이 같은 말로 설명했습니다. <span class="src">${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')}, ${day(d.week)}</span></li></ul>
+<p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
+<figure>${dots}<figcaption>네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div></section>
+<section class="folds"><details class="fold"><summary><h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2></summary><div id="made">${madeHtml(FIRST.song)}<p><a href="${files(FIRST.song)}">작곡가에게 준 주문서 전문 보기</a></p></div><div class="row" id="files"><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}</details>
+<details class="fold"><summary><h2>내 Claude에서 새로 만들려면</h2></summary><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
+<pre class="code">/plugin marketplace add 39nhs/notewright
+/plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 위에서 적은 말이나 누른 단추대로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: LINE, artist: FIRST.artist, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></details>
+${mine}<p class="more"><a href="{up}a/">가수</a><a href="{up}q/">질문</a><a href="{up}songs/">만든 노래 ${songs.length}곡</a><a href="{up}c/">장르마다 다른 말</a><a href="{up}missing/">AI가 빠뜨린 것</a><a href="{up}how/">만드는 법</a><a href="${VIDEO}">시연 영상</a></p></section>`,
 });
 
 /* ---------- 질문별 ---------- */
@@ -324,7 +325,7 @@ page('how/', {
 page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', head: `<base href="${new URL(SITE).pathname}">`, body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
-for (const f of ['app.js', 'deck.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'style.css']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
+for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'style.css']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
 if (songs.length) fs.cpSync(path.join(web, 'songs'), path.join(out, 'songs'), { recursive: true });
 const built = path.join(root, 'engine-web/out/wwwroot/_framework');
 if (fs.existsSync(built)) fs.cpSync(built, path.join(out, 'engine'), { recursive: true, filter: f => !/\.(br|gz|pdb|symbols)$/.test(f) });

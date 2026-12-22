@@ -1,7 +1,7 @@
 /* 귀동냥 — 디자인 토큰
    색: 바탕은 눈이 편한 옅은 녹회색, 글은 짙은 청록, 누를 것은 솔잎색, AI가 쓴 말은 보리색 밑줄, 연주 화면은 짙은 청록
    글자 대비: 본문 13:1, 옅은 글 6:1, 버튼 6.4:1 (WCAG AA 4.5:1 이상)
-   글꼴: IBM Plex Sans KR   간격: --s1 … --s7   반응형 규칙: 이 파일 맨 아래 (640px, 960px) */
+   글꼴: IBM Plex Sans KR   간격: --s1 … --s7   반응형 규칙: 이 파일 맨 아래 (640px, 700px, 960px) */
 :root {
   --ground: #f2f5f1; --slip: #ffffff; --ink: #1c2e2a; --soft: #4d605a; --line: #c5d0ca; --pine: #1f6656; --pine-deep: #154a3e; --barley: #f1dc9c; --night: #17302b;
   --text: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
@@ -59,7 +59,7 @@ button.plain { border: 0; background: none; min-height: 44px; padding: 8px; font
 .greeting { color: #b4c6bf; margin: 0 0 var(--s3); font-size: 15px; } .greeting b { color: #f1dc9c; } .greeting.now { color: #fff; font-weight: 600; }
 .keys { display: flex; flex-wrap: wrap; gap: 2px var(--s4); font-size: 14px; list-style: none; padding: 0; margin: 0; color: #b4c6bf; } .keys i { display: inline-block; width: 14px; height: 6px; margin-right: 6px; vertical-align: middle; }
 audio { width: 100%; margin-top: var(--s3); display: block; }
-.made { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s4); margin: var(--s4) 0; } .made dt { color: var(--soft); } .made dd { margin: 0; font-weight: 600; } .made .credits { font-weight: 400; font-size: 14px; } html:not(.deck) .made .credits span { display: block; }
+.made { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s4); margin: var(--s4) 0; } .made dt { color: var(--soft); } .made dd { margin: 0; font-weight: 600; } .made .credits { font-weight: 400; font-size: 14px; } .made .credits span { display: block; }
 .slip { background: var(--slip); border: 1px solid var(--line); border-radius: 6px; margin: var(--s4) 0; } .slip summary { cursor: pointer; padding: var(--s3) var(--s4); font-weight: 600; min-height: 48px; } .slip pre { margin: 0; padding: var(--s3) var(--s4) var(--s4); white-space: pre-wrap; font: 400 14px/1.75 var(--text); max-height: 460px; overflow: auto; }
 
 .code { background: var(--slip); border: 1px solid var(--line); border-radius: 6px; padding: var(--s3); margin: var(--s2) 0 var(--s4); white-space: pre-wrap; font: 400 15px/1.7 Consolas, "IBM Plex Sans KR", monospace; }
@@ -68,63 +68,42 @@ audio { width: 100%; margin-top: var(--s3); display: block; }
 .scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; } th, td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; } th { font-size: 14px; color: var(--soft); font-weight: 600; }
 footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font-size: 14px; color: var(--soft); margin-top: var(--s5); } footer p { margin: var(--s2) 0; max-width: none; }
 
-/* 첫 화면의 장. 기본은 아래로 읽는 한 쪽이고, 가로 화면이면 deck.js가 html에 .deck을 붙여 한 장씩 넘긴다 */
-.slide { width: min(100% - 40px, 880px); margin-inline: auto; padding: var(--s5) 0; } .slide + .slide { border-top: 1px solid var(--line); }
-.slide h1:focus, .slide h2:focus { outline: none; } .slide h2 label { font: inherit; margin: 0; } .slide h2 + textarea { margin-top: var(--s4); }
-.slide footer { margin-top: var(--s4); padding-bottom: 0; } .cover .lead { color: var(--soft); }
-#quick { margin: var(--s4) 0 var(--s2); max-width: 860px; } #quick label { display: block; font-weight: 600; margin: 0 0 var(--s2); } .line { display: flex; flex-wrap: wrap; gap: var(--s2); } .line input { flex: 1 1 18em; min-width: 0; } .line .go { flex: 0 0 auto; min-width: 132px; } .ways { display: flex; flex-wrap: wrap; gap: 0 var(--s4); align-items: center; } .ways .plain { padding-inline: 0; }
-.weekly { border-top: 1px solid var(--line); margin-top: var(--s4); padding-top: var(--s2); max-width: 860px; font-size: 16px; } .weekly p { margin: var(--s1) 0; max-width: none; } #again { color: var(--soft); } #again b, #again a { color: var(--ink); }
+/* 첫 화면: 왼쪽에 한 줄 칸과 단추, 오른쪽에 지금 고른 노래. 좁은 화면에서는 위아래로 놓인다 */
+.broad { width: min(100% - 40px, 1120px); }
+#home { padding: var(--s4) 0 var(--s5); display: grid; gap: var(--s4); } #home > * { min-width: 0; } #home h1 { font-size: 28px; } #home .lead { color: var(--soft); font-size: 16px; line-height: 1.55; margin: var(--s2) 0 0; } .by p { color: var(--soft); font-size: 15px; margin: var(--s2) 0 0; }
+#ask .line { display: flex; gap: var(--s2); } .line input { flex: 1 1 0; min-width: 0; min-height: 56px; border: 2px solid var(--ink); } #ask .line .go { flex: 0 0 auto; width: auto; min-width: 0; padding-inline: 18px; }
+#home #ask { margin-top: var(--s3); } .try { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s2) 0 0; } .chip { min-height: 44px; padding: 6px 12px; font-size: 14px; font-weight: 500; border-width: 1px; border-color: var(--line); border-radius: 22px; }
+.pad { margin-top: var(--s3); } .pad > b { font-size: 15px; } .pad > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: var(--s1); } .pad button { padding: 6px 4px; min-height: 46px; white-space: nowrap; } .pad button[aria-pressed=true] { background: var(--pine); border-color: var(--pine); color: #fff; }
+.by-ear { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); } .by-ear b { flex: 1 0 100%; font-size: 15px; } .by-ear button { flex: 1; font-size: 15px; }
+#now .stage, #now .note { margin: 0; } #now .stage { border-radius: 8px 8px 0 0; } #now .note { border-radius: 0 0 8px 8px; border-color: var(--line); } #now .stage canvas { height: 120px; }
+.more { display: flex; flex-wrap: wrap; gap: 0 var(--s4); } .more a { min-height: 44px; display: inline-flex; align-items: center; }
+.fold { border-bottom: 1px solid var(--line); } .fold summary { cursor: pointer; padding: var(--s3) 0; min-height: 48px; } .fold summary h2 { display: inline; font-size: 20px; } .fold[open] { padding-bottom: var(--s4); }
+.news li { display: grid; grid-template-columns: 1fr; } .news li { display: block; } .news .button { display: flex; justify-content: flex-start; margin-top: var(--s1); font-size: 15px; } .news .button::before { content: ""; border-left: 9px solid var(--pine); border-block: 6px solid transparent; margin-right: 10px; }
+#again { background: var(--slip); border: 1px solid var(--line); border-radius: 8px; padding: var(--s2) var(--s4); max-width: none; }
 /* 장르를 고르면 그 장르의 이름만 보인다 */
 .tabs { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-top: var(--s2); } .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; min-height: 44px; padding: 6px 2px; font-size: 15px; font-weight: 500; color: var(--soft); } .tabs button[aria-pressed=true] { border-color: var(--pine); color: var(--ink); font-weight: 700; }
 .names-row button { flex: 0 1 auto; } .gives { color: var(--pine-deep); font-weight: 600; } 
 .map td, .map th { white-space: nowrap; } @media (min-width: 960px) { .map td { white-space: normal; word-break: keep-all; } .map td, .map th { padding-right: 14px; } } .map th[scope=row] { font-weight: 600; } .build { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; } .build li { border: 1px solid var(--line); background: var(--slip); padding: 6px 10px; font-size: 14px; color: var(--soft); } .build b { color: var(--ink); }
 /* 고른 노래 옆: 이어서 할 일이 먼저, 다르게 듣기가 다음 */
-.todo h3, .swap h3 { font-size: 16px; margin-top: var(--s3); } .todo .row { margin: var(--s2) 0 0; } .todo .row > * { margin: 0; flex: 1 1 auto; padding-inline: 12px; } .todo .go { flex-basis: 40%; } .menus { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); } .menus label { flex: 1 1 8em; margin: 0; font-size: 14px; font-weight: 500; color: var(--soft); }
+.todo h3, .swap h3 { font-size: 16px; margin-top: var(--s3); } .todo .row { margin: var(--s2) 0 0; } .todo .row > * { margin: 0; flex: 1 1 auto; padding-inline: 12px; } .todo .go { flex-basis: 40%; } 
 select { display: block; width: 100%; font: 600 16px/1.3 var(--text); color: var(--ink); background: var(--slip); border: 1.5px solid var(--soft); border-radius: 6px; min-height: 48px; padding: 8px 10px; }
-.cover .src { max-width: none; } .news { list-style: none; padding: 0; margin: var(--s2) 0; display: grid; gap: var(--s2) var(--s4); } .news .src { font-size: 13px; } .news .gives { display: inline-block; }
+.news { list-style: none; padding: 0; margin: var(--s2) 0; display: grid; gap: var(--s2) var(--s4); } .news .src { font-size: 13px; } .news .gives { display: inline-block; }
 figure { margin: var(--s4) 0 0; } figure svg { display: block; width: 100%; height: auto; } figcaption { font-size: 14px; color: var(--soft); margin-top: var(--s2); }
 .panel { background: var(--slip); border: 1px solid var(--line); border-radius: 8px; padding: var(--s2) var(--s4); margin-top: var(--s4); }
-.order { margin-top: var(--s3); } .pick { font-weight: 600; margin-top: var(--s4); } .cases.tall { flex-direction: column; } .cases.tall button { white-space: normal; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; font-weight: 500; gap: 4px; } #s3 .cases button { flex: 1 1 28%; }
 .flow { padding-left: 1.3em; } .flow li { padding: var(--s1) 0; } .flow b { display: block; }
-#turn { display: none; }  
-
-.deck body { height: 100vh; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.deck main { min-height: 0; } .deck .head .wrap { width: calc(100% - 64px); }
-.deck .slide { display: none; width: 100%; height: 100%; padding: 0; border: 0; overflow-y: auto; }
-.deck .slide.on { display: flex; animation: turn .28s ease-out; } @keyframes turn { from { opacity: 0; transform: translateX(18px); } }
-.deck .in { width: min(100% - 64px, 1160px); margin: auto; padding: clamp(8px, 2.4vh, 28px) 0; }
-.deck .slide h1 { font-size: clamp(27px, 8vh, 66px); max-width: 15em; } .deck .slide h2 { font-size: clamp(21px, 5.2vh, 42px); } .deck .slide .lead { font-size: clamp(16px, 2.9vh, 23px); }
-.deck .slide p { margin: clamp(6px, 1.5vh, 14px) 0; } .deck .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; } .deck .two > * { min-width: 0; }
-.deck figure, .deck .panel { margin: 0; } .deck figure svg { width: auto; max-width: 100%; height: min(58vh, 460px); } .deck #s2 p:not(.src), .deck #s3 .two > div > p:not(.src), .deck #s5 p:not(.src), .deck #s7 .flow, .deck #s8 .two > div:first-child > p { font-size: clamp(15px, 2.6vh, 20px); } .keep { white-space: nowrap; } .deck #s4 textarea { font-size: clamp(17px, 3.2vh, 24px); } .deck .cases.tall { flex-direction: row; } .deck .order { display: none; }
-.deck .result { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(16px, 3vw, 40px); align-items: center; } .deck .result > * { min-width: 0; margin: 0; } .deck .result .stage { margin: 0; padding: clamp(12px, 3vh, 28px); } .deck .stage canvas { height: calc(clamp(80px, 27vh, 380px) - 20px); } .deck #s6 h2 { margin-bottom: clamp(6px, 2vh, 18px); }
-.edit { margin: var(--s2) 0; } .deck .edit { font-size: 14.5px; line-height: 1.5; margin: 4px 0 0; max-width: none; }
-.deck #made:has(.made) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; font-size: 14.5px; line-height: 1.55; } .deck #made > .made, .deck #made > .slip { grid-column: 1 / -1; margin: var(--s2) 0; } .deck #made > .made { display: flex; flex-wrap: wrap; gap: 0 8px; } .deck #made .made dd { margin-right: 20px; } .deck #made .credits span:not(:last-child)::after { content: ","; } .deck #made .noted { display: none; } .deck .slip pre { max-height: 34vh; } .deck #order { max-height: 24vh; overflow: auto; margin-bottom: var(--s2); } .deck #s8 ol { font-size: 16px; } .deck .slip summary { min-height: 0; padding: 5px 14px; } .deck #made h3 { font-size: 16px; margin-top: var(--s2); } .deck #made .lines { margin: var(--s1) 0; } .deck #made .lines > li { padding: 6px 0; } .deck #s7 .row { margin: var(--s2) 0 0; } .deck #s7 .in { padding: 10px 0; } .deck #s7 h2 { font-size: clamp(20px, 4.4vh, 38px); }
-.deck #turn { display: flex; align-items: center; gap: var(--s3); padding: 8px 32px; border-top: 1px solid var(--line); background: var(--slip); }
-#turn ol { display: flex; flex: 1; justify-content: center; list-style: none; margin: 0; padding: 0; } #turn ol .plain { text-decoration: none; color: var(--soft); font-size: 15px; padding: 8px 12px; } #turn ol [aria-current] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--pine); } #turn .count { font-variant-numeric: tabular-nums; color: var(--soft); } #turn .next { min-width: 132px; }
-
-@media (max-width: 639px) { #made .lines > li:nth-child(n+4) { display: none; } }
-@media (min-width: 640px) { .news { grid-template-columns: repeat(3, auto); justify-content: start; }
+@media (max-width: 639px) { .todo .row > .go { flex: 1 0 100%; } #made .lines > li:nth-child(n+4) { display: none; } }
+@media (min-width: 640px) { .news { grid-template-columns: repeat(3, 1fr); }
   h1 { font-size: 42px; } h2 { font-size: 27px; } .head .lead { font-size: 19px; } .head h1 { padding-top: var(--s6); }
   .ref input { flex: 1 1 16em; } .ref button { flex: 0 0 auto; } #ask button.go { width: auto; min-width: 220px; } #heard dl { grid-template-columns: repeat(4, auto); } .names { columns: 3; } .stage { padding: var(--s5); } .stage canvas { height: 300px; }
 }
 @media (min-width: 960px) { h1 { font-size: 50px; } main > section { padding: var(--s6) 0; } .names { columns: 4; } }
-@media (max-width: 959px) { #turn ol { display: none; } #turn .count { margin: 0 auto; } }
-@media (max-height: 800px) { .deck #made .lines > li:nth-child(n+4) { display: none; } .deck #s1 h1 { font-size: clamp(30px, 6vh, 46px); max-width: none; } .deck .weekly { margin-top: var(--s2); } .deck .news { margin: var(--s1) 0; } .deck .ways { margin: 0; } .deck #s1 .weekly p, .deck #s1 .src { margin-block: 2px; } .deck #s1 .lead { margin: var(--s2) 0; font-size: 18px; line-height: 1.55; } .deck #s1 .ways button { min-height: 40px; } .deck .result { align-items: start; } .deck .result .note h3 { margin-top: var(--s2); } .deck .result .note { font-size: 15.5px; line-height: 1.55; padding: var(--s2) var(--s4) var(--s3); } .deck .result .note p { margin: 2px 0; } .deck .todo .row { flex-wrap: nowrap; } .deck .todo .row > * { padding-inline: 8px; } .deck .stage canvas { height: 24vh; } .deck #s6 .in { padding-top: 4px; padding-bottom: 4px; } }
-@media (max-height: 640px) { .deck #s1 .more { display: none; } .deck .todo p, .deck .swap .src { display: none; } .deck .stage .keys { display: none; } .deck #s1 .lead { font-size: 17px; line-height: 1.5; margin: 8px 0; } .deck #quick { margin: 12px 0 4px; } .deck #s1 .in { padding: 4px 0; } .deck .stage canvas { height: 24vh; } .deck .stage h3 { font-size: 20px; } .deck .result .note p { margin: 4px 0; } .deck #order { max-height: 14vh; } .deck #made { font-size: 14px; line-height: 1.45; } .deck .slide footer { font-size: 13px; margin-top: 8px; padding-top: 8px; }
-  .deck #s7 .in, .deck #s8 .in { padding: 4px 0; } .deck #s7 .row { margin-top: 4px; } .deck #s8 .code { margin: 4px 0 8px; }
-  .deck #s6 h2, .deck #made > .slip, .deck #mine-list li:nth-child(n+2) { display: none; } .deck #made .lines > li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0; margin: 7px 0; border: 0; } }
-/* 가로로 든 휴대폰: 위쪽 줄을 접고 글을 줄여 한 장에 담는다 */
-@media (max-height: 500px) {
-  .deck .head { display: none; } .deck body { grid-template-rows: minmax(0, 1fr) auto; font-size: 15px; line-height: 1.55; } .deck .in { width: calc(100% - 40px); } .deck #turn { padding: 4px 20px; } .deck button, .deck .button { min-height: 44px; padding: 6px 14px; font-size: 15px; }
-  .deck .src, .deck figcaption { font-size: 13px; } .deck #s4 .cases button { font-size: 14px; } .deck .stage .keys { display: none; } .deck .stage .greeting { font-size: 12px; line-height: 1.35; margin: 4px 0 0; } .deck .stage h3 { font-size: 19px; } .deck .result .note { padding: var(--s2) var(--s3); } .deck audio { height: 36px; margin-top: var(--s2); }
-  .deck .addr, .deck #s3 .hint, .deck .quotes li + li, .deck .todo h3, .deck .swap h3, .deck #seed { display: none; }
-  .deck #s1 .more, .deck #again .first { display: none; } .deck .news { margin: 2px 0; gap: 0 20px; } .deck .weekly { font-size: 13.5px; line-height: 1.45; margin-top: 4px; padding-top: 4px; } .deck .weekly p { margin: 0; } .deck .ways button { min-height: 40px; padding: 0; } .deck #s1 .in { padding: 0; } .deck .weekly .news .src { display: inline; } .deck #s1 .src, .deck #s1 .ways { margin: 0; } .deck #s1 h1 { line-height: 1.15; } .deck #quick { margin: 2px 0; }
-  .deck .tabs { gap: 0 12px; margin: 0; } .deck .tabs button { min-height: 40px; padding: 4px 0; font-size: 13.5px; } .deck #s3 .names-row { margin: 4px 0 0; gap: 6px; } .deck #s3 .names-row button { padding: 4px 6px; font-size: 14px; } .deck #s3 .panel { margin: 0; padding: 4px 14px; font-size: 14px; line-height: 1.5; }
-  .deck #s4 textarea { height: 76px; margin-top: 8px; font-size: 16px; } .deck #s4 .pick { margin: 8px 0 4px; } .deck #s4 .in { padding: 4px 0; }
-  .deck .result .todo .row { margin: 6px 0 0; gap: 6px; } .deck .todo .row > * { padding: 4px 8px; font-size: 14px; min-height: 42px; } .deck .menus { margin-top: 4px; gap: 6px; } .deck .menus label { font-size: 12.5px; flex-basis: 40%; } .deck select { min-height: 42px; padding: 4px 6px; }
-  .deck #s1 h1 { font-size: 23px; max-width: none; margin: 0; } .deck #s1 .lead { font-size: 14px; line-height: 1.45; margin: 4px 0; } .deck #quick { margin: 8px 0 4px; } .deck #quick label { margin-bottom: 4px; font-size: 14px; } .deck .line { flex-wrap: nowrap; } .deck .line input { padding: 6px 12px; font-size: 16px; } .deck #s1 .src { margin: 4px 0; } .deck .ways { margin: 0; }
-  .deck .result { grid-template-columns: 1.15fr 1fr; } .deck .stage canvas { height: 17vh; margin: 4px 0 0; } .deck .result .stage { padding: 10px 14px; } .deck .result .note { font-size: 14px; line-height: 1.45; } .deck .result .note p { margin: 1px 0; } .deck .result .note { padding: 6px 10px; } .deck .result .cases { gap: 6px; margin-top: 6px; } .deck .result .cases button { flex: 1 1 28%; padding: 4px; font-size: 14px; min-height: 40px; }
-  .deck #made > .made .credits, .deck #made > .made dt:nth-of-type(4), .deck #made > .slip, .deck #made .lines > li:nth-child(n+3) { display: none; } .deck #made { font-size: 13.5px; line-height: 1.45; } .deck #s7 .row > * { min-height: 40px; padding: 4px 10px; font-size: 14px; } .deck #made .lines > li { margin: 2px 0; } .deck #s7 .row { flex-wrap: nowrap; } .deck .edit { font-size: 12.5px; line-height: 1.3; margin: 0; }
-  .deck #mine { display: none; } .deck .code { font-size: 13px; line-height: 1.4; padding: 6px 8px; margin: 4px 0; } .deck #order { max-height: 40px; margin: 2px 0; } .deck #s8 .code { margin: 2px 0; } .deck #s8 h2 { font-size: 19px; } .deck #s8 .in, .deck #s7 .in { padding: 4px 0; } .deck #s8 ol { font-size: 14px; margin: 0; } .deck #s8 .row { margin: 4px 0; } .deck #s8 h3 { margin-top: 0; } .deck .slide footer { font-size: 12px; line-height: 1.45; margin-top: 6px; padding-top: 6px; } .deck .slide footer p { margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .meter i { transition: none; } }
+/* 두 칸: 700px부터. 옆으로 든 휴대폰도 PC와 같은 모양 */
+@media (max-width: 379px) { .try .chip:nth-child(2) { display: none; } }
+@media (max-width: 699px) { .head .broad nav, .try .chip:nth-child(3) { display: none; } #home { padding-top: var(--s3); } }
+@media (min-width: 700px) {
+  .choose { grid-area: 1 / 1; } #now { grid-area: 1 / 2 / span 2; } .by { grid-area: 2 / 1; } #home { grid-template-rows: auto 1fr; }
+  #home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: start; } #home h1 { font-size: clamp(25px, 3.1vw, 38px); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 5vw, 64px); align-items: start; } .two > * { min-width: 0; } .two .panel, .two figure { margin-top: var(--s2); } figure svg { max-height: 420px; width: auto; max-width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .deck .slide.on { animation: none; } html { scroll-behavior: auto; } .meter i { transition: none; } }
+@media (min-width: 960px) { main.broad > section { padding: 40px 0; } main.broad > #home { padding-top: 24px; } #now .stage canvas { height: 190px; } #home .stage { padding: var(--s4) 24px; } }

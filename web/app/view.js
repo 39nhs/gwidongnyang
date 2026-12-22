@@ -50,13 +50,15 @@ export function saidHtml(a, d, full) {
   return `<p>${line} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, 'GenRank에서 이 질문 보기')}</span></li>`).join('')}</ul>` : ''}`;
 }
 
+/** Twelve buttons: six moods and six leading instruments. Pressing one plays that song at once. */
+export const padsHtml = (mood, star) => [['분위기', MOODS, mood, 'mood'], ['주인공 악기', STARS, star, 'star']].map(([label, names, now, go]) => `<div class="pad" role="group" aria-label="${label}"><b>${label}</b><div>${Object.entries(names).map(([k, t]) => `<button type="button" data-${go}="${k}" aria-pressed="${k === now}">${t.replace(/ 곡$/, '')}</button>`).join('')}</div></div>`).join('');
+
 /** Which finished song answered, what it was picked from, and what to do with it next. Built into the first HTML with an example, and again for every order. */
-export function pickedHtml({ choice, why = '', song, count, artist = null, week = '', example = '', at: files }) {
-  const menu = (label, names, now, go) => `<label>${label}<select data-${go}>${Object.entries(names).map(([k, t]) => `<option value="${k}"${k === now ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+export function pickedHtml({ choice, why = '', song, count, artist = null, week = '', example = '', pads = true, at: files }) {
   const signs = choice ? `<p>${esc(reason(choice.mood, MOODS))} → <b>${MOODS[choice.mood.key]}</b></p><p>${esc(reason(choice.star, STARS))} → <b>${STARS[choice.star.key]}</b></p>` : why;
   return `<p role="status"><b>${example ? `“${esc(example)}”이라고 적으면 이 곡이 나옵니다.` : `미리 만들어 둔 ${count}곡 가운데 이 곡을 골랐습니다.`}</b></p>${signs}${artist?.slug && week ? `<p class="src">AI들이 쓴 말의 출처 ${entity(artist.slug, `GenRank ${esc(artist.name)} 쪽`)}, ${day(week)}</p>` : ''}
 <div class="todo"><h3>마음에 들면 이어서</h3><p>주문서를 내 Claude에 붙여 넣으면 이 결로 내 노래를 새로 씁니다. MIDI와 악보로는 음 하나까지 직접 고칩니다.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}</div></div>
-<div class="swap"><h3>다르게 듣기</h3><div class="menus">${menu('분위기', MOODS, song.mood, 'mood')}${menu('주인공 악기', STARS, song.star, 'star')}</div><p class="src">분위기 여섯과 악기 여섯을 짝지은 ${count}곡 가운데서 바꿔 듣습니다.</p></div>`;
+${pads ? `<div class=\"swap\"><h3>다르게 듣기</h3>${padsHtml(song.mood, song.star)}</div>` : ''}`;
 }
 
 /** CC BY recordings link to where they come from and to their licence. */
