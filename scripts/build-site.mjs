@@ -42,13 +42,13 @@ fs.rmSync(out, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 })
 const write = (f, text) => { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
 const urls = [];
 function page(dir, { title, desc, card, body, head = '', poster, tool = false, index = true, broad = false }) {
-  const up = '../'.repeat(dir.split('/').filter(Boolean).length) || './', url = SITE + dir.split('/').map(encodeURIComponent).join('/');
+  const up = dir === '404' ? './' : '../'.repeat(dir.split('/').filter(Boolean).length) || './', url = SITE + dir.split('/').map(encodeURIComponent).join('/');
   og.push({ file: picture(dir), title: card?.[0] || title, sub: card?.[1] || desc });
   if (index) urls.push(url);
   const wrap = `wrap${broad ? ' broad' : ''}`, tab = (href, text, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${text}</a>`;
   const nav = dir ? TABS.map(([h, t]) => tab(up + h, t, h && dir.startsWith(h))).join('') : HOME_TABS.map(([h, t]) => tab(h, t)).join('');
   write(dir + (dir === '404' ? '.html' : 'index.html'), `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ko"><head><meta charset="utf-8">${dir === '404' ? `<base href="${new URL(SITE).pathname}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1">
 ${headOf({ site: SITE, dir, title, desc, index })}
 <meta name="theme-color" content="#f2f5f1"><link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -396,7 +396,7 @@ page('status/', {
   body: `<section><h2>지금 자료</h2><ul class="lines"><li>측정한 주: <b>${day(d.week)}</b>, 질문 ${d.questions.length}개, AI 답 ${d.totals.answers}편</li>${askedAt ? `<li>API를 마지막으로 부른 때: <b>${askedAt}</b>, ${status.ok ? '정상' : `실패(${esc(String(status.code))})`}</li>` : ''}<li>갱신: 매주 월요일 오전 10시 30분. 방문자의 화면은 저장한 자료만 읽어, API가 멈춰도 노래는 들립니다.</li></ul><p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}</p></section>
 <section><h2>이럴 때 이렇게 알려 드립니다</h2><p>첫 화면에 실제로 나오는 안내입니다. 단추를 누르면 그 상태의 첫 화면이 열립니다.</p>${STATES.map(([when, key, what, n]) => `<div class="case"><h3>${when}</h3><p>${what}</p><div class="note">${noticeHtml(n).replace(/<button.*?<\/button>/, '<p class="src">옆에 “다시 하기” 단추가 함께 나옵니다.</p>').replace(' role="status"', '')}</div><p><a class="button" href="{up}?state=${key}">이 상태로 열어 보기</a></p></div>`).join('')}</section>`,
 });
-page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', head: `<base href="${new URL(SITE).pathname}">`, body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
+page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
 for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'style.css']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
