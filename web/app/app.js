@@ -221,10 +221,15 @@ let pressed = '';
 const order = () => orderText({ wish: pressed || $('#wish').value.trim() || (heard ? '' : $('#wish').dataset.example || ''), reference: $('#reference').value.trim(), heard, artist, week: data?.week });
 /** The order sheet further down the page follows the same words. */
 function writeOrder() { if ($('#order')) $('#order').textContent = order(); }
-async function copy(button, text) {
+async function copy(button, text, done = '복사했습니다') {
   const was = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = '복사했습니다'; } catch { button.textContent = '복사하지 못했습니다'; }
+  try { await navigator.clipboard.writeText(text); button.textContent = done; } catch { button.textContent = '복사하지 못했습니다'; }
   setTimeout(() => { button.textContent = was; }, 2000);
+}
+/** The phone's own share sheet where there is one, the address on the clipboard elsewhere. */
+async function share(button, what, text) {
+  if (navigator.share && (!what.files || navigator.canShare?.(what))) { try { return await navigator.share(what); } catch (e) { if (e.name === 'AbortError') return; } }
+  copy(button, text, '주소를 복사했습니다');
 }
 const draft = () => { pressed = ''; writeOrder(); if (!form.dataset.artist) store.set('draft', { wish: $('#wish').value, reference: $('#reference').value, heard }); };
 function setReference(name) {
@@ -250,7 +255,7 @@ const toSong = () => {
   if (!home) return work.scrollIntoView({ block: 'start' });
   $('#now').classList.add('got');
   const top = $('#stage').getBoundingClientRect().top;
-  if (top < 0 || top > innerHeight * .55) $('#stage').scrollIntoView({ block: 'start' });
+  if (top < 48 || top > innerHeight * .55) $('#stage').scrollIntoView({ block: 'start' });
 };
 async function send(body) {
   if (!live && ready.length) return answer(body);
@@ -315,6 +320,7 @@ function swaps(s) {
   on = { mood: s.mood, star: s.star };
   for (const b of $$('[data-mood], [data-star]')) b.setAttribute('aria-pressed', on[b.dataset.mood ? 'mood' : 'star'] === (b.dataset.mood || b.dataset.star));
   work.querySelector('[data-order]').onclick = e => copy(e.target, order());
+  work.querySelector('[data-share]').onclick = e => { const url = `${base}songs/${s.id}/`; share(e.target, { title: `${s.title} (귀동냥)`, url }, url); };
   writeOrder();
 }
 document.addEventListener('click', e => {
@@ -440,6 +446,10 @@ function buttons() {
   };
   const more = $('.more-try');           // on a phone the sets are one row to swipe until this opens them
   if (more) more.onclick = () => { const open = $('#try').classList.toggle('open'); more.setAttribute('aria-expanded', open); more.textContent = open ? '접기' : '펼치기'; };
+  for (const b of $$('[data-ai]')) b.onclick = () => {
+    for (const o of $$('[data-ai]')) o.setAttribute('aria-pressed', o === b);
+    for (const g of $$('[data-missed]')) g.hidden = g.dataset.missed !== b.dataset.ai;
+  };
   for (const b of $$('[data-genre]')) b.onclick = () => {
     for (const o of $$('[data-genre]')) o.setAttribute('aria-pressed', o === b);
     for (const g of $$('[data-names]')) g.hidden = g.dataset.names !== b.dataset.genre;

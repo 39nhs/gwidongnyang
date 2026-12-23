@@ -164,6 +164,10 @@ def derive(week):
             m = next(iter(x["by"]))
             if not any(mentions(corpus[o], spelled[i]) for o in corpus if o != m):
                 out[-1]["only"] = m
+        elif len(x["by"]) == len(order) - 1:                 # all but one: is the name really nowhere in that one's answers?
+            m = next(o for o in range(len(order)) if o not in x["by"])
+            if m in corpus and not mentions(corpus[m], spelled[i] | {x["name"]}):
+                out[-1]["missed"] = m
     out.sort(key=lambda a: (-sum(1 for n in a["by"] if n), -sum(a["by"]), a["name"]))
     totals["artists"] = len(out)
     totals["onlyOne"] = sum("only" in a for a in out)
