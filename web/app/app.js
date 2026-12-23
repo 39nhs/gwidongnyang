@@ -26,17 +26,23 @@ const hide = el => { el.hidden = true; el.innerHTML = ''; };
 const sorry = (el, title, text, retry) => { note(el, `<p><b>${title}</b></p><p>${text}</p>${retry ? '<button type="button">다시 하기</button>' : ''}`); if (retry) el.querySelector('button').onclick = retry; };
 
 /* ---------- 연주 화면 ---------- */
+let volume = 1;       // kept from song to song
 export function player(where, s) {
-  const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
+  const audio = Object.assign(document.createElement('audio'), { src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
   where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds)}</span></p>
-<div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><p class="part"></p><p class="groove">홈 하나가 음 하나, 한 바퀴가 노래 한 곡입니다.<br>음반을 누르면 그 자리부터 들립니다.</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
+<div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><div class="told"><p class="part"></p><div class="playbar"><output>0:00</output><input type="range" class="seek" min="0" step="1" value="0" aria-label="들을 자리"><output></output><input type="range" class="loud" min="0" max="1" step=".05" value="1" aria-label="소리 크기"></div><ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul><p class="groove">홈 하나가 음 하나, 한 바퀴가 노래 한 곡입니다. 음반을 누르면 그 자리부터 들립니다.</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}</div>`;
   where.append(audio);
   const disc = where.querySelector('.disc'), canvas = disc.querySelector('canvas'), arm = disc.querySelector('.arm'), spin = disc.querySelector('.spin'), part = where.querySelector('.part');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;       // then the needle walks around the record instead
   const paint = () => { const size = Math.round(canvas.clientWidth * devicePixelRatio); if (size && size !== canvas.width) press(canvas, size, s); };
   const words = where.querySelector('.greeting'), spent = () => Math.max(0, Math.min(audio.currentTime - lead, s.seconds)) / s.seconds;
+  const seek = where.querySelector('.seek'), loud = where.querySelector('.loud'), [at, end] = where.querySelectorAll('output');
+  const length = () => { const all = audio.duration || lead + s.seconds; seek.max = Math.floor(all); end.textContent = clock(all); };
+  length(); audio.onloadedmetadata = length;
+  seek.oninput = () => { audio.currentTime = +seek.value; }; loud.value = audio.volume = volume; loud.oninput = () => { volume = audio.volume = +loud.value; };
   const move = () => {
+    const t = clock(audio.currentTime); if (at.textContent !== t) { at.textContent = t; seek.value = audio.currentTime; seek.setAttribute('aria-valuetext', t); }
     words?.classList.toggle('now', !audio.paused && audio.currentTime < lead - 1.2);
     (still ? arm : canvas).style.transform = `rotate(${(still ? 1 : -1) * spent() * 360}deg)`;
     const now = s.sections.findLast(x => x.at <= spent() * s.seconds + .01), text = now ? `${audio.paused ? '' : '지금 '}${place(now.name)}` : '';

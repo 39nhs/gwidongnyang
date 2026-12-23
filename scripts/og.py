@@ -1,5 +1,5 @@
 """Draws the share picture of every page from site/og/cards.json (written by build-site.mjs), and the record of every song
-(site/discs/<song>.png): the same drawing as web/app/disc.js, its grooves are the notes. Needs Pillow and a Korean font.
+(site/discs/<song>.png in lists, site/discs/big/<song>.webp at the top of pages): the same drawing as web/app/disc.js, its grooves are the notes. Needs Pillow and a Korean font.
 python scripts/og.py [font file]"""
 import json, math, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -66,7 +66,11 @@ def big_record(song):
 def small_record(song):
     path = SITE / "discs" / f"{song}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
-    record(json.loads((SITE / "songs" / song / "song.json").read_text("utf-8")), 132).quantize(48).save(path, optimize=True)
+    notes = json.loads((SITE / "songs" / song / "song.json").read_text("utf-8"))
+    record(notes, 132).quantize(48).save(path, optimize=True)
+    big = SITE / "discs" / "big" / f"{song}.webp"
+    big.parent.mkdir(exist_ok=True)
+    record(notes, 640).save(big, quality=78, method=4)
 
 
 def draw(card):

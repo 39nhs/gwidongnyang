@@ -44,7 +44,8 @@ const write = (f, text) => { const p = path.join(out, f); fs.mkdirSync(path.dirn
 const urls = [];
 function page(dir, { title, desc, card, body, head = '', poster, tool = false, index = true, broad = false, plays }) {
   const up = dir === '404' ? './' : '../'.repeat(dir.split('/').filter(Boolean).length) || './', url = SITE + dir.split('/').map(encodeURIComponent).join('/');
-  og.push({ file: picture(dir), title: card?.[0] || title, sub: card?.[1] || desc, song: plays || body.match(/discs\/([\w-]+)\.png/)?.[1] || FIRST.song.id });      // the record in the picture is a song this page plays
+  const song = plays || body.match(/discs\/([\w-]+)\.png/)?.[1] || ready[[...dir].reduce((n, c) => n + c.charCodeAt(0), 0) % ready.length].id;
+  og.push({ file: picture(dir), title: card?.[0] || title, sub: card?.[1] || desc, song });      // the record in the picture is a song this page plays
   if (index) urls.push(url);
   const wrap = `wrap${broad ? ' broad' : ''}`, tab = (href, text, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${text}</a>`;
   const nav = dir ? TABS.map(([h, t]) => tab(up + h, t, h && dir.startsWith(h))).join('') : HOME_TABS.map(([h, t]) => tab(h, t)).join('');
@@ -58,7 +59,7 @@ ${headOf({ site: SITE, dir, title, desc, index })}
 ${STYLE}</style>${head}</head><body${API ? ` data-api="${esc(API)}"` : ''}>
 <a class="skip" href="#main">본문으로</a>
 <div class="bar"><div class="${wrap}"><a class="mark" href="${up}">${MARK}귀동냥</a><nav aria-label="탭">${nav}</nav><button type="button" hidden>멈추기</button></div></div>
-<header class="head"><div class="${wrap}">${poster}</div></header>
+<header class="head"><div class="${wrap}">${poster}${!poster || body.includes('class="booth"') || dir === '404' ? '' : `<img class="record" src="${up}discs/big/${song}.webp" width="640" height="640" alt="">`}</div></header>
 <main id="main" class="wrap${broad ? ' broad' : ''}">${body.replaceAll('{up}', up)}</main>
 <footer class="wrap${broad ? ' broad' : ''}">${CREDITS}</footer>
 <script type="module" src="${up}${APP}/tabs.js"></script>${tool || body.includes('data-song') ? `<script type="module" src="${up}${APP}/app.js"></script>` : ''}</body></html>`);
@@ -102,9 +103,9 @@ const fresh = d.artists.filter(a => a.new && wide(a) >= 2), freshWords = pub.art
 const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o }).replaceAll('<', '\\u003c')}</script>`;
 
 /* ---------- 홈: 한 줄 칸과 단추 옆에 노래가 늘 있다 ---------- */
-const allAnswers = sumOf('answers'), COLS = 40;
+const allAnswers = sumOf('answers'), COLS = 79;
 const full = Math.floor(allAnswers / COLS), rest = allAnswers % COLS, high = full + (rest ? 1 : 0);
-const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#a9beb5"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
+const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#5b7f75"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
 const LINE = '루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌';
 const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
 
@@ -223,11 +224,14 @@ const missedSong = a => { const p = byName.get(a.slug), words = p.words.map(w =>
 /** Names whose songs differ come first, so one song does not fill the list. */
 const apart = list => { const heard = new Set(), first = [], rest = []; for (const a of list) { const s = missedSong(a); (s && !heard.has(s.id) ? (heard.add(s.id), first) : rest).push(a); } return [...first, ...rest]; };
 const missedLine = (a, song) => { const s = song && missedSong(a); return `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(plainName(a))}</a> 다른 ${others}곳은 ${total(a)}번 <span class="src">${entity(a.slug, `GenRank ${esc(plainName(a))}`)}</span>${s ? `<a class="button" href="#${s.id}">${mini(s.id)}<span>${esc(s.title)}<small>${byName.get(a.slug).words.some(([w]) => !VAGUE.has(w)) || madeFor(byName.get(a.slug), ready) ? '이 결의 새 노래' : '이 장르의 새 노래'}</small></span></a>` : ''}</li>`; };
-const missedHtml = top ? `<h2 id="t-found">${esc(top.name)}${josa(top.name, '은/는')} ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 한 번도 부르지 않았습니다</h2>
-<p>이번 주 음악 질문 ${d.questions.length}개를 똑같이 물었을 때 다른 AI ${others}곳은 모두 ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 불렀습니다(합쳐서 ${total(top.list[0])}번). 이렇게 한 곳만 빼놓은 음악가가 ${missedAll}명입니다. 쓰는 AI를 눌러 보세요.</p>
-<div class="tabs" role="group" aria-label="쓰는 AI">${missedBy.map((m, k) => `<button type="button" data-ai="${m.i}" aria-pressed="${!k}">${esc(m.name)}</button>`).join('')}</div>
-${missedBy.map((m, k) => `<div data-missed="${m.i}"${k ? ' hidden' : ''}><p><b>${esc(m.name)}만 부르지 않은 음악가 ${m.list.length}명</b></p><ul class="news">${apart(m.list).slice(0, 6).map(a => missedLine(a, true)).join('')}</ul></div>`).join('\n')}
-<p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 질문마다 AI의 답 한 편씩을 보았고, 답 원문에서 한글과 영문 표기를 모두 찾았습니다. 그 AI가 모르는 이름이라는 뜻은 아닙니다. <a href="{up}only/#missed">${missedAll}명 모두 보기</a></p>` : '';
+/* The roll call: one circle for each AI, as wide as the times it said the name. The AI that never did leaves an open one */
+const rollRow = (a, m) => { const s = missedSong(a), most = Math.max(...m.list.flatMap(x => x.by)); return `<li><p class="who"><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(plainName(a))}</a> <span class="src">${entity(a.slug, `GenRank ${esc(plainName(a))}`)}</span></p><p class="seats" role="img" aria-label="${esc(a.by.map((n, i) => `${short[i]} ${n}번`).join(', '))}">${a.by.map((n, i) => i === m.i ? '<i class="gone">0</i>' : `<i style="--d:${Math.round(24 + 18 * Math.sqrt(n / most))}px">${n}</i>`).join('')}</p>${s ? `<a class="button" href="#${s.id}">${mini(s.id)}<span>${esc(s.title)}<small>${byName.get(a.slug).words.some(([w]) => !VAGUE.has(w)) || madeFor(byName.get(a.slug), ready) ? '이 결의 새 노래' : '이 장르의 새 노래'}</small></span></a>` : ''}</li>`; };
+const missedHtml = top ? `<section class="roll-call" aria-labelledby="t-found"><h2 id="t-found">${esc(top.name)}${josa(top.name, '은/는')} ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 한 번도 부르지 않았습니다</h2>
+<p>이번 주 음악 질문 ${d.questions.length}개를 똑같이 물었을 때 다른 AI ${others}곳은 모두 ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 불렀습니다(합쳐서 ${total(top.list[0])}번). 이렇게 한 곳만 빼놓은 음악가가 ${missedAll}명입니다. 동그라미 하나가 AI 한 곳이고, 안의 숫자가 부른 횟수입니다. 쓰는 AI의 이름을 누르면 그 AI가 빼놓은 음악가가 나옵니다.</p>
+<div class="seats names-of" role="group" aria-label="쓰는 AI">${short.map((n, i) => missedBy.some(m => m.i === i) ? `<button type="button" data-ai="${i}" aria-pressed="${i === top.i}">${esc(n)}</button>` : `<b>${esc(n)}</b>`).join('')}</div>
+${missedBy.map((m, k) => `<div data-missed="${m.i}"${k ? ' hidden' : ''}><ul class="roll">${apart(m.list).slice(0, 6).map(a => rollRow(a, m)).join('')}</ul></div>`).join('\n')}
+<p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 질문마다 AI의 답 한 편씩을 보았고, 답 원문에서 한글과 영문 표기를 모두 찾았습니다. 그 AI가 모르는 이름이라는 뜻은 아닙니다. <a href="{up}only/#missed">${missedAll}명 모두 보기</a></p></section>
+` : '';
 /* What the songs were made with, counted in their scores */
 const scores = songs.filter(s => s.case).map(s => read(`web/songs/${s.id}/play.json`)), usedIn = test => scores.filter(p => p.parts.some(x => test(x, x.effects || {})) || Object.values(p.buses).some(e => test({}, e))).length;
 const TOOLS = [
@@ -254,16 +258,16 @@ page('', {
 <div class="sets">${Object.entries(SETS).map(([k, list], i) => `<p data-in="${k}"${i ? '' : ' class="on"'}>${list.map(([, w]) => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>`).join('')}</div><button type="button" class="more-try" aria-expanded="false" aria-controls="try">펼치기</button></div>
 <div id="tell" hidden></div><div id="data-note" hidden></div></form>
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div></div>
-<div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, rare: rare(FIRST.artist, pub.artists)[0], models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div></div>
+<div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
+<div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, rare: rare(FIRST.artist, pub.artists)[0], models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
 <div class="by"><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
 <p>AI들이 쓴 소리말에는 빠르기가 없습니다. 노래를 넣으면 이 기기가 빠르기와 조를 재서 그 빈칸을 채우고, 위에서 고른 곡을 내 노래의 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
 <p class="src">노래는 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 미리 써 둔 ${ready.length}곡에서 고르고, 빠르기와 조를 바꿔 다시 연주합니다. 그 자리에서 새로 작곡하지는 않습니다.</p></div><form id="tune" class="tune">${tuneHtml(FIRST.song)}</form></section>
-<section class="found"${top ? '' : ' id="t-found"'}>${missedHtml}
-<h2 class="second">AI 한 곳에만 물었다면 몰랐을 음악가 ${onlyOne.length}명</h2>
+${missedHtml}<section class="found"${top ? '' : ' id="t-found"'}><h2>AI 한 곳에만 물었다면 몰랐을 음악가 ${onlyOne.length}명</h2>
 <p>거꾸로 한 곳만 부른 이름도 있습니다. 이번 주 AI ${short.length}곳이 부른 음악가 ${num(d.artists.length)}명 가운데 ${onlyOne.length}명은 한 곳의 답에만 나왔습니다. 이름을 가장 많이 댄 ${talkative.name}도 ${talkative.n}명에 그쳤습니다. 여러 AI의 답을 나란히 잰 GenRank 자료에서, 좋아하는 가수와 장르도 소리말도 겹치는 낯선 이름을 찾았습니다.</p>
 <ul class="finds">${finds.map(findRow).join('\n')}</ul>
 <p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 인기나 품질 순위가 아닙니다. <a href="{up}only/">한 곳만 부른 ${onlyOne.filter(a => a.words.length).length}명은 AI가 소리까지 말했습니다. 소리말로 찾기</a></p></section>
-<section aria-labelledby="t-week"><h2 id="t-week">이번 주 AI들이 새로 한 말과 어울리는 노래</h2><p>지난주에는 없다가 ${day(d.week)}에 새로 붙은 말입니다. 노래 이름을 누르면 바로 들립니다. 다음 측정은 ${next}이고, 새 자료가 나오면 아래 목록이 바뀝니다.</p>
+<section class="sheet" aria-labelledby="t-week"><h2 id="t-week">이번 주 AI들이 새로 한 말과 어울리는 노래</h2><p>지난주에는 없다가 ${day(d.week)}에 새로 붙은 말입니다. 노래 이름을 누르면 바로 들립니다. 다음 측정은 ${next}이고, 새 자료가 나오면 아래 목록이 바뀝니다.</p>
 <ul class="news">${headline.map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, `GenRank ${esc(a.name)}`)}</span><a class="button" href="#${weekSong(a).id}">${mini(weekSong(a).id)}<span>${esc(weekSong(a).title)}<small>${MOODS[weekSong(a).mood].replace(/ 곡$/, '')} ${STARS[weekSong(a).star]}</small></span></a></li>`).join('')}</ul>
 <p id="again" hidden></p><div class="row">${calendar}</div>${pastHtml}<p class="src"><a href="{up}week/">새 말이 붙은 ${changed.length}명 모두 보기</a>. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p></section>
 <section aria-labelledby="t-who"><h2 id="t-who">이 가수의 소리를 AI는 뭐라고 했을까요</h2><div class="two"><div>
@@ -271,12 +275,12 @@ page('', {
 ${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-label="${g}" data-names="${g}"${g === '밴드' ? '' : ' hidden'}>${list.map((a, i) => `<button type="button" data-who="${esc(a.name)}" aria-pressed="${g === '밴드' && !i}">${esc(plainName(a))}</button>`).join('')}</div>`).join('\n')}
 <p class="src"><a href="{up}a/">가수 ${pages.length}명 모두 보기</a>, <a href="{up}q/">질문 ${d.questions.length}개로 보기</a></p></div>
 <div class="panel"><div id="who">${saidHtml(GENRES.find(([g]) => g === '밴드')[1][0], pub, true)}</div><button type="button" class="go" id="who-go">${esc(plainName(GENRES.find(([g]) => g === '밴드')[1][0]))} 결로 노래 듣기</button></div></div></section>
-<section aria-labelledby="t-bpm"><h2 id="t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2><div class="two"><div>
-<p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 대고 노래를 시키면 AI는 빠르기를 짐작해서 써야 합니다. 노래 파일을 넣으면 귀동냥이 빠르기와 조를 재서 고르고, 주문서에도 적습니다.</p>
-<ul class="lines"><li><b>${quietest[0].name} 음악가의 ${share(quietest[0])}%</b>는 이름만 나오고 소리 설명이 없습니다. ${quietest.at(-1).name}는 ${share(quietest.at(-1))}%입니다. <span class="src">${inGenre(quietest[0], `GenRank ${quietest[0].name}`)}, ${inGenre(quietest.at(-1), `GenRank ${quietest.at(-1).name}`)}, ${day(d.week)}. <a href="{up}c/">장르 ${genres.length}개 견주기</a></span></li>
-<li>AI 다섯 곳 이상이 부른 음악가 <b>${heardOf.length}명 중 ${agreed.length}명</b>만 소리를 다섯 곳 이상이 같은 말로 설명했습니다. <span class="src">${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')}, ${day(d.week)}</span></li></ul>
+<section class="booth" aria-labelledby="t-bpm"><h2 id="t-bpm">AI의 음악 추천 답 ${num(allAnswers)}편에 “BPM”은 0번</h2>
+<figure>${dots}<figcaption>네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 밝게 칠했더니 밝은 칸이 하나도 없습니다.</figcaption></figure>
+<div class="two"><div><p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 대고 노래를 시키면 AI는 빠르기를 짐작해서 써야 합니다. 노래 파일을 넣으면 귀동냥이 빠르기와 조를 재서 고르고, 주문서에도 적습니다.</p>
 <p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
-<figure>${dots}<figcaption>위 그림의 네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div></section>
+<ul class="lines"><li><b>${quietest[0].name} 음악가의 ${share(quietest[0])}%</b>는 이름만 나오고 소리 설명이 없습니다. ${quietest.at(-1).name}는 ${share(quietest.at(-1))}%입니다. <span class="src">${inGenre(quietest[0], `GenRank ${quietest[0].name}`)}, ${inGenre(quietest.at(-1), `GenRank ${quietest.at(-1).name}`)}, ${day(d.week)}. <a href="{up}c/">장르 ${genres.length}개 견주기</a></span></li>
+<li>AI 다섯 곳 이상이 부른 음악가 <b>${heardOf.length}명 중 ${agreed.length}명</b>만 소리를 다섯 곳 이상이 같은 말로 설명했습니다. <span class="src">${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')}, ${day(d.week)}</span></li></ul></div></section>
 <section aria-labelledby="t-tools"><h2 id="t-tools">LLM이 음표만 쓰지 않고 소리까지 만집니다</h2><p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a>에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. ${ready.length}곡의 악보에서 실제로 쓴 곳을 셌습니다.</p>${toolsHtml}</section>
 <section class="folds"><details class="fold"><summary><h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2></summary><div id="made">${madeHtml(FIRST.song, false)}<p><a href="${files(FIRST.song)}">찾아 읽은 곡과 주문서까지 모두 보기</a></p></div><div class="row" id="files"><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}</details>
 <details class="fold"><summary><h2>내 Claude에서 새로 만들려면</h2></summary><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
@@ -328,7 +332,7 @@ page('week/', {
   card: [`이번 주 AI가\n새로 한 말`, `가수 ${changed.length}명, ${day(d.week)}`],
   poster: `<h1>이번 주 AI가 새로 한 말</h1><p class="lead">${day(d.week)} 답에서 가수 ${changed.length}명에게 지난주에 없던 소리말이 붙었습니다. 이름을 누르면 그 결로 노래를 고를 수 있습니다.</p>`,
   body: `<section><h2>새로 붙은 소리말</h2><p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.week)}. 많이 불린 이름부터이며 품질 순위가 아닙니다.</p>
-<ul class="lines">${changed.map(a => `<li><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> ${a.newWords.map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span>${clear(a).length ? ` <a class="gives" href="{up}#${weekSong(a).id}">→ ${esc(weekSong(a).title)}</a>` : ''}</li>`).join('')}</ul></section>
+<ul class="lines picks">${changed.map(a => `<li><p><b><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a></b> ${a.newWords.map(said).join(' ')} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></p>${clear(a).length ? `<a class="gives" href="{up}#${weekSong(a).id}">${esc(weekSong(a).title)} 듣기</a>` : ''}</li>`).join('')}</ul></section>
 <section><h2>새로 나온 이름과 빠진 이름</h2><p>저장한 지난 주들에 없다가 이번 주 AI 두 곳 이상이 부른 이름: ${fresh.slice(0, 20).map(a => entity(a.slug, esc(a.name))).join(', ')}.</p>
 <p>지난주에는 나왔지만 이번 주 답에는 없는 이름: ${d.gone.map(esc).join(', ')}.</p></section>
 ${past.length ? `<section>${pastHtml.replace("<h3>", "<h2>").replace("</h3>", "</h2>")}</section>` : ""}
@@ -346,8 +350,8 @@ for (const s of songs) page(`songs/${s.id}/`, { plays: s.id,
   title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about}. ${tempo(s)} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
   head: ld({ '@type': 'MusicRecording', name: s.title, url: `${SITE}songs/${s.id}/`, description: s.about, duration: `PT${Math.round(s.seconds + s.lead)}S`, inLanguage: 'ko', audio: { '@type': 'AudioObject', contentUrl: `${SITE}songs/${s.id}/${s.audio}`, encodingFormat: 'audio/mpeg' }, creditText: s.credits.join('; ') }),
   poster: `<h1>${esc(s.title)}</h1><p class="lead">${esc(s.about)}</p>`,
-  body: `<section><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="tune" class="tune">${tuneHtml(s)}</form>
-<div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
+  body: `<section class="booth"><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="tune" class="tune">${tuneHtml(s)}</form></section>
+<section><div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
 <section><h2>노래의 짜임</h2>${s.form ? `<p>${esc(s.form)}</p>` : ''}<ol class="build">${s.sections.map(x => `<li style="flex-grow:${Math.max(1, Math.round(x.to - x.at))}"><b>${esc(place(x.name))}</b> ${Math.round(x.to - x.at)}초</li>`).join('')}</ol></section>
 <section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 한 줄 적고 노래 듣기</a></p></section>`,
 });

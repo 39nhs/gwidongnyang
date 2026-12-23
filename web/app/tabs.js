@@ -16,7 +16,7 @@ function look() {
       tab.setAttribute('aria-current', 'true'); bring(tab);
     }
   }
-  const box = audio?.isConnected && audio.getBoundingClientRect(), out = !!box && (box.bottom < bar.offsetHeight || box.top > innerHeight) && audio.currentTime > 0 && !audio.ended;
+  const box = audio?.isConnected && (audio.closest('.stage')?.querySelector('.disc') || audio).getBoundingClientRect(), out = !!box && (box.bottom < bar.offsetHeight || box.top > innerHeight) && audio.currentTime > 0 && !audio.ended;
   if (stop.hidden === out) stop.hidden = !out;
   if (out) stop.textContent = audio.paused ? '이어 듣기' : '멈추기';
 }
