@@ -81,13 +81,18 @@ function clock({ tracks, beat }) {
   return { second: b => { const k = last('beat', b); return k.at + (b - k.beat) * k.pace; }, beat: s => { const k = last('at', s); return k.beat + (s - k.at) / k.pace; } };
 }
 const quads = part => { const out = []; for (let i = 0; i < part.notes.length; i += 4) out.push(part.notes.slice(i, i + 4)); return out; };
-const FAMILY = { violin: ['violin'], cello: ['cellos'], flute: ['flute'], guitar: ['guitar-clean'], piano: ['piano'], harp: ['harp'] };
+const FAMILY = { violin: ['violin'], cello: ['cellos'], flute: ['flute'], guitar: ['guitar-clean', 'guitar-steel'], piano: ['piano'], harp: ['harp'] };
 /** The part that carries the tune: of the song's leading instrument, high, and one note at a time. */
 export function leadOf(song, star = song.case?.star) {
+  const named = song.tracks.findIndex(t => t.name === song.hero);
+  if (named >= 0) return named;
   const mine = song.tracks.map((t, i) => ({ t, i })).filter(({ t }) => FAMILY[star]?.includes(t.instrument)), most = max(...mine.map(({ t }) => t.notes.length)), all = mine.length ? mine.filter(({ t }) => t.notes.length > .25 * most) : song.tracks.map((t, i) => ({ t, i })).filter(({ t }) => !/drums|bass/.test(t.instrument));
   const worth = ({ t }) => { const n = t.notes, alone = n.filter((a, k) => !n[k + 1] || n[k + 1][0] - a[0] > .03).length / n.length, held = n.reduce((s, a) => s + a[1] - a[0], 0) / song.seconds; return n.reduce((s, a) => s + a[2], 0) / n.length + 14 * alone + 12 * min(1, held); };
   return all.reduce((a, b) => worth(b) > worth(a) ? b : a).i;
 }
+
+/** For each track of the song, the parts of the score that play it, the main one first: a string player has one part for long bows and one for short ("vc", "vc short"). */
+export const handsOf = (song, score) => song.tracks.map(({ name }) => score.parts.map((p, i) => i).filter(i => score.parts[i].name === name || score.parts[i].name.startsWith(name + ' ')).sort((a, b) => (score.parts[b].name === name) - (score.parts[a].name === name)));
 
 /* ---------- notes → a place in the song ---------- */
 /** Hummed time is loose: the grid that the starts of the notes agree with best, near the song's own pace. Gives [{cell, long, key}] and the grid step in beats. */
@@ -109,10 +114,10 @@ function onGrid(notes, pace) {
 /** heard = read(), score = play.json, song = song.json, mid = song.mid. Where the tune goes: for each section where the lead plays, every key and every
  *  starting point in the bar is tried against the notes the other instruments play there, and the two best sections are kept. */
 export function lay(heard, score, song, mid, star) {
-  const time = clock(open(mid)), lead = leadOf(song, star), part = score.parts[lead], own = quads(part), pace = 60 / score.bpm, meter = song.meter || 4;
+  const time = clock(open(mid)), lead = leadOf(song, star), hands = handsOf(song, score), notesOf = i => hands[i].flatMap(k => quads(score.parts[k])).sort((a, b) => a[0] - b[0]), part = score.parts[hands[lead][0]], own = notesOf(lead), pace = 60 / score.bpm, meter = song.meter || 4;
   const local = s => (time.second(time.beat(s.at) + meter) - s.at) / meter;
   const { step, tune } = onGrid(heard, middle(song.sections.map(local)) || pace), size = tune.at(-1).cell + tune.at(-1).long, bar = max(1, round(meter / step));
-  const others = score.parts.map((p, i) => ({ p, i, notes: p.drums || i === lead ? [] : quads(p) })), starts = score.parts.flatMap(p => quads(p).map(n => n[0])).sort((a, b) => a - b);
+  const others = hands.map((h, i) => ({ p: score.parts[h[0]], i, notes: i === lead || score.parts[h[0]].drums ? [] : notesOf(i) })), starts = score.parts.flatMap(p => quads(p).map(n => n[0])).sort((a, b) => a - b);
   const home = own.reduce((s, n) => s + n[2], 0) / own.length, found = [];
   for (const [i, begin] of song.sections.entries()) {
     // a tune longer than the section runs on into the next one
@@ -160,19 +165,19 @@ export function lay(heard, score, song, mid, star) {
   // Instruments that double the old tune there step back with it.
   const cut = t => cuts.some(([a, b]) => t >= a && t < b), old = own.filter(n => cut(n[0]));
   const doubles = others.filter(o => { const here = o.notes.filter(n => cut(n[0])); return here.length > 3 && here.filter(n => old.some(m => abs(m[0] - n[0]) < .04 && (m[2] - n[2]) % 12 === 0)).length > .6 * here.length; }).map(o => o.i);
-  return { lead, doubles, cuts, notes, count: tune.length, moved: bent.size, places: picked.map(f => ({ at: f.s.at, name: f.s.name })), fit: one.worth };
+  return { lead, doubles, hands, cuts, notes, count: tune.length, moved: bent.size, places: picked.map(f => ({ at: f.s.at, name: f.s.name })), fit: one.worth };
 }
 
 /* ---------- the song with the tune in it ---------- */
 const cutter = laid => t => laid.cuts.some(([a, b]) => t >= a && t < b);
 export function withScore(score, laid) {
-  const cut = cutter(laid);
+  const cut = cutter(laid), stepsBack = new Set([laid.lead, ...laid.doubles].flatMap(i => laid.hands[i])), main = laid.hands[laid.lead][0];
   return { ...score, parts: score.parts.map((p, i) => {
-    if (i !== laid.lead && !laid.doubles.includes(i)) return p;
+    if (!stepsBack.has(i)) return p;
     const kept = [], bends = [], old = quads(p), force = at => middle(old.filter(n => laid.cuts.some(([a, b]) => at >= a && at < b && n[0] >= a && n[0] < b)).map(n => n[3])) ?? middle(old.map(n => n[3])),       // as strong as the notes it replaces
       sway = middle((p.bends || []).map(b => b[5] || 0).filter(Boolean)) || 0;
     old.forEach((n, k) => { if (cut(n[0])) return; const next = laid.cuts.find(([a]) => n[0] < a && n[0] + n[1] > a); for (const b of p.bends || []) if (b[0] === k) bends.push([kept.length, ...b.slice(1)]); kept.push(next ? [n[0], next[0] - n[0], n[2], n[3]] : n); });
-    if (i === laid.lead) for (const [a, long, key] of laid.notes) { if (sway && long > .5) bends.push([kept.length, 0, 0, 0, 0, sway]); kept.push([a, long, key, force(a)]); }
+    if (i === main) for (const [a, long, key] of laid.notes) { if (sway && long > .5) bends.push([kept.length, 0, 0, 0, 0, sway]); kept.push([a, long, key, force(a)]); }
     return { ...p, notes: kept.flat(), bends };
   }) };
 }

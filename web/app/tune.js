@@ -2,7 +2,7 @@
 import { tempo, beats, keyKo, esc, clock, josa } from './view.js';
 import { STARS } from './match.js';
 import { place as sectionName } from './places.js';
-import { lay, leadOf, withScore, withMidi } from './hum.js';
+import { lay, leadOf, handsOf, withScore, withMidi } from './hum.js';
 import { FX, withSound } from './sound.js';
 const starOf = s => STARS[s.case?.star] || '주인공 악기';
 export const SLOWEST = .7, FASTEST = 1.4;
@@ -26,7 +26,7 @@ export function fitTo(heard, song) {
 export const tuned = (s, speed, shift) => ({
   ...s, bpm: s.bpm * speed, pace: paced(s, speed), count: beats(s), key: moved(s.key, shift), seconds: s.seconds / speed,
   sections: s.sections.map(x => ({ ...x, at: x.at / speed, to: x.to / speed })),
-  tracks: s.tracks.map(t => ({ ...t, notes: t.notes.map(([a, b, k]) => [a / speed, b / speed, t.instrument === 'drums' ? k : k + shift]) })),
+  tracks: s.tracks.map(t => ({ ...t, notes: t.notes.map(([a, b, k]) => [a / speed, b / speed, ['drums', 'perc'].includes(t.instrument) ? k : k + shift]) })),
 });
 
 /** The controls. In the first HTML too, so the page says what it can do before anything loads. */
@@ -65,7 +65,7 @@ export async function perform({ base, app, id, song, lead, speed, shift, hum, ow
     return one;
   }));
   const intro = lead ? await spoken : [new Float32Array(0), new Float32Array(0)];
-  score = withSound(score, sounds, leadOf(song), { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
+  score = withSound(score, sounds, handsOf(song, score)[leadOf(song)], { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
   worker?.terminate();                               // a newer request replaces the one still playing
   const mine = worker = new Worker(app + 'play.js', { type: 'module' });
   return new Promise((done, fail) => {

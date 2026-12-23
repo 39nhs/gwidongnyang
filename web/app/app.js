@@ -15,7 +15,7 @@ const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('gwidongnyang.' + k)); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem('gwidongnyang.' + k, JSON.stringify(v)); } catch { /* full or blocked: the song still plays */ } },
 };
-const RATE = 44100, NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼', hum: '내가 흥얼거린 선율' };
+const RATE = 44100, NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼', 'guitar-steel': '통기타', 'violins-short': '바이올린 합주(짧은 활)', 'cellos-short': '첼로 합주(짧은 활)', 'violins-pizz': '바이올린 피치카토', 'cellos-pizz': '첼로 피치카토', perc: '손타악기', hum: '내가 흥얼거린 선율' };
 let data, artist = null, heard = null, ready = [], live = false;
 
 /* ---------- 알림 ---------- */
@@ -25,7 +25,8 @@ const hide = el => { el.hidden = true; el.innerHTML = ''; };
 const sorry = (el, title, text, retry) => { note(el, `<p><b>${title}</b></p><p>${text}</p>${retry ? '<button type="button">다시 하기</button>' : ''}`); if (retry) el.querySelector('button').onclick = retry; };
 
 /* ---------- 연주 화면 ---------- */
-const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano: '#eef3ef', 'guitar-clean': '#8fc7b5', harp: '#bcdcb6', cellos: '#b98f5a', 'bass-finger': '#5f9c8c', drums: '#7d8b86', hum: '#9fd8ff' };
+const HIT = new Set(['drums', 'perc']);
+const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano: '#eef3ef', 'guitar-clean': '#8fc7b5', harp: '#bcdcb6', cellos: '#b98f5a', 'bass-finger': '#5f9c8c', drums: '#7d8b86', 'guitar-steel': '#a9d0a0', 'violins-short': '#d9a95b', 'cellos-short': '#b98f5a', 'violins-pizz': '#e3bd84', 'cellos-pizz': '#c9a577', perc: '#93a29c', hum: '#9fd8ff' };
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
@@ -37,7 +38,7 @@ export function player(where, s) {
   const paint = () => {
     const px = devicePixelRatio, w = canvas.width = canvas.clientWidth * px, h = canvas.height = canvas.clientHeight * px;
     if (!w) return;
-    const tuned = s.tracks.filter(t => t.instrument !== 'drums').flatMap(t => t.notes.map(n => n[2])), lo = Math.min(...tuned) - 2, hi = Math.max(...tuned) + 2, top = 24 * px, floor = h - 28 * px, x = t => t / s.seconds * w;
+    const tuned = s.tracks.filter(t => !HIT.has(t.instrument)).flatMap(t => t.notes.map(n => n[2])), lo = Math.min(...tuned) - 2, hi = Math.max(...tuned) + 2, top = 24 * px, floor = h - 28 * px, x = t => t / s.seconds * w;
     g.font = `600 ${12 * px}px "IBM Plex Sans KR", sans-serif`;
     let clear = -1;
     for (const sec of s.sections) {
@@ -46,7 +47,7 @@ export function player(where, s) {
     }
     for (const t of [...s.tracks].reverse()) {
       g.fillStyle = COLORS[t.instrument] || '#fff';
-      for (const [a, b, k] of t.notes) t.instrument === 'drums' ? g.fillRect(x(a), floor + (k * 7 % 5) * 4 * px + 4 * px, 1.5 * px, 3 * px)
+      for (const [a, b, k] of t.notes) HIT.has(t.instrument) ? g.fillRect(x(a), floor + (k * 7 % 5) * 4 * px + 4 * px, 1.5 * px, 3 * px)
         : g.fillRect(x(a), floor - (k - lo) / (hi - lo) * (floor - top), Math.max(1.5 * px, x(b - a) - px * .5), (t.instrument === 'hum' ? 5 : 3) * px);
     }
     still = g.getImageData(0, 0, w, h);

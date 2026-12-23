@@ -91,9 +91,9 @@ GenRank 자료를 새로 받을 때만 키가 필요합니다: 환경 변수 `GE
 
 바뀐 노래는 WAV와 MIDI로 받습니다. 내 목소리 대신 "작은 별로 해 보기"를 누르면 마이크 없이 볼 수 있습니다.
 
-**LLM이 음표만 쓰지 않고 소리까지 만집니다.** 작곡 엔진 [notewright](https://github.com/39nhs/notewright)에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. 36곡의 악보에서 실제로 쓴 곳을 세면 샘플링한 녹음 86개(모든 곡), 이퀄라이저 32곡, 음량 오토메이션 28곡, 컴프레서 16곡, 기타 앰프와 캐비닛 9곡, 메아리 5곡, 음 꺾기 3곡입니다. 엔진에는 이 밖에도 VST3 악기(Windows), 사이드체인, 테이프 스톱, 내 녹음을 박자에 맞춰 얹기 같은 기능이 있습니다.
+**LLM이 음표만 쓰지 않고 소리까지 만집니다.** 작곡 엔진 [notewright](https://github.com/39nhs/notewright)에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. 36곡의 악보에서 실제로 쓴 곳을 세면 샘플링한 녹음 119개와 이퀄라이저(모든 곡), 빠르기 변화 35곡, 컴프레서 34곡, 기타 앰프와 캐비닛 14곡, 음 꺾기 14곡, 메아리 11곡입니다. 사람이 치듯 세기와 때를 흔드는 단계([perform.py](runner/perform.py))는 모든 곡에 거쳤습니다. 엔진에는 이 밖에도 VST3 악기(Windows), 사이드체인, 테이프 스톱, 내 녹음을 박자에 맞춰 얹기 같은 기능이 있습니다.
 
-36곡을 빠르기 1 BPM과 열두 조로 나누면 35,820가지 연주가 됩니다. 원래 빠르기로 연주시켜 notewright 엔진의 소리와 견준 값(가장 낮은 곡의 파형 상관 0.985)은 [docs/replay.md](docs/replay.md)에 있습니다.
+36곡을 빠르기 1 BPM과 열두 조로 나누면 35,052가지 연주가 됩니다. 원래 빠르기로 연주시켜 notewright 엔진의 소리와 견준 값(가장 낮은 곡의 파형 상관 0.986)은 [docs/replay.md](docs/replay.md)에 있습니다.
 
 ## 휴대폰과 화면
 
@@ -148,13 +148,13 @@ try {
 
 **노래 앞의 음성 워터마크**: "이 노래는 클로드가 만들었어요. 피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기를 목소리로 먼저 밝힙니다. 다시 연주한 노래와 내려받은 파일에도 들어 있습니다([greet.py](runner/greet.py)).
 
-**영상에 대해**: 유튜브 영상은 아홉 곡이던 때, [docs/demo.mp4](docs/demo.mp4)는 36곡으로 늘린 뒤에 찍었습니다. 두 영상의 첫 화면은 한 장씩 넘기던 예전 모양이고 다시 연주하기와 흥얼거리기는 나오지 않습니다.
+**영상에 대해**: 유튜브 영상은 아홉 곡이던 때, [docs/demo.mp4](docs/demo.mp4)는 36곡으로 늘린 뒤에 찍었습니다. 두 영상의 첫 화면은 한 장씩 넘기던 예전 모양이고 다시 연주하기와 흥얼거리기는 나오지 않습니다. 영상 속 노래는 36곡을 다시 쓰기 전 판입니다.
 
 ## 출처와 AI를 쓴 범위
 
 - AI 답 자료: [GenRank.com](https://www.genrank.com). 문장은 70자까지만 옮기고 원래 쪽으로 이어 줍니다.
 - 작곡 엔진: [notewright](https://github.com/39nhs/notewright) (GPL-3.0, 만든 사람 본인의 것).
-- 녹음 악기: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), [MuldjordKit](https://github.com/freepats/muldjordkit), Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), VSCO 2 CE, Emilyguitar, Finger Bass YR (FreePats, CC0). 웹에 맞게 줄이고 골라 묶었습니다.
+- 녹음 악기: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), [MuldjordKit](https://github.com/freepats/muldjordkit), Lars Muldjord ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). VSCO 2 CE, Emilyguitar, Meta Steel Guitar, Finger Bass YR과 World percussion(FreePats)은 모두 CC0입니다. 웹에 맞게 줄이고 골라 묶었습니다.
 - 안내 목소리: VOICEVOX:四国めたん. 그 밖에 [Pyodide](https://pyodide.org) (MPL-2.0), IBM Plex Sans KR (OFL).
-- 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Code 안의 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. "눈 오는 밤의 막차 창가" 한 곡만 작곡실(`runner/studio.py`)이 Gemini 4 Neon으로 썼습니다. Claude로 작곡실을 끝까지 돌리는 시험은 아직 하지 못했습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
+- 코드와 글은 Claude Opus 5.6(Claude Code)이 사람의 지시로 썼습니다. `web/songs/`의 노래는 Claude Code 안의 Claude Opus 5.6이 쓰고 Gemini 4 Neon이 들었습니다. 작곡실(`runner/studio.py`)은 Gemini 4 Neon으로 한 곡을 끝까지 돌려 보았고, 그 곡은 지금 사이트에 없습니다. Claude로 끝까지 돌리는 시험은 아직 하지 못했습니다. 사람이 음을 고친 곳은 없습니다. 노래마다 준 주문서와 받은 답이 함께 있습니다.
 - 이 저장소는 GPL-3.0입니다.

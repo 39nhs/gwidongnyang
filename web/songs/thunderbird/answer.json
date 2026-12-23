@@ -1,185 +1,756 @@
 {
-  "title": "천둥새가 건너는 밤",
-  "research": [
-    {"song": "ZUN - Necrofantasia", "learned": "웅장하게 열고, 후렴 바로 앞을 조용하게 비운 뒤 터뜨린다는 평 → 첼로 혼자 남는 곳과 '트인 하늘' 구간을 큰 합주 바로 앞에 두었다", "source": "https://simplestreviews.blogspot.com/2021/05/soundtrack-retrospective-touhou.html?m=1"},
-    {"song": "ZUN - Enigmatic Doll (세이호 키오우교쿠)", "learned": "피아노 독주와 바이올린 독주 사이를 오간다는 평 → 첫 드롭은 피아노가 주제·바이올린이 대선율, 그 뒤로는 자리를 바꾼다", "source": "https://simplestreviews.blogspot.com/2021/05/soundtrack-retrospective-touhou.html?m=1"},
-    {"song": "ZUN - Apparitions Stalk the Night (피아노 편곡 해설)", "learned": "첫 주제가 되돌아오는 론도풍 구성이고 피아노가 아주 빠른 중간 독주를 맡는다는 해설 → 주제가 돌아올 때마다 악기를 바꾸고, 상승 구간을 피아노 독주로 두고, 첫머리 동기를 끝에서 다시 부른다", "source": "https://sites.google.com/view/apparitions-stalk-the-night"},
-    {"song": "ZUN - Nostalgic Blood of the East ~ Old World", "learned": "강한 피아노 선율을 현이 받친다는 평 → 절은 피아노가 선율, 첼로와 플루트가 긴 대선율", "source": "https://squareenixmusic.com/features/editorials/dominanceofzun.shtml"},
-    {"song": "스즈키 코노미 - This game", "learned": "90초 애니메이션 곡의 전조는 단3도가 절반을 넘고 구간 경계에 몰린다는 논문 → 후렴 앞에서 첼로 동기를 D단조에서 F단조로 단3도 올려 받는다", "source": "https://www.mtosmt.org/issues/mto.26.32.1/mto.26.32.1.li.html"}
-  ],
-  "changes": [
-    "마지막 후렴 뒷부분에서 고음 바이올린·피아노·현이 몰려 답답하다 → 선율과 대선율에 쉼표를 넣고 기타·피아노 왼손·플루트를 줄였다.",
-    "00:17에 첼로만 남으며 질주감이 식는다 → 첼로 독주는 살리고 여린 킥과 하이햇 맥박을 깔아 달리던 기운을 이었다.",
-    "피아노와 바이올린이 자리를 바꾸는 순간이 묻힌다 → 00:57 상승 구간에서 바이올린과 현을 낮추고 피아노 독주를 앞으로 냈다.",
-    "후렴 라이드의 존재감이 약하다 → 심벌 트랙을 조금 올리되 깡깡거리지 않게 라이드 벨은 쓰지 않았다.",
-    "전체가 1분 30초보다 길다 → 주문이 1분 45초~2분 10초의 세 번 터지는 구성으로 바뀌어 길이는 그대로 두었다."
-  ],
-  "bpm": 168,
-  "meter": 4,
-  "key": "D minor",
-  "targetLufs": -14,
-  "lead": "vln",
-  "instruments": {"pf": "piano", "gt": "guitar-clean", "bs": "bass-finger", "vn": "violin", "vs": "violins", "vc": "cellos", "hp": "harp", "fl": "flute", "dr": "drums"},
-  "tracks": {
-    "dr": {"instrument": "dr", "gain": 0.5},
-    "cy": {"instrument": "dr", "gain": 0.46, "pan": 0.1},
-    "bs": {"instrument": "bs", "layer": "Bass", "gain": 0.18, "release": 0.08},
-    "pf": {"instrument": "pf", "gain": 1.0, "pan": -0.12, "release": 0.3, "sends": [{"bus": "room", "db": -14}]},
-    "pfl": {"instrument": "pf", "layer": "Harmony", "gain": 0.6, "pan": -0.22, "release": 0.25, "effects": {"HighPassHz": 150}, "sends": [{"bus": "room", "db": -16}]},
-    "vln": {"instrument": "vn", "gain": 0.68, "pan": 0.1, "attack": 0.02, "release": 0.25, "sends": [{"bus": "room", "db": -9}]},
-    "vs": {"instrument": "vs", "layer": "Harmony", "gain": 0.65, "pan": 0.3, "attack": 0.02, "release": 0.3, "effects": {"HighPassHz": 180}, "sends": [{"bus": "room", "db": -9}]},
-    "vc": {"instrument": "vc", "layer": "Harmony", "gain": 0.28, "pan": -0.3, "attack": 0.03, "release": 0.3, "effects": {"HighPassHz": 90}, "sends": [{"bus": "room", "db": -10}]},
-    "gt": {"instrument": "gt", "layer": "Harmony", "gain": 0.4, "pan": 0.4, "effects": {"HighPassHz": 170}},
-    "fl": {"instrument": "fl", "layer": "Harmony", "gain": 0.48, "pan": 0.18, "attack": 0.02, "release": 0.2, "sends": [{"bus": "room", "db": -9}]},
-    "hp": {"instrument": "hp", "layer": "Harmony", "gain": 0.38, "pan": 0.35, "sends": [{"bus": "room", "db": -8}]}
+ "title": "천둥새가 건너는 밤",
+ "changes": [
+  "옛 판은 음표가 빽빽할 뿐 다 듣고 따라 부를 선율이 없다 → 악보를 버리고, 무겁게 두 번 날갯짓하고 다섯 음 뛰어오르는 가락을 새로 씀. 첫 마디부터 피아노가 내고 드롭마다 돌아옴",
+  "첫 새 판과 옛 판을 견준 평: 새 판의 선율과 구성이 단조롭다 → 주제에 뒤 여덟 마디를 새로 붙임. 반 박 늦게 들어와 긴 음이 한 단계씩 높아지고, 베이스도 함께 올라감",
+  "같은 평: 두 번째 조용한 대목이 첫 번째와 거의 같아 흐름이 끊긴다 → 올림다단조로 옮기고, 같은 가락을 첼로, 기타, 피아노가 네 음씩 높여 이어받으며 드럼이 계속 불어나는 대목으로 바꿈",
+  "같은 평: 조용한 대목의 바이올린 독주가 얇고 마르게 드러난다 → 바이올린은 드롭에서만 나오게 하고, 그 자리는 기타의 대답과 첼로 화음으로 채움",
+  "같은 평: 조가 바뀌기 직전이 뚝 끊기고 마지막 후렴이 평평하다 → 북이 이어진 채로 넘어가게 하고, 마지막 드롭에 첼로의 낮은 선율과 달리는 킥을 더한 뒤 첫 가락을 다 함께 한 번 더 부름"
+ ],
+ "research": [
+  {
+   "song": "ZUN - Necrofantasia",
+   "learned": "웅장하게 열고, 후렴 바로 앞을 조용하게 비운 뒤 터뜨린다는 평 → 첼로 혼자 남는 곳과 '트인 하늘' 구간을 큰 합주 바로 앞에 두었다",
+   "source": "https://simplestreviews.blogspot.com/2021/05/soundtrack-retrospective-touhou.html?m=1"
   },
-  "buses": {"room": {"effects": {"Reverb": true, "ReverbMix": 1, "ReverbSize": 0.62, "ReverbDamping": 0.5}}},
-  "patterns": {
-    "pfV": {"bars": 8, "melody": "@0.66 G5:0.75@0.9 F5:0.25 D5:0.5@0.8 F5:0.25 E5 A4@0.78 D5 E5 F5 A5:0.5@0.86 C5:0.25 D5 | F5:0.75@0.86 E5:0.25 C5:0.5@0.78 E5:0.25 D5 A4@0.78 D5 F4 A4 D5:0.5@0.8 r:0.25 A4:0.25 | G5:0.75@0.9 F5:0.25 D5:0.5@0.8 F5:0.25 D5 B4@0.78 D5 G5 F5 D5@0.8 B4 G4 B4 | A5:0.75@0.9 G5:0.25 F5:0.5@0.8 D5:0.25 F5 A5:1@0.86 r:0.5 D5:0.25 F5 | G5@0.86 Bb5 A5 G5 F5@0.8 G5 D5 F5 Bb4@0.78 D5 G4 Bb4 D5@0.8 F5 G5 A5 | B5:0.75@0.88 A5:0.25 G#5:0.5@0.82 F5:0.25 D5 B4@0.8 D5 F5 G#5 B5:0.5@0.84 G#5:0.25 B5 | A5:1.5@0.9 G5:0.25 F5 E5:0.5@0.8 F5:0.25 E5 D5:0.5@0.8 E5:0.5 | C#5:0.25@0.84 E5 G5 Bb5 A5@0.86 G5 E5 C#5 A4@0.8 C#5 E5 G5 A5:0.5@0.86 r:0.5"},
-    "plV": {"bars": 8, "melody": "@0.6 D3:0.5@0.75 A3 D4 A3 F3@0.7 A3 D4 A3 | C3@0.75 A3 D4 A3 F3@0.7 A3 D4 A3 | B2@0.75 G3 D4 G3 F3@0.7 G3 D4 G3 | Bb2@0.75 F3 A3 F3 D4@0.7 A3 F3 D3 | G2@0.75 D3 Bb3 D3 F3@0.7 Bb3 D4 Bb3 | G#2@0.75 D3 B3 F3 D4@0.7 B3 F3 D3 | A2@0.75 E3 A3 D4 E3@0.7 A3 D4 A3 | A2@0.75 G3 C#4 G3 E3@0.7 G3 C#4 E3"},
-    "bsV": {"bars": 8, "melody": "@0.85 D2:1.5 A2:0.5@0.7 D2:1 F2:0.5@0.7 D2:0.5@0.75 | C2:1.5 A2:0.5@0.7 F2:1 D2:0.5@0.7 C2:0.5@0.75 | B1:1.5 G2:0.5@0.7 D2:1 B1:0.5@0.75 C2:0.5@0.7 | Bb1:1.5 F2:0.5@0.7 A2:1 F2:0.5@0.7 A1:0.5@0.75 | G1:1.5 D2:0.5@0.7 G2:1 F2:0.5@0.7 D2:0.5@0.75 | G#1:1.5 D2:0.5@0.7 F2:1 D2:0.5@0.7 G#1:0.5@0.75 | A1:1 E2:0.5@0.7 A2:1 G2:0.5@0.7 E2:0.5@0.75 D2:0.5 | C#2:1 E2:0.5@0.7 G2:0.5@0.75 A2:0.5@0.8 G2:0.5@0.7 E2:0.5@0.75 C#2:0.5"},
-    "vlL": {"bars": 8, "melody": "@0.96 G5:1.5 F5:0.5 D5:1 F5:0.5 E5:1.5 C5:1 r:1.5 A4:0.5 | G5:1.5 E5:0.5 C#5:1 E5:0.5 D5:1 r:1.5 F5:0.5 G5:0.5 A5:1 | @1 Bb5:2 A5:0.5 G5:0.5 D5:0.5 r:0.5 | G5:1 Bb5:0.5 D6:2 r:0.5 | C#6:1.5 Bb5:0.5 G5:1 E5:0.5 F5:1.5 A5:1.5 r:1 A4:0.5"},
-    "bsL": {"bars": 8, "melody": "@0.82 Bb1:0.5@0.92 Bb1 Bb2@0.72 F2@0.72 Bb1@0.86 D2@0.72 F2@0.76 B1@0.76 | C2@0.92 C2 G2@0.72 C2 E2@0.82 G2@0.72 Bb2@0.76 C2@0.76 | C#2@0.92 C#2 A2@0.72 C#2 E2@0.82 G2@0.72 A2@0.76 C#2@0.76 | D2@0.92 D2 A2@0.72 D2 F2@0.82 A2@0.72 F2@0.76 A1@0.76 | @0.84 G1:0.5@0.94 G1 G2@0.74 D2@0.74 F2@0.86 D2@0.74 G2@0.78 F2@0.78 | Eb2@0.94 Eb2 Bb2@0.74 G2@0.74 Eb2@0.88 D2@0.74 C2@0.78 Bb1@0.78 | A1@0.94 A1 E2@0.74 A1 C#2@0.86 E2@0.74 G2@0.78 E2@0.78 | D2@0.94 D2 A2@0.74 F2@0.74 D2@0.88 E2@0.74 C2@0.8 B1@0.8"},
-    "pfC": {"bars": 8, "melody": "@0.52 Bb3:0.25@0.72 D4 F4 A4 D5@0.66 A4 F4 D4 F4@0.68 A4 C5 D5 F5@0.68 D5 C5 A4 | G4@0.7 C5 E5 D5 C5@0.66 G4 E4 G4 C4@0.74 E4 G4 Bb4 C5@0.8 D5@0.72 E5@0.74 G5@0.76 | C#4@0.72 E4 G4 A4 C#5@0.66 E5 G5 E5 C#5@0.68 Bb4 A4 G4 E4@0.66 G4 A4 C#5 | D5@0.7 A4 F4 A4 D4@0.68 F4 A4 D5 F5@0.8 E5 D5 C5 A4@0.7 C5 D5 F5 | G5@0.74 D5 Bb4 G4 D5@0.68 Bb4 G4 D4 G4@0.7 A4 Bb4 D5 F5@0.7 D5 Bb4 A4 | G4@0.72 Bb4 Eb5 G5 F5@0.7 Eb5 D5 Bb4 G4@0.7 Eb4 G4 Bb4 D5@0.72 Eb5 F5 G5 | A5@0.78 G5 E5 C#5 Bb4@0.7 A4 G4 E4 C#4@0.72 E4 G4 Bb4 C#5@0.74 E5 G5 Bb5 | A5@0.78 F5 D5 A4 F5@0.72 D5 A4 F4 D4@0.74 F4 A4 D5 E5@0.78 F5 E5 C#5"},
-    "plC": {"bars": 8, "notes": "0 1.2 D3,F3,Bb3 @0.72 | 1.5 0.9 F3,Bb3 @0.58 | 3 0.9 F3,Bb3 @0.64 | 4 1.2 E3,G3,C4 @0.72 | 5.5 0.9 G3,C4 @0.58 | 7 0.9 G3,C4 @0.64 | 8 1.2 E3,G3,A3 @0.72 | 9.5 0.9 E3,A3 @0.58 | 11 0.9 G3,C#4 @0.64 | 12 1.2 F3,A3,D4 @0.72 | 13.5 0.9 F3,A3 @0.58 | 15 0.9 A3,D4 @0.64 | 16 1.2 F3,G3,Bb3 @0.72 | 17.5 0.9 F3,Bb3 @0.58 | 19 0.9 G3,D4 @0.64 | 20 1.2 G3,Bb3,Eb4 @0.72 | 21.5 0.9 G3,Bb3 @0.58 | 23 0.9 G3,D4 @0.64 | 24 1.2 G3,A3,C#4 @0.72 | 25.5 0.9 E3,G3 @0.6 | 27 0.9 G3,C#4 @0.68 | 28 1.2 F3,A3,D4 @0.72 | 29.5 0.9 F3,A3 @0.6 | 31 0.9 A3,C#4 @0.68"},
-    "vcC": {"bars": 8, "melody": "@0.74 D3:2 F3:2 | G3:3 E3:1 | E3:2 A3:2 | A3:3 F3:1 | Bb3:2 G3:2 | G3:2 Bb3:2 | A3:2 C#4:2 | D4:2 A3:2"},
-    "vsC": {"bars": 8, "notes": "0 3.8 D4,A4 @0.62 | 4 3.8 E4,G4 @0.62 | 8 3.8 C#4,G4 @0.62 | 12 3.8 F4,A4 @0.62 | 16 3.8 F4,Bb4 @0.68 | 20 3.8 G4,Bb4 @0.68 | 24 1.9 E4,A4 @0.7 | 26 1.9 G4,C#5 @0.72 | 28 2.9 F4,A4 @0.7 | 31 0.8 E4,A4 @0.7"},
-    "gtC": {"bars": 8, "notes": "0 1.2 F3,Bb3,D4 @0.75 | 1.5 0.4 F3,Bb3,D4 @0.55 | 2.5 0.4 D4,Bb3 @0.55 | 3 0.9 F3,Bb3,D4 @0.68 | 4 1.2 G3,C4,E4 @0.75 | 5.5 0.4 G3,C4,E4 @0.55 | 6.5 0.4 E4,C4 @0.55 | 7 0.9 G3,C4,E4 @0.68 | 8 1.2 G3,C#4,E4 @0.75 | 9.5 0.4 G3,C#4,E4 @0.55 | 10.5 0.4 E4,C#4 @0.55 | 11 0.9 A3,C#4,E4 @0.68 | 12 1.2 A3,D4,F4 @0.75 | 13.5 0.4 A3,D4,F4 @0.55 | 14.5 0.4 F4,D4 @0.55 | 15 0.9 A3,D4,F4 @0.68 | 16 1.2 G3,Bb3,D4 @0.75 | 17.5 0.4 G3,Bb3,D4 @0.55 | 18.5 0.4 F4,D4 @0.55 | 19 0.9 G3,Bb3,D4 @0.68 | 20 1.2 G3,Bb3,Eb4 @0.75 | 21.5 0.4 G3,Bb3,Eb4 @0.55 | 22.5 0.4 Eb4,Bb3 @0.55 | 23 0.9 G3,Bb3,D4 @0.68 | 24 1.2 G3,A3,C#4 @0.75 | 25.5 0.4 G3,A3,C#4 @0.55 | 26.5 0.4 E4,C#4 @0.6 | 27 0.9 G3,C#4,E4 @0.72 | 28 1.2 A3,D4,F4 @0.75 | 29.5 0.4 A3,D4,F4 @0.6 | 30.5 0.4 F4,D4 @0.6 | 31 0.9 A3,C#4,E4 @0.72"},
-    "pfS": {"bars": 8, "melody": "@0.66 A5:0.25@0.9 F5 D5 A5@0.86 F5 D5 G5@0.84 F5 E5@0.86 C5 A4 E5@0.82 C5 A4 D5@0.82 E5 | Bb5@0.9 G5 Eb5 Bb5@0.86 G5 Eb5 A5@0.84 G5 F5@0.86 D5 Bb4 F5@0.82 D5 Bb4 Eb5@0.82 F5 | C5@0.84 F5 A5 C5@0.82 F5 A5 Bb5@0.86 A5 G5@0.86 F5 D5 F5@0.82 C5 D5 A4@0.8 C5 | Eb5@0.88 C5 A4 F#4@0.8 A4 C5 Eb5@0.82 F#5 A5@0.88 F#5 Eb5 C5@0.8 Eb5 F#5 A5@0.84 C6 | Bb5:0.75@0.9 A5:0.25 G5:0.5@0.82 Bb5:0.25 A5 G5@0.86 D5 Bb4 G4 D5@0.82 Bb4 G4 D4 | B5:0.75@0.9 A5:0.25 G#5:0.5@0.84 B5:0.25 A5 G#5@0.88 F5 D5 B4 F5@0.84 D5 B4 G#4 | @0.7 A4@0.86 D5 E5 A4@0.84 D5 E5 F5@0.86 D5 E5@0.88 A4 D5 E5@0.86 G5 D5 E5@0.88 G5 | A3@0.86 C#4 E4 G4 A4@0.88 C#5 E5 G5 E5@0.9 C#5 A4 C#5 D5@0.94 E5 F5 F#5"},
-    "plS": {"bars": 8, "notes": "0 0.7 D2,D3 @0.8 | 0.75 0.7 A2,D3 @0.66 | 1.5 0.45 D3,F3 @0.7 | 2 0.7 D2,D3 @0.78 | 2.75 0.7 A2,D3 @0.66 | 3.5 0.45 D3,E3 @0.7 | 4 0.7 Eb2,Eb3 @0.8 | 4.75 0.7 Bb2,Eb3 @0.66 | 5.5 0.45 Eb3,G3 @0.7 | 6 0.7 Eb2,Eb3 @0.78 | 6.75 0.7 Bb2,Eb3 @0.66 | 7.5 0.45 Eb3,G3 @0.7 | 8 0.7 F2,F3 @0.8 | 8.75 0.7 C3,F3 @0.66 | 9.5 0.45 F3,A3 @0.7 | 10 0.7 F2,F3 @0.78 | 10.75 0.7 D3,F3 @0.66 | 11.5 0.45 F3,A3 @0.7 | 12 0.7 F#2,F#3 @0.8 | 12.75 0.7 C3,F#3 @0.66 | 13.5 0.45 F#3,A3 @0.7 | 14 0.7 F#2,F#3 @0.8 | 14.75 0.7 C3,Eb3 @0.66 | 15.5 0.45 F#3,A3 @0.72 | 16 1.4 G2,G3 @0.84 | 17.5 0.45 D3,Bb3 @0.7 | 18 1.4 G2,F3 @0.8 | 19.5 0.45 D3,Bb3 @0.72 | 20 1.4 G#2,G#3 @0.86 | 21.5 0.45 D3,B3 @0.72 | 22 1.4 G#2,F3 @0.82 | 23.5 0.45 D3,B3 @0.76 | 24 0.7 A2,A3 @0.88 | 24.75 0.7 E3,D4 @0.74 | 25.5 0.45 A3,D4 @0.78 | 26 0.7 A2,A3 @0.88 | 26.75 0.7 E3,D4 @0.74 | 27.5 0.45 A3,D4 @0.8 | 28 0.7 A2,G3,C#4 @0.86 | 28.75 0.7 A2,G3,C#4 @0.76 | 29.5 0.45 A2,G3,C#4 @0.82 | 30 0.7 A2,G3,C#4 @0.9 | 30.75 0.7 A2,G3,C#4 @0.84 | 31.5 0.45 A2,G3,C#4 @0.92"},
-    "vsS": {"bars": 8, "notes": "0 0.6 A4,D5 @0.75 | 0.75 0.6 A4,D5 @0.6 | 1.5 0.4 A4,D5 @0.66 | 2 1.8 A4,C5 @0.7 | 4 0.6 Bb4,Eb5 @0.75 | 4.75 0.6 Bb4,Eb5 @0.6 | 5.5 0.4 Bb4,Eb5 @0.66 | 6 1.8 Bb4,D5 @0.7 | 8 0.6 A4,C5 @0.76 | 8.75 0.6 A4,C5 @0.62 | 9.5 0.4 A4,C5 @0.68 | 10 1.8 A4,D5 @0.72 | 12 0.6 A4,C5 @0.78 | 12.75 0.6 A4,C5 @0.64 | 13.5 0.4 A4,C5 @0.7 | 14 1.8 A4,Eb5 @0.76 | 16 3.7 G4,Bb4 @0.64 | 20 3.7 G#4,B4 @0.7 | 24 3.7 A4,D5 @0.76 | 28 1.95 A4,C#5 @0.84 | 30 1.95 G4,C#5 @0.94"},
-    "vcS": {"bars": 8, "melody": "@0.92 D3:0.5 A2:0.5@0.76 G3:1 F3:0.5@0.84 D3:0.5@0.78 F3:0.5@0.84 E3:0.5@0.78 | Eb3:0.5 Bb2:0.5@0.76 Ab3:1 G3:0.5@0.84 Eb3:0.5@0.78 G3:0.5@0.84 F3:0.5@0.78 | F3:0.5 C3:0.5@0.76 Bb3:1 A3:0.5@0.84 F3:0.5@0.78 A3:0.5@0.84 G3:0.5@0.78 | F#3:0.5 Eb3:0.5@0.76 C4:1 A3:0.5@0.84 F#3:0.5@0.78 A3:0.5@0.84 G3:0.5@0.78 | Bb3:4 | B3:4 | D4:2 E4:2 | C#4:2 E4:2"},
-    "vlS": {"bars": 4, "melody": "@0.66 r:0.5 D5:2.5 C5:1 | D5:2.5 F5:1.5 | @0.8 E5:1.5 G5:2.5 | @0.96 C#5:1 E5:2 F5:0.5 F#5:0.5"},
-    "gtS": {"bars": 8, "notes": "0 0.6 A3,D4,F4 @0.8 | 0.75 0.6 A3,D4,F4 @0.62 | 1.5 0.4 F4,D4,A3 @0.68 | 2 0.6 A3,C4,E4 @0.78 | 2.75 0.6 A3,C4,E4 @0.62 | 3.5 0.4 E4,C4,A3 @0.68 | 4 0.6 G3,Bb3,Eb4 @0.8 | 4.75 0.6 G3,Bb3,Eb4 @0.62 | 5.5 0.4 Eb4,Bb3,G3 @0.68 | 6 0.6 G3,Bb3,D4 @0.78 | 6.75 0.6 G3,Bb3,D4 @0.62 | 7.5 0.4 D4,Bb3,G3 @0.68 | 8 0.6 A3,C4,F4 @0.8 | 8.75 0.6 A3,C4,F4 @0.62 | 9.5 0.4 F4,C4,A3 @0.68 | 10 0.6 A3,D4,F4 @0.78 | 10.75 0.6 A3,D4,F4 @0.62 | 11.5 0.4 F4,D4,A3 @0.68 | 12 0.6 A3,C4,F#4 @0.8 | 12.75 0.6 A3,C4,F#4 @0.62 | 13.5 0.4 F#4,C4,A3 @0.68 | 14 0.6 A3,C4,Eb4 @0.78 | 14.75 0.6 A3,C4,Eb4 @0.62 | 15.5 0.4 F#4,Eb4,C4 @0.7 | 16 1.2 G3,Bb3,D4 @0.8 | 17.5 0.4 G3,Bb3,D4 @0.62 | 18.5 0.4 D4,Bb3,G3 @0.62 | 19 0.9 G3,Bb3,F4 @0.72 | 20 1.2 G#3,B3,D4 @0.82 | 21.5 0.4 G#3,B3,D4 @0.64 | 22.5 0.4 D4,B3,G#3 @0.64 | 23 0.9 G#3,B3,F4 @0.76 | 24 1.2 A3,D4,E4 @0.84 | 25.5 0.4 A3,D4,E4 @0.68 | 26.5 0.4 E4,D4,A3 @0.68 | 27 0.9 A3,D4,G4 @0.8 | 28 0.6 G3,C#4,E4 @0.9 | 28.75 0.6 G3,C#4,E4 @0.84 | 29.5 0.4 G3,C#4,E4 @0.84 | 30 0.6 A3,C#4,G4 @0.88 | 30.75 0.6 A3,C#4,G4 @0.8 | 31.5 0.4 G4,C#4,A3 @0.84"},
-    "bsS": {"bars": 8, "melody": "@0.8 D2:0.75@0.92 D2:0.75 A2:0.5@0.76 D2:0.75@0.88 C2:0.75@0.76 D2:0.5 | Eb2:0.75@0.92 Eb2:0.75 Bb2:0.5@0.76 Eb2:0.75@0.88 Bb1:0.75@0.76 Eb2:0.5 | F2:0.75@0.92 F2:0.75 A2:0.5@0.76 F2:0.75@0.88 C2:0.75@0.76 F2:0.5 | F#2:0.75@0.92 F#2:0.75 A2:0.5@0.76 F#2:0.75@0.88 C2:0.75@0.76 F#2:0.5 | G2:0.5@0.92 G1 D2@0.74 G2@0.76 F2@0.84 D2@0.74 Bb1@0.76 G1 | G#1@0.92 G#1 D2@0.74 F2@0.76 G#2@0.86 F2@0.74 D2@0.76 G#1 | A1@0.94 A1 E2@0.76 A1 A2@0.86 G2@0.76 E2@0.78 D2@0.78 | A1:0.5@0.94 A1 C#2@0.8 E2@0.8 A2@0.9 G2@0.8 E2@0.84 B1@0.84"},
-    "pfB": {"bars": 8, "melody": "@0.7 A5:1.5@0.76 F5:0.5 D5:1 C5:0.5 E5:1.5@0.72 G5:2 r:1 | G5:1.5@0.76 Eb5:0.5 C5:1 Bb4:0.5 D5:1.5@0.72 F5:2 r:1 | @0.6 Eb5:0.5@0.68 C5 A4 C5 G4@0.64 A4 C5 Eb5 | E5@0.7 C5 A4 C5 F#4@0.66 A4 C5 E5 | @0.6 B3:0.25@0.74 E4 F#4 A4 B4@0.72 A4 F#4 A4 B4@0.76 E5 F#5 E5 B4@0.76 A4 F#4 A4 | @0.7 B4@0.82 D#5 F#5 A5 F#5@0.8 D#5 C5@0.8 B4 A4@0.84 F#4 D#4 F#4 A4@0.86 B4 D#5 F#5"},
-    "plB": {"bars": 8, "notes": "0 3.9 Bb2,F3 @0.6 | 4 3.9 A2,E3 @0.6 | 8 3.9 Ab2,Eb3 @0.6 | 12 3.9 G2,D3 @0.6 | 16 3.9 C3,G3 @0.62 | 18 1.9 Eb3,A3 @0.54 | 20 3.9 F#2,C3 @0.66 | 22 1.9 E3,A3 @0.58 | 24 1.9 B2,F#3 @0.7 | 26 1.9 E3,A3 @0.7 | 28 0.9 B2,A3 @0.76 | 29 0.9 B2,F#3 @0.8 | 30 0.9 B2,A3 @0.84 | 31 0.9 B2,F#3 @0.88"},
-    "hpB": {"bars": 8, "melody": "@0.62 Bb3:0.5 D4 F4 A4 D5@0.56 A4 F4 D4 | A3 C4 E4 G4 C5@0.56 G4 E4 C4 | Ab3 C4 Eb4 G4 C5@0.56 G4 Eb4 C4 | G3 Bb3 D4 F4 Bb4@0.56 F4 D4 Bb3 | C4 Eb4 G4 A4 C5@0.56 A4 G4 Eb4 | F#3 A3 C4 E4 A4@0.56 E4 C4 A3 | r:8"},
-    "vlB": {"bars": 4, "melody": "@0.78 r:1 G4:0.5 Eb5:1.5 C5:1 | @0.86 E5:2.5 F#5:0.5 A5:1 | @0.94 B5:3 A5:1 | @1 D#6:1.5 C6:0.5 A5:1 r:0.5 B4:0.5"},
-    "vcB": {"bars": 6, "melody": "@0.7 Ab2:3 Eb3:1 | G2:3 D3:1 | @0.76 C3:2 Eb3:2 | C3:2 A3:2 | @0.84 A3:2 F#3:2 | D#3:2 F#3:2"},
-    "vsB": {"bars": 2, "notes": "0 3.9 E4,A4 @0.62 | 4 3.8 D#4,A4 @0.84"},
-    "bsB": {"bars": 4, "melody": "@0.76 C2:2.5 G2:0.5@0.66 Eb2:1 | F#1:2.5 C2:0.5@0.66 A1:1 | @0.8 B1:0.5 B1 F#2@0.72 B1 E2 B1 F#2@0.72 A2@0.76 | B1@0.9 F#2@0.76 B2@0.8 A2@0.8 F#2@0.8 D#2@0.84 B1@0.9 B1@0.84"},
-    "thD": {"bars": 8, "melody": "@0.9 G5:1.5 F5:0.5 D5:1 F5:0.5 E5:1.5 C5:1 r:1.5 A4:0.5 | G5:1.5 E5:0.5 C#5:1 E5:0.5 D5:1 r:1.5 F5:0.5 G5:0.5 A5:1 | Bb5:2 A5:0.5 G5:0.5 D5:0.5 r:0.5 | G5:1 Bb5:0.5 D6:2 r:0.5 | C#6:1.5 Bb5:0.5 G5:0.5 A5:0.5 C#6:1 | D6:3.5 r:0.5"},
-    "pfD": {"bars": 8, "melody": "@0.8 G4+G5:1.5@0.92 F4+F5:0.5 D4+D5:1@0.86 F4+F5:0.5 E4+E5:1.5@0.88 C4+C5:1 C5:0.25@0.72 E5 G5 E5 C5 Bb4 A3+A4:0.5@0.84 | G4+G5:1.5@0.92 E4+E5:0.5 C#4+C#5:1@0.86 E4+E5:0.5 D4+D5:1.5@0.88 A4:0.25@0.72 D5 E5 C5 F4+F5:0.5 G4+G5:0.5 A4+A5:1@0.88 | Bb4+Bb5:2@0.9 A4+A5:0.5 G4+G5:0.5 D4+D5:1 | G4+G5:1@0.86 Bb4+Bb5:0.5@0.86 D5+D6:2.5@0.7 | C#5+C#6:1.5@0.7 Bb4+Bb5:0.5 G4+G5:0.5 A4+A5:0.5@0.86 C#5+C#6:1@0.7 | D5+D6:2@0.72 A5:0.25@0.82 F5 E5 D5 A4@0.8 F4 G4 A4"},
-    "vlD": {"bars": 8, "melody": "@0.9 r:1 D6:2.5 r:0.5 | C6:2.5 r:1.5 | r:1 E6:2 C#6:1 | D6:2 r:1 A5:1 | @0.96 D6:2.5 r:0.5 F6:1 | r:0.5 Bb5:1.5 F6:2 | E6:2.5 r:0.5 E6:1 | F6:3 r:1"},
-    "pfO": {"bars": 6, "notes": "8 15.3 D3,A3,D4,F4 @0.78 | 9 14.3 A4 @0.5 | 9.5 13.8 D5 @0.5 | 10 13.3 E5 @0.5 | 11 12.3 A5 @0.42", "melody": "@0.66 G4+G5:1@0.92 F4+F5:0.5@0.84 D4+D5:0.5@0.84 E5:0.25@0.82 C5 G4 C5 E5@0.8 G5 C6@0.7 G5 | @0.72 A5@0.92 F5 E5 D5 A4@0.86 F4 E4 D4 A4@0.84 F4 E4 D4 A3@0.84 F3 E3 D3 | r:16"},
-    "plO": {"bars": 6, "notes": "0 1.9 Bb2,F3 @0.78 | 2 1.9 C3,G3 @0.8 | 4 1.4 D2,D3 @0.92 | 8 15.3 D2,A2 @0.88"},
-    "vlO": {"bars": 6, "melody": "@0.88 D5:2 E5:1.5 G5:0.5 | A5:3.5 r:0.5 | @0.78 D6:13 r:3"},
-    "vsO": {"bars": 6, "notes": "0 1.9 F4,A4 @0.75 | 2 1.9 G4,C5 @0.78 | 4 1.4 A4,D5 @0.86 | 8 14.9 F4,A4 @0.66"},
-    "vcO": {"bars": 6, "notes": "0 1.9 D3,Bb3 @0.75 | 2 1.9 E3,C4 @0.78 | 4 1.4 D3,A3 @0.86 | 8 15.1 D3,A3 @0.72"},
-    "gtO": {"bars": 6, "notes": "0 1.2 F3,Bb3,D4 @0.75 | 1.5 0.4 D4,Bb3,F3 @0.6 | 2 1.2 G3,C4,E4 @0.78 | 3.5 0.4 E4,C4,G3 @0.62 | 4 1.3 A3,D4,F4 @0.86 | 8 15 A3,D4,F4 @0.72"},
-    "bsO": {"bars": 6, "melody": "@0.88 Bb1:1 F2:0.5@0.76 Bb1:0.5 C2:1 G2:0.5@0.76 C#2:0.5 | D2:1.4@0.94 r:1.1 A1:0.5 D2:0.5@0.76 C#2:0.5 | D2:15@0.9 r:1"},
-    "hpO": {"bars": 6, "notes": "8.5 14.5 D4 @0.5 | 8.75 14.2 F4 @0.5 | 9 14 A4 @0.5 | 9.25 13.7 E5 @0.46 | 9.5 13.5 A5 @0.4"},
-    "dV1": {"drums": {"kick": "x... ..x. x.x. ....", "snare": ".... x... .... x..g"}},
-    "dV2": {"drums": {"kick": "x... ..x. ..x. ..x.", "snare": ".... x..g .g.. x..."}},
-    "dVf1": {"drums": {"kick": "x... ..x. x... ....", "snare": ".... x... xx.. ....", "tom-high": ".... .... ..xx ....", "tom-low": ".... .... .... xx..", "tom-floor": ".... .... .... ..xx"}},
-    "dVf2": {"drums": {"kick": "x... ..x. x..x ....", "snare": ".... x.oo x.xx ..xX", "tom-floor": ".... .... .... x..."}},
-    "dK4": {"drums": {"kick": "x... x... x... x...", "snare": "o.o. o.o. x.o. x.x."}},
-    "dC1": {"drums": {"kick": "X..x ..x. x.x. ..x.", "snare": ".... X... .... X..."}},
-    "dC2": {"drums": {"kick": "x.x. ..x. x..x ..x.", "snare": ".... X..g .g.. X..g"}},
-    "dCf1": {"drums": {"kick": "x... ..x. x... x...", "snare": ".... X... xxx. ....", "tom-high": ".... .... ...x x...", "tom-low": ".... .... .... .xx.", "tom-floor": ".... .... .... ...X"}},
-    "dCf2": {"drums": {"kick": "x... x... x... x...", "snare": "..xx ..xx xxxx XXXX", "tom-low": "xx.. xx.. .... ...."}},
-    "dS1": {"drums": {"kick": "X..x ..x. X..x ..x.", "snare": ".... X... .... X...", "tom-floor": ".... .... ...o ..o."}},
-    "dS2": {"drums": {"kick": "X..x ..x. X..x ..x.", "tom-low": "x..x ..x. .... ....", "tom-floor": ".... .... x..x ..x.", "snare": ".... x... .... X.xx"}},
-    "dS3": {"drums": {"kick": "x.x. x.x. x.x. x.x.", "snare": ".... X..o .... X.oo"}},
-    "dSf": {"drums": {"kick": "x.x. x.x. x.x. x.x.", "snare": "x.x. x.x. xxxx XXXX"}},
-    "dB1": {"drums": {"kick": "x... .... o... ....", "tom-floor": ".... ..o. .... ..o."}},
-    "dB2": {"drums": {"kick": "x... x... x... x...", "snare": "g.g. g.g. o.o. o.o."}},
-    "dB3": {"drums": {"kick": "x... x... x... x...", "snare": "oooo oxox xxxx XX..", "tom-high": ".... .... .... ..x.", "tom-low": ".... .... .... ...X"}},
-    "dL1": {"drums": {"kick": "X.x. ..x. x.x. ..xx", "snare": ".... X... .... X..g"}},
-    "dL2": {"drums": {"kick": "x..x ..x. x.xx ..x.", "snare": ".... X..g .g.. X..."}},
-    "dLf1": {"drums": {"kick": "x... ..x. x.x. x.x.", "snare": ".... X... xx.x x...", "tom-high": ".... .... ..x. .x..", "tom-low": ".... .... .... ..xx"}},
-    "dL3": {"drums": {"kick": "X... x... x... x..x", "snare": "..x. ..X. ..x. ..X."}},
-    "dL4": {"drums": {"kick": "x..x x... x..x x...", "snare": "..x. ..X. ..x. ..Xx"}},
-    "dLf2": {"drums": {"kick": "x... x... x... x...", "snare": "..x. ..X. xxxx ....", "tom-high": ".... .... .... xx..", "tom-floor": ".... .... .... ..xX"}},
-    "dLf3": {"drums": {"kick": "x.x. x.x. x.x. x.x.", "snare": "X..x ..x. x.xx X...", "tom-high": ".... .... .... .xx.", "tom-floor": ".... .... .... ...X"}},
-    "dO1": {"drums": {"kick": "X..x ..x. X..x ..x.", "snare": ".... X... .... X.xx"}},
-    "dO2": {"drums": {"kick": "X... .... .... ....", "snare": "X... .... xxxx ....", "tom-high": ".... .... .... xx..", "tom-low": ".... .... .... ..x.", "tom-floor": ".... .... .... ...X"}},
-    "dO3": {"drums": {"kick": "X... .... .... ...."}},
-    "hI0": {"drums": {"crash": "x... .... .... ...."}},
-    "hV0": {"drums": {"crash": "x... .... .... ....", "hat": "..o. x.o. x.o. x.oo"}},
-    "hV1": {"drums": {"hat": "x.o. x.o. x.o. x.oo"}},
-    "hV2": {"drums": {"hat": "x.o. x.o. x.o. x...", "hat-open": ".... .... .... ..o."}},
-    "hV3": {"drums": {"hat": "x.oo x.oo x.oo x.oo"}},
-    "hK0": {"drums": {"crash2": "x... .... .... ....", "ride": ".... x... x... x..."}},
-    "hK1": {"drums": {"ride": "x... x.o. x... x.o."}},
-    "hK2": {"drums": {"ride": "x.o. x.o. x.o. x.o."}},
-    "hC0": {"drums": {"crash": "X... .... .... ....", "ride": "..x. x.x. x.x. x.x."}},
-    "hC1": {"drums": {"ride": "x.x. X.x. x.x. X.x."}},
-    "hC2": {"drums": {"ride": "x.x. x.x. x.x. x...", "hat-open": ".... .... .... ..x."}},
-    "hS1": {"drums": {"hat-open": "x... x... x... x...", "crash2": "x... .... .... ...."}},
-    "hS2": {"drums": {"hat-open": "x... x... x... x..."}},
-    "hS3": {"drums": {"china": "o... .... .... ....", "hat": "..x. x.x. x.x. x.x."}},
-    "hS4": {"drums": {"hat": "x.x. x.x. x.x. x.x."}},
-    "hSx": {"drums": {"crash": "x... .... x... ...."}},
-    "hB1": {"drums": {"ride": "o... .... o... ...."}},
-    "hB2": {"drums": {"ride": "o... o... o... o..."}},
-    "hL2": {"drums": {"crash2": "X... .... .... ....", "ride": "..x. X.x. X.x. X.x."}},
-    "hL3": {"drums": {"crash": "o... .... o... ....", "ride": "X.x. X.x. X.x. X.x."}},
-    "hO3": {"drums": {"crash": "X... .... .... ....", "crash2": "x... .... .... ...."}},
-    "rest": {"bars": 1, "melody": "r:4"},
-    "pfF": {"bars": 4, "melody": "@0.7 A4:0.5 G5:1@0.8 F5:0.5 D5:0.5 r:1.5 | r:0.5 A4:0.5 D5:0.25@0.72 F5 E5 D5 A4@0.7 D5 F4 A4 r:1 | Bb5:0.75@0.82 A5:0.25 G5:0.5@0.74 Bb5:0.25 A5 G5@0.76 E5 D5 Bb4 G4@0.74 Bb4 D5 E5 | A5@0.88 G5 E5 C#5 Bb4@0.84 A4 G4 E4 C#4@0.82 E4 G4 A4 C#5@0.88 E5 A4:0.5@0.88"},
-    "plF": {"bars": 4, "notes": "0 3.8 D3,A3 @0.62 | 4 3.8 Bb2,F3 @0.62 | 8 3.8 G2,D3 @0.68 | 12 1.9 A2,G3 @0.76 | 14 1.9 A2,E3 @0.8"},
-    "vcF": {"bars": 4, "melody": "@0.7 r:3 F3:0.5 E3:0.5 | D3:2 C3:2 | @0.78 Bb2:3 D3:1 | @0.86 C#3:2 E3:2"},
-    "hornC": {"bars": 8, "melody": "@0.92 r:1 D4:2 E4:1 | F4:3 A4:1 | B4:2.5 A4:0.5 G4:1 | F4:3 r:1 | @1 Bb4:3 A4:1 | D5:3 B4:1 | D5:2 E5:2 | C#5:2 E5:2"},
-    "hornF": {"bars": 4, "melody": "@0.85 Bb4:3 A4:1 | D5:3 B4:1 | D5:2 E5:2 | C#5:2 E5:2"},
-    "vcG": {"bars": 4, "melody": "@0.9 D3:0.5 A2:0.5@0.7 G3:1 F3:0.5@0.8 D3:0.5@0.74 F3:0.5@0.8 E3:0.5@0.74 | D3:0.5 A2:0.5@0.7 F3:1 E3:0.5@0.8 C3:0.5@0.74 E3:0.5@0.8 D3:0.5@0.74 | Bb2:0.5 A2:0.5@0.7 G3:1 F3:0.5@0.8 D3:0.5@0.74 F3:0.5@0.8 E3:0.5@0.74 | C#3:0.5 A2:0.5@0.7 G3:1 E3:0.5@0.84 C#3:0.5@0.78 E3:0.5@0.86 G3:0.5@0.82"},
-    "vcU": {"bars": 4, "melody": "@0.88 F3:0.5 C3:0.5@0.72 Bb3:1 Ab3:0.5@0.8 F3:0.5@0.76 Ab3:0.5@0.8 G3:0.5@0.76 | Db3:0.5 Ab2:0.5@0.74 Bb3:1 Ab3:0.5@0.82 F3:0.5@0.78 Ab3:0.5@0.82 G3:0.5@0.78 | @0.94 Eb3:1 G3:1 Bb3:1 E3:1 | A3:2 C#4:2"},
-    "plR": {"bars": 4, "notes": "0 6 D2,A2 @0.6 | 8 3.8 Bb1,F2 @0.42 | 12 3.8 A1,E2 @0.46"},
-    "pfU": {"bars": 4, "melody": "@0.6 F4:0.25@0.72 Ab4 C5 F5 Eb5@0.68 C5 Ab4 C5 F4@0.7 Ab4 C5 Eb5 F5@0.74 G5 Eb5 C5 | Db4@0.76 F4 Ab4 C5 F5@0.74 Eb5 C5 Ab4 C5@0.8 Db5 F5 Ab5 G5@0.8 F5 Eb5 Db5 | @0.68 Eb4@0.82 G4 Bb4 D5 Eb5@0.8 D5 Bb4 G4 E4@0.86 G4 Bb4 D5 E5@0.86 G5 Bb5 G5 | @0.74 C#5@0.9 E5 G5 Bb5 A5@0.9 G5 E5 C#5 Bb4@0.88 A4 C#5 E5 G5@0.88 E5 A3+A4:0.5@0.92"},
-    "plU": {"bars": 4, "notes": "0 3.8 F2,C3,Ab3 @0.62 | 4 3.8 Db3,Ab3 @0.64 | 8 1.9 Eb3,Bb3 @0.7 | 10 1.9 E3,Bb3 @0.74 | 12 0.9 A2,G3,C#4 @0.76 | 13 0.9 A2,G3,C#4 @0.8 | 14 0.9 A2,G3,C#4 @0.84 | 15 0.9 A2,G3,C#4 @0.88"},
-    "vlU": {"bars": 4, "melody": "@0.84 r:0.5 C5:0.5 Ab5:1.5 G5:0.5 Eb5:1 | F5:3 r:1 | @0.92 G5:2 Bb5:2 | A5:3.5 r:0.5"},
-    "vsU": {"bars": 4, "notes": "0 3.9 Ab4 @0.5 | 4 3.9 Ab4 @0.58 | 8 1.95 G4,Bb4 @0.68 | 10 1.95 G4,Bb4 @0.76 | 12 3.9 G4,C#5 @0.88"},
-    "bsU": {"bars": 4, "melody": "@0.8 F2:2.5 C2:0.5@0.7 F2:0.5 Eb2:0.5@0.7 | Db2:2.5 Ab1:0.5@0.7 Db2:0.5 D2:0.5@0.7 | Eb2:0.5 Eb2 Bb1@0.72 Eb2 E2 E2 Bb1@0.72 G#1@0.74 | A1 A1 E2@0.75 A1 C#2 E2@0.75 G2@0.8 C2@0.8"},
-    "pfD1": {"bars": 8, "melody": "@0.8 G4+G5:1.5@0.92 F4+F5:0.5 D4+D5:1@0.86 F4+F5:0.5 E4+E5:1.5@0.88 C4+C5:1 C5:0.25@0.72 E5 G5 E5 C5 Bb4 A3+A4:0.5@0.84 | G4+G5:1.5@0.92 E4+E5:0.5 C#4+C#5:1@0.86 E4+E5:0.5 D4+D5:1.5@0.88 A4:0.25@0.72 D5 E5 C5 F4+F5:0.5 G4+G5:0.5 A4+A5:1@0.88 | Bb4+Bb5:2@0.9 A4+A5:0.5 G4+G5:0.5 D4+D5:1 | G4+G5:1@0.86 Bb4+Bb5:0.5@0.86 D5+D6:2.5@0.7 | C#5+C#6:1.5@0.72 Bb4+Bb5:0.5 G4+G5:1@0.86 E4+E5:0.5 F4+F5:1.5@0.88 A4+A5:1@0.88 D5:0.25@0.78 F5 E5 D5 A4@0.74 D5 F4 A4"},
-    "thD1": {"bars": 8, "melody": "@0.92 G4:1.5 F4:0.5 D4:1 F4:0.5 E4:1.5 C4:1 r:1.5 A3:0.5 | G4:1.5 E4:0.5 C#4:1 E4:0.5 D4:1.5 r:1 F4:0.5 G4:0.5 A4:1 | Bb4:2 A4:0.5 G4:0.5 D4:1 | G4:1 Bb4:0.5 D5:2.5 | C#5:1.5 Bb4:0.5 G4:1 E4:0.5 F4:1.5 A4:3"},
-    "vlD1": {"bars": 4, "melody": "@0.9 r:1 D6:2 C6:1 | Bb5:1 D6:1 F6:2 | E6:3 C#6:1 | D6:3 r:1"},
-    "flX": {"bars": 4, "melody": "@0.85 F5:0.5 F5:0.5@0.7 r:0.5 G5:0.5 A5:1 r:0.5 F5:0.5 | G5:0.5 G5:0.5@0.7 r:0.5 A5:0.5 C6:1 r:0.5 G5:0.5 | E5:0.5 E5:0.5@0.7 r:0.5 F5:0.5 G5:1 E5:0.5 C#5:0.5 | F5:1.5 E5:0.5 D5:1.5 r:0.5"},
-    "pfX": {"bars": 4, "melody": "@0.6 r:0.5 D5+F5:0.25 r:0.75 D5+F5:0.25 r:0.75 F5+A5:0.25 r:0.75 D5:0.25 F5 | r:0.5 E5+G5:0.25 r:0.75 E5+G5:0.25 r:0.75 G5+C6:0.25@0.55 r:0.75 E5:0.25 G5 | r:0.5 C#5+E5:0.25 r:0.75 C#5+E5:0.25 r:0.75 E5+G5:0.25 r:0.75 C#5:0.25 E5 | @0.7 D5:0.25@0.8 F5 A5 F5 D5@0.76 A4 F4 A4 D5@0.8 E5 F5 D5 E5@0.82 C5 A4:0.5"},
-    "vcX": {"bars": 4, "melody": "@1 G3:1.5 F3:0.5 D3:1 F3:0.5 E3:1.5 C3:1.5 r:1 A2:0.5 | G3:1.5 E3:0.5 C#3:1 E3:0.5 D3:2.5 F3:0.5 G3:0.5 A3:1"},
-    "bsX": {"bars": 4, "melody": "@0.78 Bb1:1 r:0.5 F2:0.5@0.7 Bb1:0.5 r:1 B1:0.5@0.7 | C2:1 r:0.5 G2:0.5@0.7 C2:0.5 r:1 G1:0.5@0.7 | C#2:1 r:0.5 A2:0.5@0.7 E2:0.5 r:1 C#2:0.5@0.7 | D2:1 A2:0.5@0.7 F2:0.5@0.7 D2:0.5 C2:0.5@0.74 A1:0.5@0.76 A1:0.5@0.7"},
-    "vlR": {"bars": 8, "melody": "@0.9 G5:1.5 F5:0.5 D5:1 F5:0.5 E5:1.5 C5:1 r:1.5 A4:0.5 | G5:1.5 E5:0.5 C#5:1 E5:0.5 D5:1 r:1.5 F5:0.5 G5:0.5 A5:1 | @0.96 Bb5:2 A5:0.5 G5:0.5 D5:0.5 r:0.5 | G5:1 Bb5:0.5 D6:2 r:0.5 | C#6:1.5 Bb5:0.5 G5:1 E5:0.5 F5:1.5 A5:2 r:1"},
-    "pfR": {"bars": 8, "melody": "@0.62 D4:0.5@0.76 F4 A4 D5@0.72 A4 F4 D4@0.7 F4 | E4@0.76 G4 C5@0.72 G4 E4@0.7 G4 C5@0.72 Bb4 | C#4@0.76 E4 G4 A4@0.72 C#5 A4 G4@0.7 E4 | F4@0.76 A4 D5:0.25@0.82 E5 F5 A5 F5@0.78 E5 D5 A4 F4:0.5 A4 | Bb4@0.78 D5 G4 Bb4@0.74 D4 F4 Bb4:0.25@0.76 C5 D5 F5 | G4:0.5@0.78 Bb4 Eb5 D5@0.74 Bb4 G4 D5:0.25@0.78 Eb5 F5 G5 | C#4:0.5@0.8 E4 G4 Bb4@0.76 A4 G4 E4:0.25@0.78 G4 A4 C#5 | D5:0.5@0.8 A4 F4 A4 E5:0.25@0.82 D5 C5 A4 C5@0.84 D5 E5 F5"},
-    "flR": {"bars": 8, "melody": "@0.8 r:4 | r:2 E5:0.5 G5:0.5 C6:0.5@0.75 r:0.5 | r:4 | r:4 | r:4 | r:4 | r:4 | r:3 F5:0.5 E5:0.5"},
-    "vcR": {"bars": 8, "melody": "@0.76 D3:2 F3:2 | G3:4 | E3:2 A3:2 | r:1 F3:0.5@0.95 A3:0.5@0.95 D4:1@1 F3:1 | @0.84 Bb3:2 G3:2 | G3:2 Bb3:2 | A3:2 C#4:2 | D4:2 r:0.5 A3:0.5@0.95 C#4:1@1"},
-    "vsR": {"bars": 8, "notes": "0 3.9 D4,A4 @0.42 | 4 3.9 E4,G4 @0.46 | 8 3.9 C#4,G4 @0.5 | 12 3.9 F4,A4 @0.56 | 16 3.9 F4,Bb4 @0.64 | 20 3.9 G4,Bb4 @0.74 | 24 1.95 E4,A4 @0.82 | 26 1.95 G4,C#5 @0.88 | 28 3.9 F4,A4 @0.92"},
-    "vlE": {"bars": 8, "melody": "@0.94 G5:1.5 F5:0.5 D5:1 F5:0.5 E5:1.5 C5:1 r:1.5 A4:0.5 | G5:1.5 E5:0.5 C#5:1 E5:0.5 D5:1 r:1.5 F5:0.5 G5:0.5 A5:1 | @1 Bb5:1.5 C6:0.5 D6:1 Bb5:0.5 r:0.5 | G5:1 Bb5:0.5 D6:1.5 r:1 | C#6:1.5 Bb5:0.5 G5:1 E5:0.5 A5:1.5 F5:1.5 E5:1.5"},
-    "vcE": {"bars": 8, "melody": "@0.8 D3:2 F3:2 | G3:3 E3:1 | E3:2 A3:2 | A3:3 F3:1 | Bb3:2 r:1 D4:1@0.95 | @0.98 r:2.5 G3:0.5 Bb3:0.5 D4:0.5 | C#4:1.5 r:1 G4:0.5 E4:0.5 C#4:0.5 | D4:2 A3:2"},
-    "flE": {"bars": 4, "melody": "@1 r:3.5 F5:0.5 | r:3 G5:0.5 Bb5:0.5 | r:4 | r:2 D5:0.5 E5:0.5 A5:1"},
-    "dF4": {"drums": {"kick": "x... .... x... x...", "snare": ".... ..g. o.o. xxxX", "tom-floor": ".... .... x... ...."}},
-    "dG": {"drums": {"kick": "o... .... .... ....", "tom-floor": ".... .... o... ..g."}},
-    "dU1": {"drums": {"kick": "x... .... x... ....", "tom-floor": ".... x..o .... x.oo"}},
-    "dU3": {"drums": {"kick": "x... x... x... x...", "snare": "o.o. o.o. x.x. x.x."}},
-    "dU4": {"drums": {"kick": "x.x. x.x. x.x. x.x.", "snare": "xoxo xoxo xxxx XX..", "tom-high": ".... .... .... ..x.", "tom-floor": ".... .... .... ...x"}},
-    "dX1": {"drums": {"kick": "x... .... ..x. ....", "snare": ".... o... .... o..g"}},
-    "dX2": {"drums": {"kick": "x... ..x. .... ....", "snare": ".... o..g .... o..."}},
-    "dXf": {"drums": {"kick": "x... .... x... x...", "snare": ".... o... .oxx x...", "tom-high": ".... .... .... .x..", "tom-low": ".... .... .... ..xx"}},
-    "dR1": {"drums": {"kick": "x..x ..x. ..x. x...", "snare": ".... x... .... x.g."}},
-    "dR2": {"drums": {"kick": "x... ..x. x..x ....", "snare": ".... x..g .... x..g"}},
-    "dY": {"drums": {"kick": "o... .... .... ....", "snare": ".... .... g... ...."}},
-    "dN1": {"drums": {"kick": "X.xx ..x. X.xx ..x.", "snare": ".... X..o .... X.o."}},
-    "dN2": {"drums": {"kick": "x..x .x.. x.x. .xx.", "snare": ".... X... ..o. X..g"}},
-    "dNf": {"drums": {"kick": "x... x... x... x...", "snare": "X..x ..xx x.x. ....", "tom-high": ".... .... .x.x ....", "tom-low": ".... .... .... xx..", "tom-floor": ".... .... .... ..xX"}},
-    "hP": {"drums": {"hat": "o.g. o.g. o.g. o.g."}},
-    "hX": {"drums": {"hat": "x.o. x.o. x.o. x.o."}},
-    "hXo": {"drums": {"hat": "x.o. x.o. x.o. x...", "hat-open": ".... .... .... ..o."}},
-    "hN0": {"drums": {"crash": "x... .... .... ....", "hat-open": "..o. x.o. x.o. x.o."}},
-    "hN1": {"drums": {"hat-open": "x.o. x.o. x.o. x.o."}},
-    "hD0": {"drums": {"crash2": "x... .... .... ....", "ride": "..x. X.x. X.x. X.x.", "hat": ".x.x .x.x .x.x .x.x"}},
-    "hD1": {"drums": {"ride": "X.x. X.x. X.x. X.x.", "hat": ".o.o .o.o .o.o .o.o"}}
+  {
+   "song": "ZUN - Enigmatic Doll (세이호 키오우교쿠)",
+   "learned": "피아노 독주와 바이올린 독주 사이를 오간다는 평 → 첫 드롭은 피아노가 주제·바이올린이 대선율, 그 뒤로는 자리를 바꾼다",
+   "source": "https://simplestreviews.blogspot.com/2021/05/soundtrack-retrospective-touhou.html?m=1"
   },
-  "sections": [
-    {"name": "intro fragments", "bars": 4, "play": {"pf": "pfF", "pfl": "plF", "vc": "vcF", "dr": ["rest", "rest", "dG", "dF4"]}},
-    {"name": "verse arrival", "bars": 8, "play": {"pf": {"pattern": "pfV", "velocity": 1.1}, "pfl": "plV", "vc": "hornC", "fl": ["rest", "rest", "rest", "rest", "hornF"], "bs": "bsV", "dr": ["dV1", "dV2", "dV1", "dVf1", "dV2", "dV1", "dV2", "dVf2"], "cy": ["hV0", "hV1", "hV1", "hV2", "hV3", "hV3", "hV3", "hV2"]}},
-    {"name": "stillness and build", "bars": 8, "play": {"vc": ["vcG", "vcU"], "pfl": ["plR", "plU"], "pf": ["rest", "rest", "rest", "rest", "pfU"], "vln": ["rest", "rest", "rest", "rest", "vlU"], "vs": ["rest", "rest", "rest", "rest", "vsU"], "bs": ["rest", "rest", "rest", "rest", "bsU"], "dr": ["dG", "dG", "dG", "dG", "dU1", "dU1", "dU3", "dU4"], "cy": ["hI0", "hP", "hP", "hP", "hB2", "hK1", "hK2", "hK2"]}},
-    {"name": "drop 1", "bars": 8, "play": {"pf": "pfD1", "pfl": "plC", "vs": "thD1", "vln": ["rest", "rest", "rest", "rest", "vlD1"], "vc": "vcC", "gt": "gtC", "bs": "bsL", "dr": ["dC1", "dC2", "dC1", "dCf1", "dC2", "dC1", "dC2", "dCf2"], "cy": ["hC0", "hC1", "hC1", "hC2", "hC0", "hC1", "hC1", "hC2"]}},
-    {"name": "contrast", "bars": 4, "play": {"fl": {"pattern": "flX", "velocity": 1.05}, "pf": "pfX", "vc": {"pattern": "vcX", "velocity": 0.84}, "bs": "bsX", "dr": ["dX1", "dX2", "dX1", "dXf"], "cy": ["hX", "hX", "hX", "hXo"]}},
-    {"name": "theme back", "bars": 8, "play": {"vln": "vlR", "pf": "pfR", "pfl": {"pattern": "plC", "velocity": 0.85}, "fl": {"pattern": "flR", "velocity": 1.25}, "vc": "vcR", "vs": "vsR", "bs": "bsL", "dr": ["dR1", "dR2", "dR1", "dVf1", "dR2", "dR1", "dR2", "dVf2"], "cy": ["hK0", "hK2", "hK2", "hC2", "hK0", "hK2", "hK2", "hC2"]}},
-    {"name": "rise", "bars": 8, "play": {"pf": {"pattern": "pfS", "velocity": 1.12}, "pfl": {"pattern": "plS", "velocity": 0.8}, "vs": {"pattern": "vsS", "velocity": 0.78}, "vc": "vcS", "gt": {"pattern": "gtS", "velocity": 0.75}, "bs": "bsS", "vln": ["rest", "rest", "rest", "rest", "vlS"], "dr": ["dS1", "dS2", "dS1", "dS2", "dS3", "dS3", "dK4", "dSf"], "cy": ["hS1", "hS2", "hS1", "hS2", "hS3", "hS4", "hS3", "hS4"]}},
-    {"name": "drop 2", "bars": 8, "play": {"vln": "vlE", "pf": {"pattern": "pfC", "velocity": 1.25}, "pfl": "plC", "vs": {"pattern": "vsC", "velocity": 0.9}, "vc": "vcE", "fl": ["rest", "rest", "rest", "rest", "flE"], "gt": {"pattern": "gtC", "velocity": 1.1}, "bs": "bsL", "dr": ["dL1", "dL2", "dL1", "dLf1", "dL2", "dL1", "dL2", "dLf3"], "cy": ["hN0", "hN1", "hN1", "hC2", "hN0", "hN1", "hN1", "hC2"]}},
-    {"name": "open sky bridge", "bars": 8, "play": {"pf": {"pattern": "pfB", "velocity": 1.15}, "pfl": "plB", "hp": "hpB", "vln": ["rest", "rest", "rest", "rest", "vlB"], "vc": ["rest", "rest", "vcB"], "vs": ["rest", "rest", "rest", "rest", "rest", "rest", "vsB"], "bs": ["rest", "rest", "rest", "rest", "bsB"], "dr": ["dY", "rest", "dY", "rest", "dB1", "dB1", "dB2", "dB3"], "cy": ["hI0", "rest", "hB1", "hB1", "hB1", "hB2", "hB2", "hB2"]}},
-    {"name": "drop 3 last chorus", "bars": 8, "play": {"vln": {"pattern": "vlL", "transpose": 2}, "pf": {"pattern": "pfC", "transpose": 2, "velocity": 1.2}, "pfl": {"pattern": "plC", "transpose": 2}, "vs": {"pattern": "vsC", "transpose": 2, "velocity": 0.88}, "vc": {"pattern": "vcC", "transpose": 2, "velocity": 0.95}, "gt": {"pattern": "gtC", "transpose": 2, "velocity": 0.9}, "bs": {"pattern": "bsL", "transpose": 2}, "dr": ["dN1", "dN2", "dN1", "dNf", "dN2", "dN1", "dN2", "dCf2"], "cy": ["hD0", "hD1", "hD1", "hC2", "hD0", "hD1", "hD1", "hC2"]}},
-    {"name": "drop 3 last chorus high", "bars": 8, "play": {"pf": {"pattern": "pfD", "transpose": 2}, "vs": {"pattern": "thD", "transpose": 2, "velocity": 1.1}, "fl": {"pattern": "thD", "transpose": 2, "velocity": 0.72}, "vln": {"pattern": "vlD", "transpose": 2}, "pfl": {"pattern": "pfC", "transpose": 2, "velocity": 0.98, "octave": -1}, "vc": {"pattern": "vcC", "transpose": 2, "velocity": 1.2}, "gt": {"pattern": "gtC", "transpose": 2, "velocity": 1.12}, "bs": {"pattern": "bsL", "transpose": 2}, "dr": ["dL3", "dL4", "dL3", "dLf2", "dL4", "dL3", "dL4", "dLf3"], "cy": ["hL2", "hL3", "hL3", "hL3", "hL2", "hL3", "hL3", "hL3"]}},
-    {"name": "outro", "bars": 6, "play": {"pf": {"pattern": "pfO", "transpose": 2}, "pfl": {"pattern": "plO", "transpose": 2}, "vln": {"pattern": "vlO", "transpose": 2}, "vs": {"pattern": "vsO", "transpose": 2}, "vc": {"pattern": "vcO", "transpose": 2}, "gt": {"pattern": "gtO", "transpose": 2}, "bs": {"pattern": "bsO", "transpose": 2}, "hp": {"pattern": "hpO", "transpose": 2}, "dr": ["dO1", "dO2", "dO3", "rest", "rest", "rest"], "cy": ["hN0", "hSx", "hO3", "rest", "rest", "rest"]}}
-  ]
+  {
+   "song": "ZUN - Apparitions Stalk the Night (피아노 편곡 해설)",
+   "learned": "첫 주제가 되돌아오는 론도풍 구성이고 피아노가 아주 빠른 중간 독주를 맡는다는 해설 → 주제가 돌아올 때마다 악기를 바꾸고, 상승 구간을 피아노 독주로 두고, 첫머리 동기를 끝에서 다시 부른다",
+   "source": "https://sites.google.com/view/apparitions-stalk-the-night"
+  },
+  {
+   "song": "ZUN - Nostalgic Blood of the East ~ Old World",
+   "learned": "강한 피아노 선율을 현이 받친다는 평 → 절은 피아노가 선율, 첼로와 플루트가 긴 대선율",
+   "source": "https://squareenixmusic.com/features/editorials/dominanceofzun.shtml"
+  },
+  {
+   "song": "스즈키 코노미 - This game",
+   "learned": "90초 애니메이션 곡의 전조는 단3도가 절반을 넘고 구간 경계에 몰린다는 논문 → 후렴 앞에서 첼로 동기를 D단조에서 F단조로 단3도 올려 받는다",
+   "source": "https://www.mtosmt.org/issues/mto.26.32.1/mto.26.32.1.li.html"
+  }
+ ],
+ "meter": 4,
+ "targetLufs": -14,
+ "bpm": 168,
+ "key": "A minor",
+ "keys": [
+  {
+   "bar": 37,
+   "key": "C# minor"
+  },
+  {
+   "bar": 45,
+   "key": "B minor"
+  }
+ ],
+ "feel": 0.75,
+ "lead": "vn",
+ "tempo": [
+  {
+   "beat": 0,
+   "bpm": 166
+  },
+  {
+   "beat": 16,
+   "bpm": 168
+  },
+  {
+   "beat": 176,
+   "bpm": 171
+  },
+  {
+   "beat": 256,
+   "bpm": 160
+  },
+  {
+   "beat": 264,
+   "bpm": 136
+  }
+ ],
+ "instruments": {
+  "p": "piano",
+  "v": "violin",
+  "c": "cellos",
+  "g": "guitar-clean",
+  "b": "bass-finger",
+  "d": "drums"
+ },
+ "buses": {
+  "room": {
+   "effects": {
+    "Reverb": true,
+    "ReverbMix": 1,
+    "ReverbSize": 0.5,
+    "ReverbDamping": 0.55,
+    "HighPassHz": 240,
+    "LowPassHz": 7000,
+    "ReverbPreDelayMs": 12
+   }
+  }
+ },
+ "tracks": {
+  "pf": {
+   "instrument": "p",
+   "layer": "Melody",
+   "gain": 1,
+   "pan": -0.05,
+   "effects": {
+    "HighPassHz": 100,
+    "OutputDb": 4,
+    "Eq": true,
+    "EqMidHz": 350,
+    "EqMidDb": -2,
+    "EqMidQ": 0.8,
+    "EqHighHz": 2500,
+    "EqHighDb": 2,
+    "Compressor": true,
+    "ThresholdDb": -15,
+    "Ratio": 2,
+    "AttackMs": 10,
+    "ReleaseMs": 120
+   },
+   "release": 0.3,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -14
+    }
+   ]
+  },
+  "p2": {
+   "instrument": "p",
+   "layer": "Harmony",
+   "gain": 0.75,
+   "pan": -0.35,
+   "effects": {
+    "HighPassHz": 150,
+    "OutputDb": 3,
+    "Eq": true,
+    "EqHighHz": 3000,
+    "EqHighDb": 1
+   },
+   "release": 0.15,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -14
+    }
+   ]
+  },
+  "lh": {
+   "instrument": "p",
+   "layer": "Harmony",
+   "gain": 0.68,
+   "pan": 0.15,
+   "effects": {
+    "HighPassHz": 45,
+    "OutputDb": 2,
+    "Eq": true,
+    "EqMidHz": 300,
+    "EqMidDb": -3,
+    "EqMidQ": 0.7
+   },
+   "release": 0.2,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -16
+    }
+   ]
+  },
+  "vn": {
+   "instrument": "v",
+   "layer": "Melody",
+   "gain": 0.85,
+   "pan": 0.08,
+   "effects": {
+    "HighPassHz": 180,
+    "LowPassHz": 9000,
+    "OutputDb": 4,
+    "Eq": true,
+    "EqLowHz": 350,
+    "EqLowDb": 3,
+    "EqMidHz": 2800,
+    "EqMidDb": -4,
+    "EqMidQ": 0.8,
+    "EqHighHz": 5000,
+    "EqHighDb": -3,
+    "Compressor": true,
+    "ThresholdDb": -16,
+    "Ratio": 2,
+    "AttackMs": 12,
+    "ReleaseMs": 140
+   },
+   "release": 0.22,
+   "attack": 0.015,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -11
+    }
+   ]
+  },
+  "vc": {
+   "instrument": "c",
+   "layer": "Harmony",
+   "gain": 0.62,
+   "pan": 0.28,
+   "effects": {
+    "HighPassHz": 70,
+    "LowPassHz": 7000,
+    "OutputDb": 3,
+    "Eq": true,
+    "EqMidHz": 950,
+    "EqMidDb": -2,
+    "EqMidQ": 0.8
+   },
+   "release": 0.25,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -12
+    }
+   ]
+  },
+  "gc": {
+   "instrument": "g",
+   "layer": "Melody",
+   "gain": 0.8,
+   "pan": -0.2,
+   "effects": {
+    "HighPassHz": 130,
+    "OutputDb": 6,
+    "Eq": true,
+    "EqHighHz": 2500,
+    "EqHighDb": 1.5,
+    "EchoWet": 0.15,
+    "EchoBeats": 1.5,
+    "EchoFeedback": 0.25
+   },
+   "release": 0.4,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -10
+    }
+   ]
+  },
+  "ga": {
+   "instrument": "g",
+   "layer": "Harmony",
+   "gain": 0.6,
+   "pan": 0.45,
+   "effects": {
+    "HighPassHz": 130,
+    "OutputDb": 4
+   },
+   "release": 0.4,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -11
+    }
+   ]
+  },
+  "gl": {
+   "instrument": "g",
+   "layer": "Harmony",
+   "gain": 0.18,
+   "pan": -0.7,
+   "effects": {
+    "Amp": true,
+    "AmpModel": "Crunch",
+    "AmpGainDb": 22,
+    "Cabinet": "Open2x12",
+    "CabinetMix": 1,
+    "HighPassHz": 110,
+    "LowPassHz": 4600,
+    "Eq": true,
+    "EqMidHz": 900,
+    "EqMidDb": -4,
+    "EqMidQ": 0.7
+   },
+   "release": 0.06,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -24
+    }
+   ]
+  },
+  "gr": {
+   "instrument": "g",
+   "layer": "Harmony",
+   "gain": 0.18,
+   "pan": 0.7,
+   "effects": {
+    "Amp": true,
+    "AmpModel": "Crunch",
+    "AmpGainDb": 22,
+    "Cabinet": "Open2x12",
+    "CabinetMix": 1,
+    "HighPassHz": 110,
+    "LowPassHz": 4600,
+    "Eq": true,
+    "EqMidHz": 900,
+    "EqMidDb": -4,
+    "EqMidQ": 0.7
+   },
+   "release": 0.06,
+   "sends": [
+    {
+     "bus": "room",
+     "db": -24
+    }
+   ]
+  },
+  "bs": {
+   "instrument": "b",
+   "layer": "Bass",
+   "gain": 0.76,
+   "pan": 0,
+   "effects": {
+    "Compressor": true,
+    "ThresholdDb": -18,
+    "Ratio": 3.5,
+    "AttackMs": 12,
+    "ReleaseMs": 130,
+    "Eq": true,
+    "EqLowHz": 80,
+    "EqLowDb": 2.5,
+    "EqMidHz": 800,
+    "EqMidDb": 2.5,
+    "EqMidQ": 0.8
+   },
+   "release": 0.07
+  },
+  "dr": {
+   "instrument": "d",
+   "gain": 1,
+   "pan": 0,
+   "effects": {
+    "OutputDb": 3,
+    "Eq": true,
+    "EqLowHz": 70,
+    "EqLowDb": 3,
+    "EqHighHz": 5000,
+    "EqHighDb": 0
+   },
+   "sends": [
+    {
+     "bus": "room",
+     "db": -20
+    }
+   ]
+  }
+ },
+ "patterns": {
+  "first-wingbeat-pf": {
+   "bars": 4,
+   "notes": "0 1.5 55,67 @0.798 | 1.5 1.5 57,69 @0.84 | 3 3 64,76 @0.924 | 6 0.5 62,74 @0.739 | 6.5 0.5 60,72 @0.739 | 7 1 62,74 @0.798 | 8 1.5 55,67 @0.836 | 9.5 1.5 57,69 @0.88 | 11 3 60,72 @0.924 | 14 0.5 59,71 @0.774 | 14.5 0.5 57,69 @0.774 | 15 1 59,71 @0.836"
+  },
+  "first-wingbeat-lh": {
+   "bars": 4,
+   "notes": "0 1.5 33 @0.688 | 0.5 0.5 40 @0.33 | 1 0.5 45 @0.413 | 1.5 1.5 33 @0.632 | 2 0.5 40 @0.33 | 2.5 0.5 45 @0.413 | 3 0.5 33 @0.605 | 3.5 0.5 40 @0.385 | 4 1.5 29 @0.75 | 4.5 0.5 36 @0.36 | 5 0.5 45 @0.45 | 5.5 1.5 29 @0.69 | 6 0.5 36 @0.36 | 6.5 0.5 45 @0.45 | 7 0.5 29 @0.66 | 7.5 0.5 36 @0.42 | 8 1.5 38 @0.812 | 8.5 0.5 45 @0.39 | 9 0.5 50 @0.488 | 9.5 1.5 38 @0.747 | 10 0.5 45 @0.39 | 10.5 0.5 50 @0.488 | 11 0.5 38 @0.715 | 11.5 0.5 45 @0.455 | 12 1.5 28 @0.875 | 12.5 0.5 35 @0.42 | 13 0.5 44 @0.525 | 13.5 1.5 28 @0.805 | 14 0.5 35 @0.42 | 14.5 0.5 44 @0.525 | 15 0.5 28 @0.77 | 15.5 0.5 35 @0.49"
+  },
+  "first-wingbeat-dr": {
+   "bars": 4,
+   "notes": "0 0.25 42 @0.34 | 1 0.25 42 @0.2 | 2 0.25 42 @0.34 | 3 0.25 42 @0.2 | 3.5 0.25 42 @0.2 | 4 0.25 42 @0.34 | 4 0.25 36 @0.5 | 4.5 0.25 42 @0.2 | 5 0.25 42 @0.34 | 5.5 0.25 42 @0.2 | 5.5 0.25 36 @0.5 | 6 0.25 42 @0.34 | 6.5 0.25 42 @0.2 | 7 0.25 42 @0.34 | 7.5 0.25 42 @0.2 | 7.75 0.25 42 @0.2 | 8 0.25 42 @0.5 | 8 0.25 36 @0.8 | 8.5 0.25 42 @0.34 | 9 0.25 42 @0.5 | 9.5 0.25 42 @0.34 | 9.5 0.25 36 @0.8 | 9.75 0.25 38 @0.2 | 10 0.25 42 @0.5 | 10.25 0.25 38 @0.2 | 10.5 0.25 42 @0.34 | 11 0.25 36,42 @0.5 | 11.5 0.25 42 @0.34 | 11.75 0.25 38 @0.2 | 12 0.25 42 @0.5 | 12 0.25 36 @0.8 | 12.5 0.25 42 @0.34 | 13 0.25 38,42 @0.5 | 13.5 0.25 42 @0.34 | 13.5 0.25 36 @0.8 | 13.75 0.25 38 @0.2 | 14.25 0.25 38 @0.2 | 14.5 0.25 38 @0.34 | 14.75 0.25 38 @0.34 | 15 0.25 38,41 @0.5 | 15 0.25 36 @0.8 | 15.25 0.25 38 @0.8 | 15.5 0.25 41 @0.5 | 15.5 0.25 38 @0.8 | 15.75 0.25 38 @0.95"
+  },
+  "first-wingbeat-bs": {
+   "bars": 4,
+   "notes": "8 3 38 @0.62 | 11 1 33 @0.62 | 12 1.5 28 @0.75 | 13.5 1.5 28 @0.75 | 15 0.5 28 @0.75 | 15.5 0.5 32 @0.75"
+  },
+  "drop-1-pf": {
+   "bars": 8,
+   "notes": "0 1.5 55 @0.684 | 0 1.5 67 @0.836 | 1.5 1.5 57 @0.72 | 1.5 1.5 69 @0.88 | 3 3 64 @0.792 | 3 3 76 @0.968 | 6 0.5 62 @0.634 | 6 0.5 74 @0.774 | 6.5 0.5 60 @0.634 | 6.5 0.5 72 @0.774 | 7 1 62 @0.684 | 7 1 74 @0.836 | 8 1.5 55 @0.684 | 8 1.5 67 @0.836 | 9.5 1.5 57 @0.72 | 9.5 1.5 69 @0.88 | 11 3 60 @0.756 | 11 3 72 @0.924 | 14 0.5 59 @0.634 | 14 0.5 71 @0.774 | 14.5 0.5 57 @0.634 | 14.5 0.5 69 @0.774 | 15 1 59 @0.684 | 15 1 71 @0.836 | 16 1.5 58 @0.706 | 16 1.5 70 @0.862 | 17.5 1.5 60 @0.742 | 17.5 1.5 72 @0.906 | 19 3 67 @0.835 | 19 3 79 @1 | 22 0.5 65 @0.662 | 22 0.5 77 @0.81 | 22.5 0.5 63 @0.662 | 22.5 0.5 75 @0.81 | 23 1 65 @0.72 | 23 1 77 @0.88 | 24 1.5 65 @0.742 | 24 1.5 77 @0.906 | 25.5 1.5 64 @0.72 | 25.5 1.5 76 @0.88 | 27 1 62 @0.684 | 27 1 74 @0.836 | 28 1.5 64 @0.734 | 28 1.5 76 @0.898 | 29.5 2.1 59 @0.684 | 29.5 2.1 71 @0.836"
+  },
+  "drop-1-lh": {
+   "bars": 8,
+   "notes": "0 1.5 33,45 @0.56 | 1.5 1.5 33,45 @0.476 | 3 1 33,45 @0.504 | 4 1.5 29,41 @0.56 | 5.5 1.5 29,41 @0.476 | 7 1 29,41 @0.504 | 8 1.5 38,50 @0.56 | 9.5 1.5 38,50 @0.476 | 11 1 38,50 @0.504 | 12 1.5 28,40 @0.56 | 13.5 1.5 28,40 @0.476 | 15 1 28,40 @0.504 | 16 1.5 36,48 @0.56 | 17.5 1.5 36,48 @0.476 | 19 1 36,48 @0.504 | 20 1.5 32,44 @0.56 | 21.5 1.5 32,44 @0.476 | 23 1 32,44 @0.504 | 24 1.5 29,41 @0.56 | 25.5 1.5 29,41 @0.476 | 27 1 29,41 @0.504 | 28 1.5 28,40 @0.56 | 29.5 1.5 28,40 @0.476 | 31 1 28,40 @0.504"
+  },
+  "drop-1-dr": {
+   "bars": 8,
+   "notes": "0 0.25 42,49 @0.5 | 0 0.25 36 @0.95 | 0.5 0.25 42 @0.34 | 1 0.25 42 @0.5 | 1 0.25 38 @0.95 | 1.5 0.25 42 @0.34 | 1.5 0.25 36 @0.95 | 1.75 0.25 38 @0.2 | 2 0.25 42 @0.5 | 2.25 0.25 38 @0.2 | 2.5 0.25 42 @0.34 | 3 0.25 42 @0.5 | 3 0.25 36 @0.8 | 3 0.25 38 @0.95 | 3.5 0.25 42 @0.34 | 3.75 0.25 38 @0.2 | 4 0.25 42 @0.5 | 4 0.25 36 @0.95 | 4.5 0.25 38 @0.2 | 4.5 0.25 42 @0.34 | 5 0.25 42 @0.5 | 5 0.25 38 @0.95 | 5.5 0.25 42 @0.34 | 5.5 0.25 36 @0.95 | 5.75 0.25 38 @0.2 | 6 0.25 42 @0.5 | 6.5 0.25 42 @0.34 | 6.5 0.25 36 @0.8 | 7 0.25 42 @0.5 | 7 0.25 38 @0.95 | 7.5 0.25 38 @0.2 | 7.5 0.25 42 @0.34 | 7.75 0.25 38 @0.2 | 8 0.25 42 @0.5 | 8 0.25 36 @0.95 | 8.5 0.25 42 @0.34 | 8.75 0.25 36 @0.8 | 9 0.25 42 @0.5 | 9 0.25 38 @0.95 | 9.5 0.25 42 @0.34 | 9.5 0.25 36 @0.95 | 9.75 0.25 38 @0.2 | 10 0.25 42 @0.5 | 10.25 0.25 38 @0.2 | 10.5 0.25 42 @0.34 | 11 0.25 42 @0.5 | 11 0.25 36 @0.8 | 11 0.25 38 @0.95 | 11.5 0.25 42 @0.34 | 11.5 0.25 36 @0.8 | 11.75 0.25 38 @0.2 | 12 0.25 42 @0.5 | 12 0.25 36 @0.95 | 12.5 0.25 38 @0.2 | 12.5 0.25 42 @0.34 | 13 0.25 42 @0.5 | 13 0.25 38 @0.95 | 13.5 0.25 42 @0.34 | 13.5 0.25 36 @0.95 | 13.75 0.25 38 @0.2 | 14 0.25 42 @0.5 | 14 0.25 36 @0.8 | 14.5 0.25 38 @0.2 | 14.5 0.25 42 @0.34 | 14.5 0.25 45 @0.5 | 15 0.25 42,45 @0.5 | 15 0.25 36 @0.8 | 15 0.25 38 @0.95 | 15.5 0.25 42 @0.34 | 15.5 0.25 38 @0.5 | 15.75 0.25 38 @0.5 | 16 0.25 42 @0.5 | 16 0.25 36 @0.95 | 16.5 0.25 42 @0.34 | 17 0.25 42 @0.5 | 17 0.25 38 @0.95 | 17.5 0.25 42 @0.34 | 17.5 0.25 36 @0.95 | 17.75 0.25 38 @0.2 | 18 0.25 42 @0.5 | 18.25 0.25 38 @0.2 | 18.5 0.25 42 @0.34 | 19 0.25 42 @0.5 | 19 0.25 36 @0.8 | 19 0.25 38 @0.95 | 19.5 0.25 42 @0.34 | 19.75 0.25 38 @0.2 | 20 0.25 42 @0.5 | 20 0.25 36 @0.95 | 20.5 0.25 38 @0.2 | 20.5 0.25 42 @0.34 | 21 0.25 42 @0.5 | 21 0.25 38 @0.95 | 21.5 0.25 42 @0.34 | 21.5 0.25 36 @0.95 | 21.75 0.25 38 @0.2 | 22 0.25 42 @0.5 | 22.5 0.25 42 @0.34 | 22.5 0.25 36 @0.8 | 23 0.25 42 @0.5 | 23 0.25 38 @0.95 | 23.5 0.25 38 @0.2 | 23.5 0.25 42 @0.34 | 23.75 0.25 38 @0.2 | 24 0.25 42 @0.5 | 24 0.25 36 @0.95 | 24.5 0.25 42 @0.34 | 24.75 0.25 36 @0.8 | 25 0.25 42 @0.5 | 25 0.25 38 @0.95 | 25.5 0.25 42 @0.34 | 25.5 0.25 36 @0.95 | 25.75 0.25 38 @0.2 | 26 0.25 42 @0.5 | 26.25 0.25 38 @0.2 | 26.5 0.25 42 @0.34 | 27 0.25 42 @0.5 | 27 0.25 36 @0.8 | 27 0.25 38 @0.95 | 27.5 0.25 42 @0.34 | 27.5 0.25 36 @0.8 | 27.75 0.25 38 @0.2 | 28 0.25 42 @0.5 | 28 0.25 36 @0.95 | 28.5 0.25 42 @0.34 | 29 0.25 42 @0.5 | 29 0.25 38 @0.95 | 29.5 0.25 42 @0.34 | 29.5 0.25 36 @0.95 | 29.75 0.25 38 @0.2 | 30 0.25 38,42 @0.5 | 30 0.25 36 @0.8 | 30.5 0.25 38 @0.2 | 30.5 0.25 42 @0.34 | 31 0.25 38,42 @0.5 | 31.5 0.25 42 @0.34 | 31.5 0.25 38 @0.5 | 31.75 0.25 38 @0.5"
+  },
+  "drop-1-bs": {
+   "bars": 8,
+   "notes": "0 1.5 33 @0.8 | 1.5 1.5 33 @0.8 | 3 0.5 40 @0.8 | 3.5 0.5 43 @0.8 | 4 1.5 29 @0.8 | 5.5 1.5 29 @0.8 | 7 0.5 36 @0.8 | 7.5 0.5 33 @0.8 | 8 1.5 38 @0.8 | 9.5 1.5 38 @0.8 | 11 0.5 33 @0.8 | 11.5 0.5 38 @0.8 | 12 1.5 28 @0.8 | 13.5 1 40 @0.8 | 14.5 0.5 35 @0.8 | 15 0.5 32 @0.8 | 15.5 0.5 35 @0.8 | 16 1.5 36 @0.8 | 17.5 1.5 36 @0.8 | 19 0.5 43 @0.8 | 19.5 0.5 46 @0.8 | 20 1.5 32 @0.8 | 21.5 1.5 32 @0.8 | 23 0.5 39 @0.8 | 23.5 0.5 36 @0.8 | 24 1.5 29 @0.8 | 25.5 1.5 33 @0.8 | 27 1 38 @0.8 | 28 1.5 28 @0.8 | 29.5 1 40 @0.8 | 30.5 0.5 35 @0.8 | 31 0.5 32 @0.8 | 31.5 0.5 35 @0.8"
+  },
+  "drop-1-gl": {
+   "bars": 8,
+   "notes": "0 1.5 45,52,57 @0.56 | 1.5 1.5 45,52,57 @0.504 | 3 1 45,52,57 @0.532 | 4 1.5 41,48,53 @0.56 | 5.5 1.5 41,48,53 @0.504 | 7 1 41,48,53 @0.532 | 8 1.5 50,57,62 @0.56 | 9.5 1.5 50,57,62 @0.504 | 11 1 50,57,62 @0.532 | 12 1.5 40,47,52 @0.56 | 13.5 1.5 40,47,52 @0.504 | 15 1 40,47,52 @0.532 | 16 1.5 48,55,60 @0.56 | 17.5 1.5 48,55,60 @0.504 | 19 1 48,55,60 @0.532 | 20 1.5 44,51,56 @0.56 | 21.5 1.5 44,51,56 @0.504 | 23 1 44,51,56 @0.532 | 24 1.5 41,50,57 @0.56 | 25.5 1.5 41,50,57 @0.504 | 27 1 41,50,57 @0.532 | 28 1.5 40,47,52 @0.56 | 29.5 1.5 40,47,52 @0.504 | 31 1 40,47,52 @0.532"
+  },
+  "drop-1-gr": {
+   "bars": 8,
+   "notes": "0 1.5 45,52,57 @0.56 | 1.5 1.5 45,52,57 @0.504 | 3 1 45,52,57 @0.532 | 4 1.5 41,48,53 @0.56 | 5.5 1.5 41,48,53 @0.504 | 7 1 41,48,53 @0.532 | 8 1.5 50,57,62 @0.56 | 9.5 1.5 50,57,62 @0.504 | 11 1 50,57,62 @0.532 | 12 1.5 40,47,52 @0.56 | 13.5 1.5 40,47,52 @0.504 | 15 1 40,47,52 @0.532 | 16 1.5 48,55,60 @0.56 | 17.5 1.5 48,55,60 @0.504 | 19 1 48,55,60 @0.532 | 20 1.5 44,51,56 @0.56 | 21.5 1.5 44,51,56 @0.504 | 23 1 44,51,56 @0.532 | 24 1.5 41,50,57 @0.56 | 25.5 1.5 41,50,57 @0.504 | 27 1 41,50,57 @0.532 | 28 1.5 40,47,52 @0.56 | 29.5 1.5 40,47,52 @0.504 | 31 1 40,47,52 @0.532"
+  },
+  "quiet-pf": {
+   "bars": 8,
+   "notes": "1 1 64 @0.6 | 2 0.5 65 @0.6 | 2.5 1.5 64 @0.6 | 4 3 60 @0.6 | 9 1 64 @0.65 | 10 0.5 65 @0.65 | 10.5 1.5 67 @0.683 | 12 3 62 @0.65 | 17 1 69 @0.7 | 18 0.5 71 @0.7 | 18.5 1.5 69 @0.7 | 20 3 65 @0.7 | 24 1.5 68 @0.75 | 25.5 1.5 71 @0.75 | 27 1 74 @0.75 | 28 1.5 76 @0.75"
+  },
+  "quiet-lh": {
+   "bars": 8,
+   "notes": "0 3.5 33,40 @0.46 | 1.5 2 55,59 @0.345 | 4 3.5 29,36 @0.46 | 5.5 2 52,55 @0.345 | 8 3.5 38,45 @0.46 | 9.5 2 52,53 @0.345 | 12 3.5 31,38 @0.46 | 13.5 2 53,57 @0.345 | 16 3.5 29,36 @0.46 | 17.5 2 52,55 @0.345 | 20 3.5 35,41 @0.46 | 21.5 2 50,57 @0.345 | 24 1.5 28,40 @0.46 | 25.5 1.5 57,59,62 @0.368 | 27 1 57,59,62 @0.414 | 28 1.5 28,40 @0.46 | 29.5 1.5 56,59,62 @0.368 | 31 1 56,59,62 @0.414"
+  },
+  "quiet-dr": {
+   "bars": 8,
+   "notes": "0 0.25 42 @0.45 | 0 0.25 36 @0.72 | 0.5 0.25 42 @0.18 | 1 0.25 42 @0.306 | 1.5 0.25 42 @0.18 | 1.5 0.25 36 @0.306 | 2 0.25 38,42 @0.45 | 2.5 0.25 42 @0.18 | 2.5 0.25 36 @0.72 | 2.75 0.25 38 @0.18 | 3 0.25 42 @0.306 | 3.5 0.25 38,42 @0.18 | 3.75 0.25 42 @0.18 | 4 0.25 42 @0.45 | 4 0.25 36 @0.72 | 4.5 0.25 42 @0.18 | 5 0.25 42 @0.306 | 5.5 0.25 42 @0.18 | 5.5 0.25 36 @0.306 | 5.75 0.25 42 @0.18 | 6 0.25 38 @0.45 | 6.25 0.25 42 @0.45 | 6.5 0.25 42 @0.18 | 6.5 0.25 36 @0.72 | 6.75 0.25 38 @0.18 | 6.75 0.25 42 @0.306 | 7 0.25 42 @0.18 | 7.5 0.25 38 @0.18 | 7.5 0.25 42 @0.306 | 7.75 0.25 42 @0.18 | 8 0.25 42 @0.45 | 8 0.25 36 @0.72 | 8.5 0.25 42 @0.18 | 9 0.25 42 @0.306 | 9.5 0.25 42 @0.18 | 9.5 0.25 36 @0.306 | 10 0.25 38,42 @0.45 | 10.5 0.25 42 @0.18 | 10.5 0.25 36 @0.72 | 10.75 0.25 38 @0.18 | 11 0.25 42 @0.306 | 11.5 0.25 38,42 @0.18 | 11.75 0.25 42 @0.18 | 12 0.25 42 @0.45 | 12 0.25 36 @0.72 | 12.5 0.25 42 @0.18 | 13 0.25 42 @0.306 | 13.5 0.25 42 @0.18 | 13.5 0.25 36 @0.306 | 13.75 0.25 42 @0.18 | 14 0.25 38 @0.45 | 14.25 0.25 42 @0.45 | 14.5 0.25 42 @0.18 | 14.5 0.25 36 @0.72 | 14.75 0.25 38 @0.18 | 14.75 0.25 42 @0.306 | 15 0.25 42 @0.18 | 15.5 0.25 38 @0.18 | 15.5 0.25 42 @0.306 | 15.75 0.25 42 @0.18 | 16 0.25 42 @0.45 | 16 0.25 36 @0.72 | 16.5 0.25 42 @0.18 | 17 0.25 42 @0.306 | 17.5 0.25 42 @0.18 | 17.5 0.25 36 @0.306 | 18 0.25 38,42 @0.45 | 18.5 0.25 42 @0.18 | 18.5 0.25 36 @0.72 | 18.75 0.25 38 @0.18 | 19 0.25 42 @0.306 | 19.5 0.25 38,42 @0.18 | 19.75 0.25 42 @0.18 | 20 0.25 42 @0.45 | 20 0.25 36 @0.72 | 20.5 0.25 42 @0.18 | 21 0.25 42 @0.306 | 21.5 0.25 42 @0.18 | 21.5 0.25 36 @0.306 | 21.75 0.25 42 @0.18 | 22 0.25 38 @0.45 | 22.25 0.25 42 @0.45 | 22.5 0.25 42 @0.18 | 22.5 0.25 36 @0.72 | 22.75 0.25 38 @0.18 | 22.75 0.25 42 @0.306 | 23 0.25 42 @0.18 | 23.5 0.25 38 @0.18 | 23.5 0.25 42 @0.306 | 23.75 0.25 42 @0.18 | 24 0.25 38 @0.18 | 24 0.25 41,42 @0.45 | 24 0.25 36 @0.72 | 24.5 0.25 38,42 @0.18 | 25 0.25 38 @0.18 | 25 0.25 42 @0.306 | 25 0.25 36 @0.72 | 25.5 0.25 38,42 @0.18 | 25.5 0.25 41 @0.45 | 26 0.25 38 @0.306 | 26 0.25 42 @0.45 | 26 0.25 36 @0.72 | 26.5 0.25 38,42 @0.18 | 27 0.25 38,42 @0.306 | 27 0.25 41 @0.45 | 27 0.25 36 @0.72 | 27.5 0.25 42 @0.18 | 27.5 0.25 38 @0.306 | 27.75 0.25 42 @0.18 | 28 0.25 38 @0.306 | 28 0.25 41,42 @0.45 | 28 0.25 36 @0.72 | 28.5 0.25 42 @0.18 | 28.5 0.25 38 @0.306 | 29 0.25 42 @0.306 | 29 0.25 38 @0.45 | 29 0.25 36 @0.72 | 29.5 0.25 42 @0.18 | 29.5 0.25 38,41 @0.45 | 29.75 0.25 42 @0.18 | 30 0.25 38 @0.45 | 30 0.25 36 @0.72 | 30.25 0.25 38,42 @0.45 | 30.5 0.25 42 @0.18 | 30.5 0.25 38 @0.306 | 30.75 0.25 42 @0.306 | 30.75 0.25 38 @0.45 | 31 0.25 42 @0.18 | 31 0.25 38,41 @0.45 | 31 0.25 36 @0.72 | 31.25 0.25 38 @0.72 | 31.5 0.25 42 @0.306 | 31.5 0.25 38 @0.72 | 31.75 0.25 42 @0.18 | 31.75 0.25 38 @0.72"
+  },
+  "quiet-bs": {
+   "bars": 8,
+   "notes": "0 1.5 33 @0.66 | 1.5 1.5 33 @0.66 | 3 1 28 @0.66 | 4 1.5 29 @0.66 | 5.5 1.5 29 @0.66 | 7 1 36 @0.66 | 8 1.5 38 @0.66 | 9.5 1.5 38 @0.66 | 11 1 33 @0.66 | 12 1.5 31 @0.66 | 13.5 1.5 31 @0.66 | 15 1 35 @0.66 | 16 1.5 29 @0.66 | 17.5 1.5 29 @0.66 | 19 1 36 @0.66 | 20 1.5 35 @0.66 | 21.5 1.5 35 @0.66 | 23 1 29 @0.66 | 24 1.5 28 @0.66 | 25.5 1.5 28 @0.66 | 27 1 28 @0.66 | 28 1 28 @0.66 | 29 1 28 @0.66 | 30 1 32 @0.66 | 31 1 35 @0.66"
+  },
+  "quiet-vc": {
+   "bars": 8,
+   "notes": "0 4 52 @0.46 | 4 2 48 @0.48 | 6 2 52 @0.48 | 8 4 53 @0.5 | 12 2 53 @0.52 | 14 2 50 @0.52 | 16 2 57 @0.54 | 18 2 55 @0.54 | 20 2 50 @0.56 | 22 2 53 @0.56 | 24 2 52 @0.58 | 26 2 57 @0.58 | 28 1.5 56 @0.6 | 29.5 2.5 59 @0.6"
+  },
+  "quiet-gc": {
+   "bars": 8,
+   "notes": "5 0.5 67 @0.62 | 5.5 0.5 72 @0.62 | 6 2 71 @0.62 | 13 0.5 69 @0.62 | 13.5 0.5 76 @0.62 | 14 2 74 @0.62 | 21 0.5 74 @0.62 | 21.5 0.5 77 @0.62 | 22 2 76 @0.62"
+  },
+  "drop-2-lh": {
+   "bars": 8,
+   "notes": "0 1.5 33,45 @0.58 | 1.5 1.5 33,45 @0.522 | 4 1.5 29,41 @0.58 | 6 0.5 52,57,60 @0.406 | 6.5 0.5 52,57,60 @0.406 | 7 1 52,57,60 @0.464 | 8 1.5 38,50 @0.58 | 9.5 1.5 38,50 @0.522 | 12 1.5 28,40 @0.58 | 14 0.5 56,59,62 @0.406 | 14.5 0.5 56,59,62 @0.406 | 15 1 56,59,62 @0.464 | 16 1.5 36,48 @0.58 | 17.5 1.5 36,48 @0.522 | 20 1.5 32,44 @0.58 | 22 0.5 55,60,63 @0.406 | 22.5 0.5 55,60,63 @0.406 | 23 1 55,60,63 @0.464 | 24 1.5 29,41 @0.58 | 25.5 1.5 29,41 @0.522 | 28 1.5 28,40 @0.58 | 30 0.5 56,59,62 @0.406 | 30.5 0.5 56,59,62 @0.406 | 31 1 56,59,62 @0.464"
+  },
+  "drop-2-dr": {
+   "bars": 8,
+   "notes": "0 0.25 49,51 @0.5 | 0 0.25 36 @0.95 | 0.5 0.25 51 @0.34 | 0.75 0.25 36 @0.8 | 1 0.25 51 @0.5 | 1 0.25 36,38 @0.95 | 1.5 0.25 51 @0.34 | 1.75 0.25 38 @0.2 | 1.75 0.25 36 @0.8 | 2 0.25 51 @0.5 | 2.25 0.25 38 @0.2 | 2.5 0.25 51 @0.34 | 2.5 0.25 36 @0.8 | 2.75 0.25 38 @0.2 | 3 0.25 51 @0.5 | 3 0.25 36,38 @0.95 | 3.5 0.25 51 @0.34 | 3.75 0.25 38 @0.2 | 4 0.25 51 @0.5 | 4 0.25 36 @0.95 | 4.5 0.25 38 @0.2 | 4.5 0.25 51 @0.34 | 4.5 0.25 36 @0.8 | 5 0.25 51 @0.5 | 5 0.25 36,38 @0.95 | 5.5 0.25 51 @0.34 | 5.75 0.25 38 @0.2 | 5.75 0.25 36 @0.8 | 6 0.25 51 @0.5 | 6.25 0.25 38 @0.2 | 6.5 0.25 51 @0.34 | 6.5 0.25 36 @0.8 | 7 0.25 51 @0.5 | 7 0.25 36,38 @0.95 | 7.5 0.25 51 @0.34 | 7.5 0.25 36 @0.8 | 7.75 0.25 38 @0.5 | 8 0.25 51 @0.5 | 8 0.25 36 @0.95 | 8.5 0.25 51 @0.34 | 8.75 0.25 36 @0.8 | 9 0.25 51 @0.5 | 9 0.25 36,38 @0.95 | 9.5 0.25 51 @0.34 | 9.75 0.25 38 @0.2 | 9.75 0.25 36 @0.8 | 10 0.25 51 @0.5 | 10 0.25 36 @0.95 | 10.25 0.25 38 @0.2 | 10.5 0.25 51 @0.34 | 10.5 0.25 36 @0.8 | 10.75 0.25 38 @0.2 | 11 0.25 51 @0.5 | 11 0.25 38 @0.95 | 11.5 0.25 51 @0.34 | 11.75 0.25 38 @0.2 | 12 0.25 51 @0.5 | 12 0.25 36 @0.95 | 12.5 0.25 38 @0.2 | 12.5 0.25 51 @0.34 | 12.5 0.25 36 @0.8 | 13 0.25 51 @0.5 | 13 0.25 36,38 @0.95 | 13.5 0.25 51 @0.34 | 13.5 0.25 36 @0.8 | 13.75 0.25 38 @0.2 | 14 0.25 51 @0.5 | 14 0.25 38 @0.8 | 14 0.25 36 @0.95 | 14.5 0.25 51 @0.34 | 14.5 0.25 38 @0.5 | 14.75 0.25 38 @0.8 | 15 0.25 38,51 @0.5 | 15.25 0.25 38 @0.8 | 15.5 0.25 51 @0.34 | 15.5 0.25 38 @0.95 | 15.75 0.25 38 @0.8 | 16 0.25 51 @0.5 | 16 0.25 36 @0.95 | 16.5 0.25 51 @0.34 | 16.75 0.25 36 @0.8 | 17 0.25 51 @0.5 | 17 0.25 36,38 @0.95 | 17.5 0.25 51 @0.34 | 17.75 0.25 38 @0.2 | 17.75 0.25 36 @0.8 | 18 0.25 51 @0.5 | 18.25 0.25 38 @0.2 | 18.5 0.25 51 @0.34 | 18.5 0.25 36 @0.8 | 18.75 0.25 38 @0.2 | 19 0.25 51 @0.5 | 19 0.25 36,38 @0.95 | 19.5 0.25 51 @0.34 | 19.75 0.25 38 @0.2 | 20 0.25 51 @0.5 | 20 0.25 36 @0.95 | 20.5 0.25 38 @0.2 | 20.5 0.25 51 @0.34 | 20.5 0.25 36 @0.8 | 21 0.25 51 @0.5 | 21 0.25 36,38 @0.95 | 21.5 0.25 51 @0.34 | 21.75 0.25 38 @0.2 | 21.75 0.25 36 @0.8 | 22 0.25 51 @0.5 | 22.25 0.25 38 @0.2 | 22.5 0.25 51 @0.34 | 22.5 0.25 36 @0.8 | 23 0.25 51 @0.5 | 23 0.25 36,38 @0.95 | 23.5 0.25 51 @0.34 | 23.5 0.25 36 @0.8 | 23.75 0.25 38 @0.5 | 24 0.25 51 @0.5 | 24 0.25 36 @0.95 | 24.5 0.25 51 @0.34 | 24.75 0.25 36 @0.8 | 25 0.25 51 @0.5 | 25 0.25 36,38 @0.95 | 25.5 0.25 51 @0.34 | 25.75 0.25 38 @0.2 | 25.75 0.25 36 @0.8 | 26 0.25 51 @0.5 | 26 0.25 36 @0.95 | 26.25 0.25 38 @0.2 | 26.5 0.25 51 @0.34 | 26.5 0.25 36 @0.8 | 26.75 0.25 38 @0.2 | 27 0.25 51 @0.5 | 27 0.25 38 @0.95 | 27.5 0.25 51 @0.34 | 27.75 0.25 38 @0.2 | 28 0.25 51 @0.5 | 28 0.25 36 @0.95 | 28.5 0.25 38 @0.2 | 28.5 0.25 51 @0.34 | 28.5 0.25 36 @0.8 | 29 0.25 51 @0.5 | 29 0.25 36,38 @0.95 | 29.5 0.25 51 @0.34 | 29.5 0.25 36 @0.8 | 29.75 0.25 38 @0.2 | 30 0.25 51 @0.5 | 30 0.25 38 @0.8 | 30 0.25 36 @0.95 | 30.5 0.25 51 @0.34 | 30.5 0.25 38 @0.5 | 30.75 0.25 38 @0.8 | 31 0.25 38,51 @0.5 | 31.25 0.25 38 @0.8 | 31.5 0.25 51 @0.34 | 31.5 0.25 38 @0.95 | 31.75 0.25 38 @0.8"
+  },
+  "drop-2-bs": {
+   "bars": 8,
+   "notes": "0 0.5 33 @0.84 | 0.5 0.5 45 @0.84 | 1 0.5 33 @0.84 | 1.5 0.5 31 @0.84 | 2 1 33 @0.84 | 3 0.5 40 @0.84 | 3.5 0.5 43 @0.84 | 4 0.5 29 @0.84 | 4.5 0.5 41 @0.84 | 5 0.5 29 @0.84 | 5.5 0.5 36 @0.84 | 6 1 29 @0.84 | 7 0.5 33 @0.84 | 7.5 0.5 36 @0.84 | 8 0.5 38 @0.84 | 8.5 0.5 38 @0.84 | 9 0.5 45 @0.84 | 9.5 0.5 38 @0.84 | 10 1 38 @0.84 | 11 0.5 41 @0.84 | 11.5 0.5 45 @0.84 | 12 0.5 28 @0.84 | 12.5 0.5 40 @0.84 | 13 0.5 28 @0.84 | 13.5 0.5 35 @0.84 | 14 1 40 @0.84 | 15 0.5 38 @0.84 | 15.5 0.5 35 @0.84 | 16 0.5 36 @0.84 | 16.5 0.5 36 @0.84 | 17 0.5 43 @0.84 | 17.5 0.5 36 @0.84 | 18 1 36 @0.84 | 19 0.5 39 @0.84 | 19.5 0.5 43 @0.84 | 20 0.5 32 @0.84 | 20.5 0.5 44 @0.84 | 21 0.5 32 @0.84 | 21.5 0.5 39 @0.84 | 22 1 32 @0.84 | 23 0.5 36 @0.84 | 23.5 0.5 39 @0.84 | 24 0.5 29 @0.84 | 24.5 0.5 41 @0.84 | 25 1 33 @0.84 | 26 1 38 @0.84 | 27 0.5 41 @0.84 | 27.5 0.5 38 @0.84 | 28 0.5 28 @0.84 | 28.5 0.5 40 @0.84 | 29 0.5 28 @0.84 | 29.5 0.5 35 @0.84 | 30 1 40 @0.84 | 31 0.5 38 @0.84 | 31.5 0.5 35 @0.84"
+  },
+  "drop-2-gl": {
+   "bars": 8,
+   "notes": "0 0.5 45,52,57 @0.58 | 0.5 0.5 45,52,57 @0.319 | 1 0.5 45,52,57 @0.348 | 1.5 0.5 45,52,57 @0.551 | 2 0.5 45,52,57 @0.319 | 2.5 0.5 45,52,57 @0.348 | 3 1 45,52,57 @0.551 | 4 1 41,48,53 @0.58 | 5 0.5 41,48,53 @0.348 | 5.5 0.5 41,48,53 @0.522 | 6 0.5 41,48,53 @0.319 | 6.5 0.5 41,48,53 @0.348 | 7 0.5 41,48,53 @0.551 | 7.5 0.5 41,48,53 @0.406 | 8 0.5 50,57,62 @0.58 | 8.5 0.5 50,57,62 @0.319 | 9 0.5 50,57,62 @0.348 | 9.5 0.5 50,57,62 @0.551 | 10 0.5 50,57,62 @0.319 | 10.5 0.5 50,57,62 @0.348 | 11 1 50,57,62 @0.551 | 12 1 40,47,52 @0.58 | 13 0.5 40,47,52 @0.348 | 13.5 0.5 40,47,52 @0.522 | 14 0.5 40,47,52 @0.319 | 14.5 0.5 40,47,52 @0.348 | 15 0.5 40,47,52 @0.551 | 15.5 0.5 40,47,52 @0.406 | 16 0.5 48,55,60 @0.58 | 16.5 0.5 48,55,60 @0.319 | 17 0.5 48,55,60 @0.348 | 17.5 0.5 48,55,60 @0.551 | 18 0.5 48,55,60 @0.319 | 18.5 0.5 48,55,60 @0.348 | 19 1 48,55,60 @0.551 | 20 1 44,51,56 @0.58 | 21 0.5 44,51,56 @0.348 | 21.5 0.5 44,51,56 @0.522 | 22 0.5 44,51,56 @0.319 | 22.5 0.5 44,51,56 @0.348 | 23 0.5 44,51,56 @0.551 | 23.5 0.5 44,51,56 @0.406 | 24 0.5 41,50,57 @0.58 | 24.5 0.5 41,50,57 @0.319 | 25 0.5 41,50,57 @0.348 | 25.5 0.5 41,50,57 @0.551 | 26 0.5 41,50,57 @0.319 | 26.5 0.5 41,50,57 @0.348 | 27 1 41,50,57 @0.551 | 28 1 40,47,52 @0.58 | 29 0.5 40,47,52 @0.348 | 29.5 0.5 40,47,52 @0.522 | 30 0.5 40,47,52 @0.319 | 30.5 0.5 40,47,52 @0.348 | 31 0.5 40,47,52 @0.551 | 31.5 0.5 40,47,52 @0.406"
+  },
+  "drop-2-gr": {
+   "bars": 8,
+   "notes": "0 0.5 45,52,57 @0.58 | 0.5 0.5 45,52,57 @0.319 | 1 0.5 45,52,57 @0.348 | 1.5 0.5 45,52,57 @0.551 | 2 0.5 45,52,57 @0.319 | 2.5 0.5 45,52,57 @0.348 | 3 1 45,52,57 @0.551 | 4 1 41,48,53 @0.58 | 5 0.5 41,48,53 @0.348 | 5.5 0.5 41,48,53 @0.522 | 6 0.5 41,48,53 @0.319 | 6.5 0.5 41,48,53 @0.348 | 7 0.5 41,48,53 @0.551 | 7.5 0.5 41,48,53 @0.406 | 8 0.5 50,57,62 @0.58 | 8.5 0.5 50,57,62 @0.319 | 9 0.5 50,57,62 @0.348 | 9.5 0.5 50,57,62 @0.551 | 10 0.5 50,57,62 @0.319 | 10.5 0.5 50,57,62 @0.348 | 11 1 50,57,62 @0.551 | 12 1 40,47,52 @0.58 | 13 0.5 40,47,52 @0.348 | 13.5 0.5 40,47,52 @0.522 | 14 0.5 40,47,52 @0.319 | 14.5 0.5 40,47,52 @0.348 | 15 0.5 40,47,52 @0.551 | 15.5 0.5 40,47,52 @0.406 | 16 0.5 48,55,60 @0.58 | 16.5 0.5 48,55,60 @0.319 | 17 0.5 48,55,60 @0.348 | 17.5 0.5 48,55,60 @0.551 | 18 0.5 48,55,60 @0.319 | 18.5 0.5 48,55,60 @0.348 | 19 1 48,55,60 @0.551 | 20 1 44,51,56 @0.58 | 21 0.5 44,51,56 @0.348 | 21.5 0.5 44,51,56 @0.522 | 22 0.5 44,51,56 @0.319 | 22.5 0.5 44,51,56 @0.348 | 23 0.5 44,51,56 @0.551 | 23.5 0.5 44,51,56 @0.406 | 24 0.5 41,50,57 @0.58 | 24.5 0.5 41,50,57 @0.319 | 25 0.5 41,50,57 @0.348 | 25.5 0.5 41,50,57 @0.551 | 26 0.5 41,50,57 @0.319 | 26.5 0.5 41,50,57 @0.348 | 27 1 41,50,57 @0.551 | 28 1 40,47,52 @0.58 | 29 0.5 40,47,52 @0.348 | 29.5 0.5 40,47,52 @0.522 | 30 0.5 40,47,52 @0.319 | 30.5 0.5 40,47,52 @0.348 | 31 0.5 40,47,52 @0.551 | 31.5 0.5 40,47,52 @0.406"
+  },
+  "drop-2-vn": {
+   "bars": 8,
+   "notes": "0 1.5 67 @0.817 | 1.5 1.5 69 @0.86 | 3 3 76 @0.946 | 6 0.5 74 @0.757 | 6.5 0.5 72 @0.757 | 7 1 74 @0.817 | 8 1.5 67 @0.817 | 9.5 1.5 69 @0.86 | 11 3 72 @0.903 | 14 0.5 71 @0.757 | 14.5 0.5 69 @0.757 | 15 1 71 @0.817 | 16 1.5 70 @0.843 | 17.5 1.5 72 @0.886 | 19 3 79 @0.998 | 22 0.5 77 @0.791 | 22.5 0.5 75 @0.791 | 23 1 77 @0.86 | 24 1.5 77 @0.886 | 25.5 1.5 76 @0.86 | 27 1 74 @0.817 | 28 1.5 76 @0.877 | 29.5 2.1 71 @0.817"
+  },
+  "drop-2-p2": {
+   "bars": 8,
+   "notes": "3 0.275 45,57 @0.748 | 3.25 0.275 47,59 @0.503 | 3.5 0.275 48,60 @0.585 | 3.75 0.275 52,64 @0.503 | 4 0.275 57,69 @0.748 | 4.25 0.275 55,67 @0.503 | 4.5 0.275 52,64 @0.585 | 4.75 0.275 48,60 @0.503 | 5 0.275 57,69 @0.748 | 5.25 0.275 52,64 @0.503 | 5.5 0.275 48,60 @0.585 | 5.75 0.275 45,57 @0.503 | 11 0.275 50,62 @0.748 | 11.25 0.275 52,64 @0.503 | 11.5 0.275 53,65 @0.585 | 11.75 0.275 57,69 @0.503 | 12 0.275 60,72 @0.748 | 12.25 0.275 57,69 @0.503 | 12.5 0.275 53,65 @0.585 | 12.75 0.275 52,64 @0.503 | 13 0.275 62,74 @0.748 | 13.25 0.275 60,72 @0.503 | 13.5 0.275 57,69 @0.585 | 13.75 0.275 53,65 @0.503 | 19 0.275 48,60 @0.748 | 19.25 0.275 50,62 @0.503 | 19.5 0.275 51,63 @0.585 | 19.75 0.275 55,67 @0.503 | 20 0.275 60,72 @0.748 | 20.25 0.275 58,70 @0.503 | 20.5 0.275 55,67 @0.585 | 20.75 0.275 51,63 @0.503 | 21 0.275 60,72 @0.748 | 21.25 0.275 56,68 @0.503 | 21.5 0.275 51,63 @0.585 | 21.75 0.275 48,60 @0.503"
+  },
+  "drop-2-climbs-lh": {
+   "bars": 8,
+   "notes": "0 1.4 29,41,52,57 @0.56 | 1.5 1.4 52,57,60,64 @0.448 | 3 0.9 52,57,60,64 @0.504 | 4 1.4 31,43,50,57 @0.56 | 5.5 0.5 50,57,59,62 @0.448 | 6.5 0.5 50,57,59,62 @0.42 | 7 0.9 50,57,59,62 @0.504 | 8 1.4 28,40,55,59 @0.56 | 9.5 1.4 55,59,62,64 @0.448 | 11 0.9 55,59,62,64 @0.504 | 12 1.4 33,45,52,57 @0.56 | 13.5 0.5 52,57,60,64 @0.448 | 14.5 0.5 52,57,60,64 @0.42 | 15 0.9 52,57,60,64 @0.504 | 16 1.4 38,50,53,57 @0.56 | 17.5 1.4 53,57,60,64 @0.448 | 19 0.9 53,57,60,64 @0.504 | 20 1.4 39,51,54,57 @0.56 | 21.5 0.5 54,57,59,63 @0.448 | 22.5 0.5 54,57,59,63 @0.42 | 23 0.9 54,57,59,63 @0.504 | 24 1.4 28,40,56,59 @0.56 | 25.5 1.4 56,59,62,64 @0.448 | 27 0.9 56,59,62,64 @0.504 | 28 1.4 28,40,57,59 @0.56 | 29.5 0.5 57,59,62,64 @0.448 | 30.5 0.5 57,59,62,64 @0.42 | 31 0.9 57,59,62,64 @0.504"
+  },
+  "drop-2-climbs-dr": {
+   "bars": 8,
+   "notes": "0 0.25 49,51 @0.5 | 0 0.25 36 @0.95 | 0.5 0.25 38 @0.2 | 1 0.25 51 @0.34 | 1.5 0.25 38 @0.2 | 1.5 0.25 36 @0.8 | 2 0.25 51 @0.5 | 2 0.25 38 @0.95 | 2.5 0.25 36 @0.8 | 2.75 0.25 38 @0.2 | 3 0.25 51 @0.34 | 3.5 0.25 38 @0.2 | 3.5 0.25 51 @0.34 | 4 0.25 51 @0.5 | 4 0.25 36 @0.95 | 4.75 0.25 36 @0.8 | 5 0.25 38 @0.2 | 5 0.25 51 @0.34 | 5.5 0.25 38 @0.2 | 5.5 0.25 36 @0.8 | 6 0.25 51 @0.5 | 6 0.25 38 @0.95 | 6.75 0.25 38 @0.2 | 7 0.25 51 @0.34 | 7.25 0.25 38 @0.2 | 7.5 0.25 38 @0.2 | 7.5 0.25 51 @0.34 | 7.75 0.25 38 @0.5 | 8 0.25 51 @0.5 | 8 0.25 36 @0.95 | 8.5 0.25 38 @0.2 | 9 0.25 51 @0.34 | 9.5 0.25 38 @0.2 | 9.5 0.25 36 @0.8 | 10 0.25 51 @0.5 | 10 0.25 38 @0.95 | 10.5 0.25 36 @0.8 | 10.75 0.25 38 @0.2 | 11 0.25 51 @0.34 | 11.5 0.25 38 @0.2 | 11.5 0.25 51 @0.34 | 12 0.25 51 @0.5 | 12 0.25 36 @0.95 | 12.75 0.25 36 @0.8 | 13 0.25 38 @0.2 | 13 0.25 51 @0.34 | 13.5 0.25 38 @0.2 | 13.5 0.25 36 @0.8 | 14 0.25 51 @0.5 | 14 0.25 38 @0.95 | 14.75 0.25 38 @0.2 | 15 0.25 51 @0.34 | 15.25 0.25 38 @0.2 | 15.5 0.25 38 @0.2 | 15.5 0.25 51 @0.34 | 15.75 0.25 38 @0.5 | 16 0.25 42 @0.5 | 16 0.25 36 @0.95 | 16.5 0.25 42 @0.34 | 16.75 0.25 36 @0.8 | 17 0.25 42 @0.5 | 17 0.25 36,38 @0.95 | 17.5 0.25 42 @0.34 | 17.75 0.25 38 @0.2 | 17.75 0.25 36 @0.8 | 18 0.25 42 @0.5 | 18.25 0.25 38 @0.2 | 18.5 0.25 42 @0.34 | 18.5 0.25 36 @0.8 | 18.75 0.25 38 @0.2 | 19 0.25 42 @0.5 | 19 0.25 36,38 @0.95 | 19.5 0.25 42 @0.34 | 19.75 0.25 38 @0.2 | 20 0.25 42 @0.5 | 20 0.25 36 @0.95 | 20.5 0.25 38 @0.2 | 20.5 0.25 42 @0.34 | 20.5 0.25 36 @0.8 | 21 0.25 42 @0.5 | 21 0.25 36,38 @0.95 | 21.5 0.25 42 @0.34 | 21.75 0.25 38 @0.2 | 21.75 0.25 36 @0.8 | 22 0.25 42 @0.5 | 22.25 0.25 38 @0.2 | 22.5 0.25 42 @0.34 | 22.5 0.25 36 @0.8 | 23 0.25 42 @0.5 | 23 0.25 36,38 @0.95 | 23.5 0.25 42 @0.34 | 23.5 0.25 36 @0.8 | 23.75 0.25 38 @0.5 | 24 0.25 42 @0.5 | 24 0.25 36 @0.95 | 24.5 0.25 42 @0.34 | 24.75 0.25 36 @0.8 | 25 0.25 42 @0.5 | 25 0.25 36,38 @0.95 | 25.5 0.25 42 @0.34 | 25.75 0.25 38 @0.2 | 25.75 0.25 36 @0.8 | 26 0.25 42 @0.5 | 26 0.25 36 @0.95 | 26.25 0.25 38 @0.2 | 26.5 0.25 42 @0.34 | 26.5 0.25 36 @0.8 | 26.75 0.25 38 @0.2 | 27 0.25 42 @0.5 | 27 0.25 38 @0.95 | 27.5 0.25 42 @0.34 | 27.75 0.25 38 @0.2 | 28 0.25 38 @0.2 | 28 0.25 42 @0.5 | 28 0.25 36 @0.95 | 28.5 0.25 38 @0.2 | 28.5 0.25 42 @0.34 | 28.5 0.25 36 @0.8 | 29 0.25 38,42 @0.5 | 29 0.25 36 @0.95 | 29.5 0.25 42 @0.34 | 29.5 0.25 38 @0.5 | 29.5 0.25 36 @0.8 | 30 0.25 38 @0.5 | 30 0.25 36 @0.95 | 30.25 0.25 38 @0.5 | 30.5 0.25 41 @0.5 | 30.5 0.25 38 @0.8 | 30.75 0.25 38 @0.5 | 31 0.25 41 @0.5 | 31 0.25 38 @0.8 | 31.25 0.25 38 @0.8 | 31.5 0.25 41 @0.5 | 31.5 0.25 38 @0.95 | 31.75 0.25 38 @0.95"
+  },
+  "drop-2-climbs-bs": {
+   "bars": 8,
+   "notes": "0 1.5 29 @0.84 | 1.5 1.5 36 @0.84 | 3 1 41 @0.84 | 4 1.5 31 @0.84 | 5.5 1.5 38 @0.84 | 7 1 43 @0.84 | 8 1.5 28 @0.84 | 9.5 1.5 35 @0.84 | 11 1 40 @0.84 | 12 1.5 33 @0.84 | 13.5 1.5 40 @0.84 | 15 1 45 @0.84 | 16 0.5 38 @0.84 | 16.5 0.5 38 @0.84 | 17 0.5 45 @0.84 | 17.5 0.5 38 @0.84 | 18 1 38 @0.84 | 19 0.5 41 @0.84 | 19.5 0.5 45 @0.84 | 20 0.5 39 @0.84 | 20.5 0.5 39 @0.84 | 21 0.5 42 @0.84 | 21.5 0.5 39 @0.84 | 22 1 35 @0.84 | 23 0.5 39 @0.84 | 23.5 0.5 42 @0.84 | 24 0.5 28 @0.84 | 24.5 0.5 40 @0.84 | 25 0.5 28 @0.84 | 25.5 0.5 35 @0.84 | 26 1 40 @0.84 | 27 0.5 38 @0.84 | 27.5 0.5 35 @0.84 | 28 0.5 28 @0.84 | 28.5 0.5 40 @0.84 | 29 0.5 28 @0.84 | 29.5 0.5 35 @0.84 | 30 0.5 38 @0.84 | 30.5 0.5 40 @0.84 | 31 0.5 42 @0.84 | 31.5 0.5 44 @0.84"
+  },
+  "drop-2-climbs-gl": {
+   "bars": 8,
+   "notes": "0 3 41,48,53 @0.6 | 3 1 41,48,53 @0.48 | 4 3 43,50,55 @0.6 | 7 1 43,50,55 @0.48 | 8 3 40,47,52 @0.6 | 11 1 40,47,52 @0.48 | 12 3 45,52,57 @0.6 | 15 1 45,52,57 @0.48 | 16 1.5 50,57,62 @0.6 | 17.5 1.5 50,57,62 @0.54 | 19 0.5 50,57,62 @0.54 | 19.5 0.5 50,57,62 @0.54 | 20 1.5 51,57,59 @0.6 | 21.5 1.5 51,57,59 @0.54 | 23 0.5 51,57,59 @0.54 | 23.5 0.5 51,57,59 @0.54 | 24 1.5 40,47,52 @0.6 | 25.5 1.5 40,47,52 @0.54 | 27 0.5 40,47,52 @0.54 | 27.5 0.5 40,47,52 @0.54 | 28 1.5 40,47,52 @0.6 | 29.5 1.5 40,47,52 @0.54 | 31 0.5 40,47,52 @0.54 | 31.5 0.5 40,47,52 @0.54"
+  },
+  "drop-2-climbs-gr": {
+   "bars": 8,
+   "notes": "0 3 41,48,53 @0.6 | 3 1 41,48,53 @0.48 | 4 3 43,50,55 @0.6 | 7 1 43,50,55 @0.48 | 8 3 40,47,52 @0.6 | 11 1 40,47,52 @0.48 | 12 3 45,52,57 @0.6 | 15 1 45,52,57 @0.48 | 16 1.5 50,57,62 @0.6 | 17.5 1.5 50,57,62 @0.54 | 19 0.5 50,57,62 @0.54 | 19.5 0.5 50,57,62 @0.54 | 20 1.5 51,57,59 @0.6 | 21.5 1.5 51,57,59 @0.54 | 23 0.5 51,57,59 @0.54 | 23.5 0.5 51,57,59 @0.54 | 24 1.5 40,47,52 @0.6 | 25.5 1.5 40,47,52 @0.54 | 27 0.5 40,47,52 @0.54 | 27.5 0.5 40,47,52 @0.54 | 28 1.5 40,47,52 @0.6 | 29.5 1.5 40,47,52 @0.54 | 31 0.5 40,47,52 @0.54 | 31.5 0.5 40,47,52 @0.54"
+  },
+  "drop-2-climbs-vc": {
+   "bars": 8,
+   "notes": "0 2 57 @0.56 | 2 2 60 @0.56 | 4 2 59 @0.575 | 6 2 55 @0.575 | 8 2 55 @0.59 | 10 2 59 @0.59 | 12 2 60 @0.605 | 14 2 57 @0.605 | 16 2 57 @0.62 | 18 2 62 @0.62 | 20 2 63 @0.635 | 22 2 59 @0.635 | 24 2 59 @0.65 | 26 2 64 @0.65 | 28 1.5 64 @0.665 | 29.5 2.5 62 @0.665"
+  },
+  "drop-2-climbs-vn": {
+   "bars": 8,
+   "notes": "0.5 0.5 72 @0.731 | 1 0.5 74 @0.791 | 1.5 1.5 76 @0.903 | 3 1 77 @0.86 | 4 1.5 74 @0.86 | 5.5 0.5 72 @0.757 | 6 1.75 71 @0.817 | 8.5 0.5 71 @0.731 | 9 0.5 72 @0.791 | 9.5 1.5 74 @0.886 | 11 1 76 @0.86 | 12 1.5 72 @0.86 | 13.5 0.5 71 @0.757 | 14 1.75 69 @0.817 | 16.5 0.5 74 @0.757 | 17 0.5 76 @0.817 | 17.5 1.5 77 @0.929 | 19 1 79 @0.86 | 20 1.5 78 @0.886 | 21.5 0.5 76 @0.791 | 22 1.75 75 @0.86 | 24.5 0.5 76 @0.791 | 25 0.5 78 @0.86 | 25.5 1.5 80 @0.946 | 27 1 78 @0.86 | 28 1.5 81 @1 | 29.5 2.3 80 @0.903"
+  },
+  "the-eye-pf": {
+   "bars": 8,
+   "notes": "16 1.5 57 @0.66 | 16 1.5 69 @0.8 | 17.5 1.5 59 @0.66 | 17.5 1.5 71 @0.8 | 19 4 66 @0.713 | 19 4 78 @0.864 | 23 1 64 @0.66 | 23 1 76 @0.8 | 24 1.5 67 @0.72 | 24 1.5 79 @0.88 | 25.5 1.5 66 @0.72 | 25.5 1.5 78 @0.88 | 27 1 64 @0.72 | 27 1 76 @0.88 | 28 2 66 @0.72 | 28 2 78 @0.88"
+  },
+  "the-eye-lh": {
+   "bars": 8,
+   "notes": "0 3.75 37,44 @0.5 | 4 3.75 33,40 @0.5 | 8 3.75 30,37 @0.5 | 12 3.75 38,45 @0.5 | 16 0.5 35,42 @0.5 | 16.5 0.5 50,57 @0.3 | 17 0.5 50,57 @0.325 | 17.5 0.5 35,42 @0.475 | 18 0.5 50,57 @0.3 | 18.5 0.5 50,57 @0.325 | 19 0.5 35,42 @0.475 | 19.5 0.5 50,57 @0.4 | 20 0.5 31,38 @0.54 | 20.5 0.5 47,54 @0.324 | 21 0.5 47,54 @0.351 | 21.5 0.5 31,38 @0.513 | 22 0.5 47,54 @0.324 | 22.5 0.5 47,54 @0.351 | 23 0.5 31,38 @0.513 | 23.5 0.5 47,54 @0.432 | 24 0.5 28,35 @0.58 | 24.5 0.5 55,59 @0.348 | 25 0.5 55,59 @0.377 | 25.5 0.5 28,35 @0.551 | 26 0.5 55,59 @0.348 | 26.5 0.5 55,59 @0.377 | 27 0.5 28,35 @0.551 | 27.5 0.5 55,59 @0.464 | 28 3.8 30,37,58,61,64,66 @0.6"
+  },
+  "the-eye-dr": {
+   "bars": 8,
+   "notes": "0 0.25 42 @0.34 | 0 0.25 36 @0.5 | 0.5 0.25 41 @0.34 | 1 0.25 42 @0.2 | 1.5 0.25 36,41 @0.34 | 2 0.25 42 @0.34 | 2.5 0.25 41 @0.34 | 3 0.25 42 @0.2 | 3.5 0.25 41 @0.2 | 4 0.25 42 @0.34 | 4 0.25 36 @0.5 | 4.5 0.25 41 @0.34 | 5 0.25 42 @0.2 | 5.5 0.25 36,41 @0.34 | 6 0.25 42 @0.34 | 6.5 0.25 41 @0.34 | 7 0.25 42 @0.2 | 7.5 0.25 42 @0.2 | 7.5 0.25 41 @0.34 | 8 0.25 42 @0.34 | 8 0.25 36 @0.8 | 8.5 0.25 42 @0.2 | 8.5 0.25 41 @0.34 | 9 0.25 42 @0.34 | 9.5 0.25 42 @0.2 | 9.5 0.25 41 @0.34 | 9.5 0.25 36 @0.5 | 10 0.25 42 @0.34 | 10.5 0.25 42 @0.2 | 10.5 0.25 41 @0.34 | 11 0.25 42 @0.34 | 11 0.25 36 @0.5 | 11.5 0.25 42 @0.2 | 11.5 0.25 41 @0.5 | 12 0.25 42 @0.34 | 12 0.25 36 @0.8 | 12.5 0.25 42 @0.2 | 12.5 0.25 41 @0.34 | 13 0.25 42 @0.34 | 13.5 0.25 42 @0.2 | 13.5 0.25 41 @0.34 | 13.5 0.25 36 @0.5 | 14 0.25 38 @0.2 | 14 0.25 42 @0.34 | 14.5 0.25 42 @0.2 | 14.5 0.25 41 @0.5 | 15 0.25 38 @0.2 | 15 0.25 42 @0.34 | 15 0.25 36,41 @0.5 | 15.5 0.25 38,42 @0.2 | 15.5 0.25 41 @0.5 | 15.75 0.25 38 @0.2 | 16 0.25 38 @0.2 | 16 0.25 42 @0.5 | 16 0.25 36 @0.95 | 16.5 0.25 42 @0.34 | 16.75 0.25 38 @0.2 | 17 0.25 38 @0.2 | 17 0.25 42 @0.5 | 17 0.25 36 @0.8 | 17.5 0.25 42 @0.34 | 17.75 0.25 38 @0.2 | 18 0.25 38 @0.2 | 18 0.25 42 @0.5 | 18 0.25 36 @0.8 | 18.5 0.25 42 @0.34 | 18.75 0.25 38 @0.2 | 19 0.25 38 @0.2 | 19 0.25 42 @0.5 | 19 0.25 36 @0.8 | 19.5 0.25 38 @0.2 | 19.5 0.25 42 @0.34 | 19.75 0.25 38 @0.2 | 20 0.25 38 @0.34 | 20 0.25 42 @0.5 | 20 0.25 36 @0.95 | 20.5 0.25 42 @0.34 | 20.75 0.25 38 @0.34 | 21 0.25 38 @0.34 | 21 0.25 42 @0.5 | 21 0.25 36 @0.8 | 21.5 0.25 42 @0.34 | 21.75 0.25 38 @0.34 | 22 0.25 38 @0.34 | 22 0.25 42 @0.5 | 22 0.25 36 @0.8 | 22.5 0.25 42 @0.34 | 22.75 0.25 38 @0.34 | 23 0.25 38 @0.34 | 23 0.25 42 @0.5 | 23 0.25 36 @0.8 | 23.5 0.25 38,42 @0.34 | 23.75 0.25 38 @0.34 | 24 0.25 38 @0.34 | 24 0.25 36 @0.95 | 24.5 0.25 38 @0.34 | 24.5 0.25 36 @0.8 | 24.75 0.25 38 @0.5 | 25 0.25 38 @0.34 | 25 0.25 36 @0.8 | 25.5 0.25 38 @0.34 | 25.5 0.25 36 @0.8 | 25.75 0.25 38 @0.5 | 26 0.25 38 @0.5 | 26 0.25 36 @0.8 | 26.5 0.25 38 @0.5 | 26.5 0.25 36 @0.8 | 26.75 0.25 38 @0.8 | 27 0.25 38,41 @0.5 | 27 0.25 36 @0.8 | 27.25 0.25 38 @0.5 | 27.5 0.25 41 @0.5 | 27.5 0.25 36,38 @0.8 | 27.75 0.25 38 @0.8 | 28 0.25 49 @0.5 | 28 0.25 36 @0.95 | 29 0.25 42 @0.2 | 30 0.25 42 @0.34 | 30 0.25 41 @0.5 | 30.5 0.25 38 @0.2 | 30.75 0.25 41 @0.5 | 31 0.25 38 @0.5 | 31 0.25 36 @0.8 | 31.25 0.25 38 @0.8 | 31.5 0.25 36,38 @0.8 | 31.75 0.25 38 @0.95"
+  },
+  "the-eye-bs": {
+   "bars": 8,
+   "notes": "0 1.5 37 @0.62 | 1.5 1.5 37 @0.62 | 3 1 32 @0.62 | 4 1.5 33 @0.65 | 5.5 1.5 33 @0.65 | 7 1 28 @0.65 | 8 1.5 30 @0.68 | 9.5 1.5 30 @0.68 | 11 1 37 @0.68 | 12 1.5 38 @0.71 | 13.5 1.5 38 @0.71 | 15 1 33 @0.71 | 16 0.5 35 @0.74 | 16.5 0.5 35 @0.74 | 17 0.5 35 @0.74 | 17.5 0.5 35 @0.74 | 18 1 35 @0.74 | 19 1 42 @0.74 | 20 0.5 31 @0.77 | 20.5 0.5 31 @0.77 | 21 0.5 31 @0.77 | 21.5 0.5 31 @0.77 | 22 1 31 @0.77 | 23 1 38 @0.77 | 24 0.5 28 @0.8 | 24.5 0.5 28 @0.8 | 25 0.5 28 @0.8 | 25.5 0.5 28 @0.8 | 26 0.5 28 @0.8 | 26.5 0.5 31 @0.8 | 27 0.5 33 @0.8 | 27.5 0.5 35 @0.8 | 28 2 30 @0.83 | 31.5 0.5 30 @0.83"
+  },
+  "the-eye-gl": {
+   "bars": 8,
+   "notes": "16 4 47,54,59 @0.5 | 20 4 43,50,55 @0.55 | 24 1.5 40,47,52 @0.6 | 25.5 1.5 40,47,52 @0.6 | 27 0.5 40,47,52 @0.6 | 27.5 0.5 40,47,52 @0.6"
+  },
+  "the-eye-gr": {
+   "bars": 8,
+   "notes": "16 4 47,54,59 @0.5 | 20 4 43,50,55 @0.55 | 24 1.5 40,47,52 @0.6 | 25.5 1.5 40,47,52 @0.6 | 27 0.5 40,47,52 @0.6 | 27.5 0.5 40,47,52 @0.6"
+  },
+  "the-eye-vc": {
+   "bars": 8,
+   "notes": "0 1.5 59 @0.74 | 1.5 1.5 61 @0.74 | 3 4 68 @0.777 | 7 1 66 @0.74 | 8 4 57 @0.54 | 12 2 54 @0.54 | 14 2 57 @0.54 | 16 4 50 @0.6 | 20 4 59 @0.6 | 24 4 55 @0.6 | 28 4 58 @0.6"
+  },
+  "the-eye-gc": {
+   "bars": 8,
+   "notes": "8 1.5 64 @0.8 | 9.5 1.5 66 @0.8 | 11 4 73 @0.84 | 15 1 71 @0.8"
+  },
+  "the-eye-ga": {
+   "bars": 8,
+   "notes": "0 2 52 @0.42 | 0.5 2 59 @0.336 | 1 1.5 63 @0.357 | 1.5 2 59 @0.42 | 2 1.5 64 @0.399 | 2.5 1.5 63 @0.336 | 3 1 59 @0.357 | 3.5 0.5 63 @0.315 | 4 2 49 @0.44 | 4.5 2 56 @0.352 | 5 1.5 59 @0.374 | 5.5 2 56 @0.44 | 6 1.5 64 @0.418 | 6.5 1.5 59 @0.352 | 7 1 56 @0.374 | 7.5 0.5 59 @0.33 | 8 2 45 @0.46 | 8.5 2 52 @0.368 | 9 1.5 56 @0.391 | 9.5 2 52 @0.46 | 10 1.5 61 @0.437 | 10.5 1.5 56 @0.368 | 11 1 52 @0.391 | 11.5 0.5 56 @0.345 | 12 2 54 @0.48 | 12.5 2 57 @0.384 | 13 1.5 61 @0.408 | 13.5 2 57 @0.48 | 14 1.5 64 @0.456 | 14.5 1.5 61 @0.384 | 15 1 57 @0.408 | 15.5 0.5 61 @0.36"
+  },
+  "drop-3-lh": {
+   "bars": 8,
+   "notes": "0 1.4 31,43,54,59 @0.6 | 1.5 1.4 31,43,54,59 @0.54 | 3 0.9 54,59,62,66 @0.54 | 4 1.4 33,45,52,59 @0.6 | 5.5 0.5 52,59,61,64 @0.48 | 6 0.5 52,59,61,64 @0.45 | 7 0.9 52,59,61,64 @0.54 | 8 1.4 35,47,54,59 @0.6 | 9.5 1.4 35,47,54,59 @0.54 | 11 0.9 54,59,62,66 @0.54 | 12 1.4 30,42,58,61 @0.6 | 13.5 0.5 58,61,64,66 @0.48 | 14 0.5 58,61,64,66 @0.45 | 15 0.9 58,61,64,66 @0.54 | 16 1.4 38,50,57,60 @0.6 | 17.5 1.4 38,50,57,60 @0.54 | 19 0.9 57,60,65,69 @0.54 | 20 1.4 34,46,57,62 @0.6 | 21.5 0.5 57,62,65,69 @0.48 | 22 0.5 57,62,65,69 @0.45 | 23 0.9 57,62,65,69 @0.54 | 24 1.4 31,43,52,59 @0.6 | 25.5 1.4 31,43,52,59 @0.54 | 27 0.9 52,59,62,64 @0.54 | 28 1.4 30,42,58,61 @0.6 | 29.5 0.5 58,61,64,66 @0.48 | 30 0.5 58,61,64,66 @0.45 | 31 0.9 58,61,64,66 @0.54"
+  },
+  "drop-3-dr": {
+   "bars": 8,
+   "notes": "0 0.25 42 @0.5 | 0 0.25 49 @0.8 | 0 0.25 36 @0.95 | 0.25 0.25 42 @0.34 | 0.5 0.25 42 @0.5 | 0.5 0.25 36 @0.8 | 0.75 0.25 36 @0.8 | 1 0.25 42 @0.5 | 1 0.25 36,38 @0.95 | 1.25 0.25 42 @0.34 | 1.5 0.25 42 @0.5 | 1.5 0.25 36 @0.8 | 1.75 0.25 38 @0.2 | 2 0.25 42 @0.5 | 2 0.25 36 @0.95 | 2.25 0.25 38 @0.2 | 2.25 0.25 42 @0.34 | 2.5 0.25 42 @0.5 | 2.5 0.25 36 @0.8 | 2.75 0.25 38 @0.2 | 2.75 0.25 36 @0.8 | 3 0.25 42 @0.5 | 3 0.25 36,38 @0.95 | 3.25 0.25 42 @0.34 | 3.5 0.25 38 @0.2 | 3.5 0.25 42 @0.5 | 3.5 0.25 36 @0.8 | 3.75 0.25 38 @0.2 | 4 0.25 42 @0.5 | 4 0.25 36 @0.95 | 4.25 0.25 42 @0.34 | 4.5 0.25 38 @0.2 | 4.5 0.25 42 @0.5 | 4.5 0.25 36 @0.8 | 4.75 0.25 36 @0.8 | 5 0.25 42 @0.5 | 5 0.25 36,38 @0.95 | 5.25 0.25 42 @0.34 | 5.5 0.25 42 @0.5 | 5.5 0.25 36 @0.8 | 5.75 0.25 38 @0.2 | 6 0.25 42 @0.5 | 6 0.25 36 @0.95 | 6.25 0.25 38 @0.2 | 6.25 0.25 42 @0.34 | 6.5 0.25 42 @0.5 | 6.75 0.25 36 @0.8 | 7 0.25 42 @0.5 | 7 0.25 36,38 @0.95 | 7.25 0.25 42 @0.34 | 7.5 0.25 42 @0.5 | 7.5 0.25 36 @0.8 | 7.75 0.25 36,38 @0.8 | 8 0.25 42 @0.5 | 8 0.25 36 @0.95 | 8.25 0.25 42 @0.34 | 8.5 0.25 42 @0.5 | 8.5 0.25 36 @0.8 | 8.75 0.25 36 @0.8 | 9 0.25 42 @0.5 | 9 0.25 36,38 @0.95 | 9.25 0.25 42 @0.34 | 9.5 0.25 38 @0.2 | 9.5 0.25 42 @0.5 | 9.5 0.25 36 @0.8 | 9.75 0.25 38 @0.2 | 9.75 0.25 36 @0.8 | 10 0.25 42 @0.5 | 10 0.25 36 @0.95 | 10.25 0.25 38 @0.2 | 10.25 0.25 42 @0.34 | 10.5 0.25 42 @0.5 | 10.5 0.25 36 @0.8 | 10.75 0.25 38 @0.2 | 11 0.25 42 @0.5 | 11 0.25 36,38 @0.95 | 11.25 0.25 42 @0.34 | 11.5 0.25 42 @0.5 | 11.5 0.25 36 @0.8 | 11.75 0.25 38 @0.2 | 12 0.25 42 @0.5 | 12 0.25 36 @0.95 | 12.25 0.25 42 @0.34 | 12.5 0.25 38 @0.2 | 12.5 0.25 42 @0.5 | 12.5 0.25 36 @0.8 | 12.75 0.25 36 @0.8 | 13 0.25 42 @0.5 | 13 0.25 36,38 @0.95 | 13.25 0.25 42 @0.34 | 13.5 0.25 42 @0.5 | 13.5 0.25 36 @0.8 | 13.75 0.25 38 @0.2 | 14 0.25 42 @0.5 | 14 0.25 36,38 @0.95 | 14.25 0.25 42 @0.34 | 14.5 0.25 38,41,42 @0.5 | 14.5 0.25 36 @0.8 | 14.75 0.25 38 @0.8 | 15 0.25 41,42 @0.5 | 15 0.25 36 @0.8 | 15 0.25 38 @0.95 | 15.25 0.25 42 @0.34 | 15.5 0.25 41,42 @0.5 | 15.5 0.25 36 @0.8 | 15.5 0.25 38 @0.95 | 15.75 0.25 38 @0.8 | 16 0.25 42 @0.5 | 16 0.25 36 @0.95 | 16.25 0.25 42 @0.34 | 16.5 0.25 42 @0.5 | 16.5 0.25 36 @0.8 | 16.75 0.25 36 @0.8 | 17 0.25 42 @0.5 | 17 0.25 36,38 @0.95 | 17.25 0.25 42 @0.34 | 17.5 0.25 42 @0.5 | 17.5 0.25 36 @0.8 | 17.75 0.25 38 @0.2 | 18 0.25 42 @0.5 | 18 0.25 36 @0.95 | 18.25 0.25 38 @0.2 | 18.25 0.25 42 @0.34 | 18.5 0.25 42 @0.5 | 18.5 0.25 36 @0.8 | 18.75 0.25 38 @0.2 | 18.75 0.25 36 @0.8 | 19 0.25 42 @0.5 | 19 0.25 36,38 @0.95 | 19.25 0.25 42 @0.34 | 19.5 0.25 38 @0.2 | 19.5 0.25 42 @0.5 | 19.5 0.25 36 @0.8 | 19.75 0.25 38 @0.2 | 20 0.25 42 @0.5 | 20 0.25 36 @0.95 | 20.25 0.25 42 @0.34 | 20.5 0.25 38 @0.2 | 20.5 0.25 42 @0.5 | 20.5 0.25 36 @0.8 | 20.75 0.25 36 @0.8 | 21 0.25 42 @0.5 | 21 0.25 36,38 @0.95 | 21.25 0.25 42 @0.34 | 21.5 0.25 42 @0.5 | 21.5 0.25 36 @0.8 | 21.75 0.25 38 @0.2 | 22 0.25 42 @0.5 | 22 0.25 36 @0.95 | 22.25 0.25 38 @0.2 | 22.25 0.25 42 @0.34 | 22.5 0.25 42 @0.5 | 22.75 0.25 36 @0.8 | 23 0.25 42 @0.5 | 23 0.25 36,38 @0.95 | 23.25 0.25 42 @0.34 | 23.5 0.25 42 @0.5 | 23.5 0.25 36 @0.8 | 23.75 0.25 36,38 @0.8 | 24 0.25 42 @0.5 | 24 0.25 36 @0.95 | 24.25 0.25 42 @0.34 | 24.5 0.25 42 @0.5 | 24.5 0.25 36 @0.8 | 24.75 0.25 36 @0.8 | 25 0.25 42 @0.5 | 25 0.25 36,38 @0.95 | 25.25 0.25 42 @0.34 | 25.5 0.25 38 @0.2 | 25.5 0.25 42 @0.5 | 25.5 0.25 36 @0.8 | 25.75 0.25 38 @0.2 | 25.75 0.25 36 @0.8 | 26 0.25 42 @0.5 | 26 0.25 36 @0.95 | 26.25 0.25 38 @0.2 | 26.25 0.25 42 @0.34 | 26.5 0.25 42 @0.5 | 26.5 0.25 36 @0.8 | 26.75 0.25 38 @0.2 | 27 0.25 42 @0.5 | 27 0.25 36,38 @0.95 | 27.25 0.25 42 @0.34 | 27.5 0.25 42 @0.5 | 27.5 0.25 36 @0.8 | 27.75 0.25 38 @0.2 | 28 0.25 42 @0.5 | 28 0.25 36 @0.95 | 28.25 0.25 42 @0.34 | 28.5 0.25 38 @0.2 | 28.5 0.25 42 @0.5 | 28.5 0.25 36 @0.8 | 28.75 0.25 36 @0.8 | 29 0.25 42 @0.5 | 29 0.25 36,38 @0.95 | 29.25 0.25 42 @0.34 | 29.5 0.25 42 @0.5 | 29.5 0.25 36 @0.8 | 29.75 0.25 38 @0.2 | 30 0.25 42 @0.5 | 30 0.25 36,38 @0.95 | 30.25 0.25 42 @0.34 | 30.5 0.25 38,42 @0.5 | 30.5 0.25 36 @0.8 | 30.75 0.25 38 @0.8 | 31 0.25 42 @0.5 | 31 0.25 36 @0.8 | 31 0.25 38 @0.95 | 31.25 0.25 42 @0.34 | 31.5 0.25 42 @0.5 | 31.5 0.25 36 @0.8 | 31.5 0.25 38 @0.95 | 31.75 0.25 38 @0.8"
+  },
+  "drop-3-bs": {
+   "bars": 8,
+   "notes": "0 0.5 31 @0.92 | 0.5 0.5 43 @0.92 | 1 0.5 31 @0.92 | 1.5 0.5 38 @0.92 | 2 1 31 @0.92 | 3 0.5 35 @0.92 | 3.5 0.5 38 @0.92 | 4 0.5 33 @0.92 | 4.5 0.5 45 @0.92 | 5 0.5 33 @0.92 | 5.5 0.5 40 @0.92 | 6 1 33 @0.92 | 7 0.5 37 @0.92 | 7.5 0.5 40 @0.92 | 8 0.5 35 @0.92 | 8.5 0.5 47 @0.92 | 9 0.5 35 @0.92 | 9.5 0.5 33 @0.92 | 10 1 35 @0.92 | 11 0.5 42 @0.92 | 11.5 0.5 45 @0.92 | 12 0.5 30 @0.92 | 12.5 0.5 42 @0.92 | 13 0.5 30 @0.92 | 13.5 0.5 37 @0.92 | 14 1 42 @0.92 | 15 0.5 40 @0.92 | 15.5 0.5 37 @0.92 | 16 0.5 38 @0.92 | 16.5 0.5 38 @0.92 | 17 0.5 45 @0.92 | 17.5 0.5 38 @0.92 | 18 1 38 @0.92 | 19 0.5 41 @0.92 | 19.5 0.5 45 @0.92 | 20 0.5 34 @0.92 | 20.5 0.5 46 @0.92 | 21 0.5 34 @0.92 | 21.5 0.5 41 @0.92 | 22 1 34 @0.92 | 23 0.5 38 @0.92 | 23.5 0.5 41 @0.92 | 24 0.5 31 @0.92 | 24.5 0.5 43 @0.92 | 25 1 35 @0.92 | 26 1 40 @0.92 | 27 0.5 43 @0.92 | 27.5 0.5 40 @0.92 | 28 0.5 30 @0.92 | 28.5 0.5 42 @0.92 | 29 0.5 30 @0.92 | 29.5 0.5 37 @0.92 | 30 1 42 @0.92 | 31 0.5 40 @0.92 | 31.5 0.5 37 @0.92"
+  },
+  "drop-3-gl": {
+   "bars": 8,
+   "notes": "0 0.5 43,50,55 @0.62 | 0.5 0.5 43,50,55 @0.341 | 1 0.5 43,50,55 @0.372 | 1.5 0.5 43,50,55 @0.589 | 2 0.5 43,50,55 @0.341 | 2.5 0.5 43,50,55 @0.372 | 3 1 43,50,55 @0.589 | 4 1 45,52,57 @0.62 | 5 0.5 45,52,57 @0.372 | 5.5 0.5 45,52,57 @0.558 | 6 0.5 45,52,57 @0.341 | 6.5 0.5 45,52,57 @0.372 | 7 0.5 45,52,57 @0.589 | 7.5 0.5 45,52,57 @0.434 | 8 0.5 47,54,59 @0.62 | 8.5 0.5 47,54,59 @0.341 | 9 0.5 47,54,59 @0.372 | 9.5 0.5 47,54,59 @0.589 | 10 0.5 47,54,59 @0.341 | 10.5 0.5 47,54,59 @0.372 | 11 1 47,54,59 @0.589 | 12 1 42,49,54 @0.62 | 13 0.5 42,49,54 @0.372 | 13.5 0.5 42,49,54 @0.558 | 14 0.5 42,49,54 @0.341 | 14.5 0.5 42,49,54 @0.372 | 15 0.5 42,49,54 @0.589 | 15.5 0.5 42,49,54 @0.434 | 16 0.5 50,57,62 @0.62 | 16.5 0.5 50,57,62 @0.341 | 17 0.5 50,57,62 @0.372 | 17.5 0.5 50,57,62 @0.589 | 18 0.5 50,57,62 @0.341 | 18.5 0.5 50,57,62 @0.372 | 19 1 50,57,62 @0.589 | 20 1 46,53,58 @0.62 | 21 0.5 46,53,58 @0.372 | 21.5 0.5 46,53,58 @0.558 | 22 0.5 46,53,58 @0.341 | 22.5 0.5 46,53,58 @0.372 | 23 0.5 46,53,58 @0.589 | 23.5 0.5 46,53,58 @0.434 | 24 0.5 43,52,59 @0.62 | 24.5 0.5 43,52,59 @0.341 | 25 0.5 43,52,59 @0.372 | 25.5 0.5 43,52,59 @0.589 | 26 0.5 43,52,59 @0.341 | 26.5 0.5 43,52,59 @0.372 | 27 1 43,52,59 @0.589 | 28 1 42,49,54 @0.62 | 29 0.5 42,49,54 @0.372 | 29.5 0.5 42,49,54 @0.558 | 30 0.5 42,49,54 @0.341 | 30.5 0.5 42,49,54 @0.372 | 31 0.5 42,49,54 @0.589 | 31.5 0.5 42,49,54 @0.434"
+  },
+  "drop-3-gr": {
+   "bars": 8,
+   "notes": "0 0.5 43,50,55 @0.62 | 0.5 0.5 43,50,55 @0.341 | 1 0.5 43,50,55 @0.372 | 1.5 0.5 43,50,55 @0.589 | 2 0.5 43,50,55 @0.341 | 2.5 0.5 43,50,55 @0.372 | 3 1 43,50,55 @0.589 | 4 1 45,52,57 @0.62 | 5 0.5 45,52,57 @0.372 | 5.5 0.5 45,52,57 @0.558 | 6 0.5 45,52,57 @0.341 | 6.5 0.5 45,52,57 @0.372 | 7 0.5 45,52,57 @0.589 | 7.5 0.5 45,52,57 @0.434 | 8 0.5 47,54,59 @0.62 | 8.5 0.5 47,54,59 @0.341 | 9 0.5 47,54,59 @0.372 | 9.5 0.5 47,54,59 @0.589 | 10 0.5 47,54,59 @0.341 | 10.5 0.5 47,54,59 @0.372 | 11 1 47,54,59 @0.589 | 12 1 42,49,54 @0.62 | 13 0.5 42,49,54 @0.372 | 13.5 0.5 42,49,54 @0.558 | 14 0.5 42,49,54 @0.341 | 14.5 0.5 42,49,54 @0.372 | 15 0.5 42,49,54 @0.589 | 15.5 0.5 42,49,54 @0.434 | 16 0.5 50,57,62 @0.62 | 16.5 0.5 50,57,62 @0.341 | 17 0.5 50,57,62 @0.372 | 17.5 0.5 50,57,62 @0.589 | 18 0.5 50,57,62 @0.341 | 18.5 0.5 50,57,62 @0.372 | 19 1 50,57,62 @0.589 | 20 1 46,53,58 @0.62 | 21 0.5 46,53,58 @0.372 | 21.5 0.5 46,53,58 @0.558 | 22 0.5 46,53,58 @0.341 | 22.5 0.5 46,53,58 @0.372 | 23 0.5 46,53,58 @0.589 | 23.5 0.5 46,53,58 @0.434 | 24 0.5 43,52,59 @0.62 | 24.5 0.5 43,52,59 @0.341 | 25 0.5 43,52,59 @0.372 | 25.5 0.5 43,52,59 @0.589 | 26 0.5 43,52,59 @0.341 | 26.5 0.5 43,52,59 @0.372 | 27 1 43,52,59 @0.589 | 28 1 42,49,54 @0.62 | 29 0.5 42,49,54 @0.372 | 29.5 0.5 42,49,54 @0.558 | 30 0.5 42,49,54 @0.341 | 30.5 0.5 42,49,54 @0.372 | 31 0.5 42,49,54 @0.589 | 31.5 0.5 42,49,54 @0.434"
+  },
+  "drop-3-vc": {
+   "bars": 8,
+   "notes": "0 1.5 47 @0.7 | 1.5 1.5 50 @0.7 | 3 1 54 @0.7 | 4 1.5 52 @0.7 | 5.5 2.5 49 @0.7 | 8 1.5 50 @0.7 | 9.5 1.5 54 @0.7 | 11 1 59 @0.7 | 12 1.5 58 @0.7 | 13.5 2.5 54 @0.7 | 16 1.5 53 @0.7 | 17.5 1.5 57 @0.7 | 19 1 62 @0.7 | 20 1.5 62 @0.7 | 21.5 2.5 58 @0.7 | 24 1.5 59 @0.7 | 25.5 1.5 55 @0.7 | 27 1 52 @0.7 | 28 1.5 54 @0.7 | 29.5 2.5 58 @0.7"
+  },
+  "drop-3-vn": {
+   "bars": 8,
+   "notes": "0 1.5 69 @0.874 | 1.5 1.5 71 @0.92 | 3 3 78 @1 | 6 0.5 76 @0.81 | 6.5 0.5 74 @0.81 | 7 1 76 @0.874 | 8 1.5 69 @0.874 | 9.5 1.5 71 @0.92 | 11 3 74 @0.966 | 14 0.5 73 @0.81 | 14.5 0.5 71 @0.81 | 15 1 73 @0.874 | 16 1.5 72 @0.902 | 17.5 1.5 74 @0.948 | 19 3 81 @1 | 22 0.5 79 @0.846 | 22.5 0.5 77 @0.846 | 23 1 79 @0.92 | 24 1.5 79 @0.948 | 25.5 1.5 78 @0.92 | 27 1 76 @0.874 | 28 1.5 78 @0.938 | 29.5 2.1 73 @0.874"
+  },
+  "drop-3-climbs-lh": {
+   "bars": 8,
+   "notes": "0 1.4 31,43,54,59 @0.6 | 1.5 1.4 54,59,62,66 @0.48 | 3 0.9 54,59,62,66 @0.54 | 4 1.4 33,45,52,59 @0.6 | 5.5 0.5 52,59,61,64 @0.48 | 6.5 0.5 52,59,61,64 @0.45 | 7 0.9 52,59,61,64 @0.54 | 8 1.4 30,42,57,61 @0.6 | 9.5 1.4 57,61,64,66 @0.48 | 11 0.9 57,61,64,66 @0.54 | 12 1.4 35,47,54,59 @0.6 | 13.5 0.5 54,59,62,66 @0.48 | 14.5 0.5 54,59,62,66 @0.45 | 15 0.9 54,59,62,66 @0.54 | 16 1.4 40,52,55,59 @0.6 | 17.5 1.4 55,59,62,66 @0.48 | 19 0.9 55,59,62,66 @0.54 | 20 1.4 41,53,56,59 @0.6 | 21.5 0.5 56,59,61,65 @0.48 | 22.5 0.5 56,59,61,65 @0.45 | 23 0.9 56,59,61,65 @0.54 | 24 1.4 30,42,58,61 @0.6 | 25.5 1.4 58,61,64,66 @0.48 | 27 0.9 58,61,64,66 @0.54 | 28 1.4 30,42,59,61 @0.6 | 29.5 0.5 59,61,64,66 @0.48 | 30.5 0.5 59,61,64,66 @0.45 | 31 0.9 59,61,64,66 @0.54"
+  },
+  "drop-3-climbs-dr": {
+   "bars": 8,
+   "notes": "0 0.25 49 @0.5 | 0 0.25 51 @0.8 | 0 0.25 36 @0.95 | 0.5 0.25 51 @0.34 | 0.5 0.25 36 @0.8 | 0.75 0.25 36 @0.8 | 1 0.25 51 @0.5 | 1 0.25 36,38 @0.95 | 1.5 0.25 51 @0.34 | 1.5 0.25 36 @0.8 | 1.75 0.25 38 @0.2 | 2 0.25 51 @0.8 | 2 0.25 36 @0.95 | 2.25 0.25 38 @0.2 | 2.5 0.25 51 @0.34 | 2.5 0.25 36 @0.8 | 2.75 0.25 38 @0.2 | 2.75 0.25 36 @0.8 | 3 0.25 51 @0.5 | 3 0.25 36,38 @0.95 | 3.5 0.25 38 @0.2 | 3.5 0.25 51 @0.34 | 3.5 0.25 36 @0.8 | 3.75 0.25 38 @0.2 | 4 0.25 51 @0.8 | 4 0.25 36 @0.95 | 4.5 0.25 38 @0.2 | 4.5 0.25 51 @0.34 | 4.5 0.25 36 @0.8 | 4.75 0.25 36 @0.8 | 5 0.25 51 @0.5 | 5 0.25 36,38 @0.95 | 5.5 0.25 51 @0.34 | 5.5 0.25 36 @0.8 | 5.75 0.25 38 @0.2 | 6 0.25 51 @0.8 | 6 0.25 36 @0.95 | 6.25 0.25 38 @0.2 | 6.5 0.25 51 @0.34 | 6.75 0.25 36 @0.8 | 7 0.25 51 @0.5 | 7 0.25 36,38 @0.95 | 7.5 0.25 51 @0.34 | 7.5 0.25 36 @0.8 | 7.75 0.25 36,38 @0.8 | 8 0.25 51 @0.8 | 8 0.25 36 @0.95 | 8.5 0.25 51 @0.34 | 8.5 0.25 36 @0.8 | 8.75 0.25 36 @0.8 | 9 0.25 51 @0.5 | 9 0.25 36,38 @0.95 | 9.5 0.25 38 @0.2 | 9.5 0.25 51 @0.34 | 9.5 0.25 36 @0.8 | 9.75 0.25 38 @0.2 | 9.75 0.25 36 @0.8 | 10 0.25 51 @0.8 | 10 0.25 36 @0.95 | 10.25 0.25 38 @0.2 | 10.5 0.25 51 @0.34 | 10.5 0.25 36 @0.8 | 10.75 0.25 38 @0.2 | 11 0.25 51 @0.5 | 11 0.25 36,38 @0.95 | 11.5 0.25 51 @0.34 | 11.5 0.25 36 @0.8 | 11.75 0.25 38 @0.2 | 12 0.25 51 @0.8 | 12 0.25 36 @0.95 | 12.5 0.25 38 @0.2 | 12.5 0.25 51 @0.34 | 12.5 0.25 36 @0.8 | 12.75 0.25 36 @0.8 | 13 0.25 51 @0.5 | 13 0.25 36,38 @0.95 | 13.5 0.25 51 @0.34 | 13.5 0.25 36 @0.8 | 13.75 0.25 38 @0.2 | 14 0.25 51 @0.8 | 14 0.25 36,38 @0.95 | 14.5 0.25 51 @0.34 | 14.5 0.25 38 @0.5 | 14.5 0.25 36 @0.8 | 14.75 0.25 38 @0.8 | 15 0.25 51 @0.5 | 15 0.25 36 @0.8 | 15 0.25 38 @0.95 | 15.5 0.25 51 @0.34 | 15.5 0.25 36 @0.8 | 15.5 0.25 38 @0.95 | 15.75 0.25 38 @0.8 | 16 0.25 51 @0.8 | 16 0.25 36 @0.95 | 16.5 0.25 51 @0.34 | 16.5 0.25 36 @0.8 | 16.75 0.25 36 @0.8 | 17 0.25 51 @0.5 | 17 0.25 36,38 @0.95 | 17.5 0.25 51 @0.34 | 17.5 0.25 36 @0.8 | 17.75 0.25 38 @0.2 | 18 0.25 51 @0.8 | 18 0.25 36 @0.95 | 18.25 0.25 38 @0.2 | 18.5 0.25 51 @0.34 | 18.5 0.25 36 @0.8 | 18.75 0.25 38 @0.2 | 18.75 0.25 36 @0.8 | 19 0.25 51 @0.5 | 19 0.25 36,38 @0.95 | 19.5 0.25 38 @0.2 | 19.5 0.25 51 @0.34 | 19.5 0.25 36 @0.8 | 19.75 0.25 38 @0.2 | 20 0.25 51 @0.8 | 20 0.25 36 @0.95 | 20.5 0.25 38 @0.2 | 20.5 0.25 51 @0.34 | 20.5 0.25 36 @0.8 | 20.75 0.25 36 @0.8 | 21 0.25 51 @0.5 | 21 0.25 36,38 @0.95 | 21.5 0.25 51 @0.34 | 21.5 0.25 36 @0.8 | 21.75 0.25 38 @0.2 | 22 0.25 51 @0.8 | 22 0.25 36 @0.95 | 22.25 0.25 38 @0.2 | 22.5 0.25 51 @0.34 | 22.75 0.25 36 @0.8 | 23 0.25 51 @0.5 | 23 0.25 36,38 @0.95 | 23.5 0.25 51 @0.34 | 23.5 0.25 36 @0.8 | 23.75 0.25 36,38 @0.8 | 24 0.25 51 @0.8 | 24 0.25 36 @0.95 | 24.5 0.25 51 @0.34 | 24.5 0.25 36 @0.8 | 24.75 0.25 36 @0.8 | 25 0.25 51 @0.5 | 25 0.25 36,38 @0.95 | 25.5 0.25 38 @0.2 | 25.5 0.25 51 @0.34 | 25.5 0.25 36 @0.8 | 25.75 0.25 38 @0.2 | 25.75 0.25 36 @0.8 | 26 0.25 51 @0.8 | 26 0.25 36 @0.95 | 26.25 0.25 38 @0.2 | 26.5 0.25 51 @0.34 | 26.5 0.25 36 @0.8 | 26.75 0.25 38 @0.2 | 27 0.25 51 @0.5 | 27 0.25 36,38 @0.95 | 27.5 0.25 51 @0.34 | 27.5 0.25 36 @0.8 | 27.75 0.25 38 @0.2 | 28 0.25 51 @0.8 | 28 0.25 36 @0.95 | 28.5 0.25 38 @0.2 | 28.5 0.25 51 @0.34 | 28.5 0.25 36 @0.8 | 28.75 0.25 36 @0.8 | 29 0.25 51 @0.5 | 29 0.25 36,38 @0.95 | 29.5 0.25 51 @0.34 | 29.5 0.25 36 @0.8 | 29.75 0.25 38 @0.2 | 30 0.25 51 @0.8 | 30 0.25 36,38 @0.95 | 30.5 0.25 51 @0.34 | 30.5 0.25 38 @0.5 | 30.5 0.25 36 @0.8 | 30.75 0.25 38 @0.8 | 31 0.25 51 @0.5 | 31 0.25 36 @0.8 | 31 0.25 38 @0.95 | 31.5 0.25 51 @0.34 | 31.5 0.25 36 @0.8 | 31.5 0.25 38 @0.95 | 31.75 0.25 38 @0.8"
+  },
+  "drop-3-climbs-bs": {
+   "bars": 8,
+   "notes": "0 0.5 31 @0.88 | 0.5 0.5 43 @0.88 | 1 0.5 31 @0.88 | 1.5 0.5 38 @0.88 | 2 1 31 @0.88 | 3 0.5 35 @0.88 | 3.5 0.5 38 @0.88 | 4 0.5 33 @0.88 | 4.5 0.5 45 @0.88 | 5 0.5 33 @0.88 | 5.5 0.5 40 @0.88 | 6 1 33 @0.88 | 7 0.5 37 @0.88 | 7.5 0.5 40 @0.88 | 8 0.5 30 @0.88 | 8.5 0.5 42 @0.88 | 9 0.5 30 @0.88 | 9.5 0.5 37 @0.88 | 10 1 30 @0.88 | 11 0.5 33 @0.88 | 11.5 0.5 37 @0.88 | 12 0.5 35 @0.88 | 12.5 0.5 47 @0.88 | 13 0.5 35 @0.88 | 13.5 0.5 33 @0.88 | 14 1 35 @0.88 | 15 0.5 42 @0.88 | 15.5 0.5 45 @0.88 | 16 0.5 40 @0.88 | 16.5 0.5 40 @0.88 | 17 0.5 47 @0.88 | 17.5 0.5 40 @0.88 | 18 1 40 @0.88 | 19 0.5 43 @0.88 | 19.5 0.5 47 @0.88 | 20 0.5 41 @0.88 | 20.5 0.5 41 @0.88 | 21 0.5 44 @0.88 | 21.5 0.5 41 @0.88 | 22 1 37 @0.88 | 23 0.5 41 @0.88 | 23.5 0.5 44 @0.88 | 24 0.5 30 @0.88 | 24.5 0.5 42 @0.88 | 25 0.5 30 @0.88 | 25.5 0.5 37 @0.88 | 26 1 42 @0.88 | 27 0.5 40 @0.88 | 27.5 0.5 37 @0.88 | 28 0.5 30 @0.88 | 28.5 0.5 42 @0.88 | 29 0.5 30 @0.88 | 29.5 0.5 37 @0.88 | 30 0.5 40 @0.88 | 30.5 0.5 42 @0.88 | 31 0.5 44 @0.88 | 31.5 0.5 46 @0.88"
+  },
+  "drop-3-climbs-gl": {
+   "bars": 8,
+   "notes": "0 0.5 43,50,55 @0.62 | 0.5 0.5 43,50,55 @0.341 | 1 0.5 43,50,55 @0.372 | 1.5 0.5 43,50,55 @0.589 | 2 0.5 43,50,55 @0.341 | 2.5 0.5 43,50,55 @0.372 | 3 0.5 43,50,55 @0.589 | 3.5 0.5 43,50,55 @0.465 | 4 0.5 45,52,57 @0.62 | 4.5 0.5 45,52,57 @0.341 | 5 0.5 45,52,57 @0.372 | 5.5 0.5 45,52,57 @0.589 | 6 0.5 45,52,57 @0.341 | 6.5 0.5 45,52,57 @0.372 | 7 0.5 45,52,57 @0.589 | 7.5 0.5 45,52,57 @0.465 | 8 0.5 42,49,54 @0.62 | 8.5 0.5 42,49,54 @0.341 | 9 0.5 42,49,54 @0.372 | 9.5 0.5 42,49,54 @0.589 | 10 0.5 42,49,54 @0.341 | 10.5 0.5 42,49,54 @0.372 | 11 0.5 42,49,54 @0.589 | 11.5 0.5 42,49,54 @0.465 | 12 0.5 47,54,59 @0.62 | 12.5 0.5 47,54,59 @0.341 | 13 0.5 47,54,59 @0.372 | 13.5 0.5 47,54,59 @0.589 | 14 0.5 47,54,59 @0.341 | 14.5 0.5 47,54,59 @0.372 | 15 0.5 47,54,59 @0.589 | 15.5 0.5 47,54,59 @0.465 | 16 0.5 52,59,64 @0.62 | 16.5 0.5 52,59,64 @0.341 | 17 0.5 52,59,64 @0.372 | 17.5 0.5 52,59,64 @0.589 | 18 0.5 52,59,64 @0.341 | 18.5 0.5 52,59,64 @0.372 | 19 0.5 52,59,64 @0.589 | 19.5 0.5 52,59,64 @0.465 | 20 0.5 53,59,61 @0.62 | 20.5 0.5 53,59,61 @0.341 | 21 0.5 53,59,61 @0.372 | 21.5 0.5 53,59,61 @0.589 | 22 0.5 53,59,61 @0.341 | 22.5 0.5 53,59,61 @0.372 | 23 0.5 53,59,61 @0.589 | 23.5 0.5 53,59,61 @0.465 | 24 0.5 42,49,54 @0.62 | 24.5 0.5 42,49,54 @0.341 | 25 0.5 42,49,54 @0.372 | 25.5 0.5 42,49,54 @0.589 | 26 0.5 42,49,54 @0.341 | 26.5 0.5 42,49,54 @0.372 | 27 0.5 42,49,54 @0.589 | 27.5 0.5 42,49,54 @0.465 | 28 0.5 42,49,54 @0.62 | 28.5 0.5 42,49,54 @0.341 | 29 0.5 42,49,54 @0.372 | 29.5 0.5 42,49,54 @0.589 | 30 0.5 42,49,54 @0.341 | 30.5 0.5 42,49,54 @0.372 | 31 0.5 42,49,54 @0.589 | 31.5 0.5 42,49,54 @0.465"
+  },
+  "drop-3-climbs-gr": {
+   "bars": 8,
+   "notes": "0 0.5 43,50,55 @0.62 | 0.5 0.5 43,50,55 @0.341 | 1 0.5 43,50,55 @0.372 | 1.5 0.5 43,50,55 @0.589 | 2 0.5 43,50,55 @0.341 | 2.5 0.5 43,50,55 @0.372 | 3 0.5 43,50,55 @0.589 | 3.5 0.5 43,50,55 @0.465 | 4 0.5 45,52,57 @0.62 | 4.5 0.5 45,52,57 @0.341 | 5 0.5 45,52,57 @0.372 | 5.5 0.5 45,52,57 @0.589 | 6 0.5 45,52,57 @0.341 | 6.5 0.5 45,52,57 @0.372 | 7 0.5 45,52,57 @0.589 | 7.5 0.5 45,52,57 @0.465 | 8 0.5 42,49,54 @0.62 | 8.5 0.5 42,49,54 @0.341 | 9 0.5 42,49,54 @0.372 | 9.5 0.5 42,49,54 @0.589 | 10 0.5 42,49,54 @0.341 | 10.5 0.5 42,49,54 @0.372 | 11 0.5 42,49,54 @0.589 | 11.5 0.5 42,49,54 @0.465 | 12 0.5 47,54,59 @0.62 | 12.5 0.5 47,54,59 @0.341 | 13 0.5 47,54,59 @0.372 | 13.5 0.5 47,54,59 @0.589 | 14 0.5 47,54,59 @0.341 | 14.5 0.5 47,54,59 @0.372 | 15 0.5 47,54,59 @0.589 | 15.5 0.5 47,54,59 @0.465 | 16 0.5 52,59,64 @0.62 | 16.5 0.5 52,59,64 @0.341 | 17 0.5 52,59,64 @0.372 | 17.5 0.5 52,59,64 @0.589 | 18 0.5 52,59,64 @0.341 | 18.5 0.5 52,59,64 @0.372 | 19 0.5 52,59,64 @0.589 | 19.5 0.5 52,59,64 @0.465 | 20 0.5 53,59,61 @0.62 | 20.5 0.5 53,59,61 @0.341 | 21 0.5 53,59,61 @0.372 | 21.5 0.5 53,59,61 @0.589 | 22 0.5 53,59,61 @0.341 | 22.5 0.5 53,59,61 @0.372 | 23 0.5 53,59,61 @0.589 | 23.5 0.5 53,59,61 @0.465 | 24 0.5 42,49,54 @0.62 | 24.5 0.5 42,49,54 @0.341 | 25 0.5 42,49,54 @0.372 | 25.5 0.5 42,49,54 @0.589 | 26 0.5 42,49,54 @0.341 | 26.5 0.5 42,49,54 @0.372 | 27 0.5 42,49,54 @0.589 | 27.5 0.5 42,49,54 @0.465 | 28 0.5 42,49,54 @0.62 | 28.5 0.5 42,49,54 @0.341 | 29 0.5 42,49,54 @0.372 | 29.5 0.5 42,49,54 @0.589 | 30 0.5 42,49,54 @0.341 | 30.5 0.5 42,49,54 @0.372 | 31 0.5 42,49,54 @0.589 | 31.5 0.5 42,49,54 @0.465"
+  },
+  "drop-3-climbs-vc": {
+   "bars": 8,
+   "notes": "0 2 47 @0.61 | 2 2 50 @0.61 | 4 2 49 @0.625 | 6 2 45 @0.625 | 8 2 45 @0.64 | 10 2 49 @0.64 | 12 2 50 @0.655 | 14 2 47 @0.655 | 16 2 47 @0.67 | 18 2 52 @0.67 | 20 2 53 @0.685 | 22 2 49 @0.685 | 24 2 49 @0.7 | 26 2 54 @0.7 | 28 1.5 54 @0.715 | 29.5 2.5 52 @0.715"
+  },
+  "drop-3-climbs-vn": {
+   "bars": 8,
+   "notes": "0.5 0.5 74 @0.799 | 1 0.5 76 @0.865 | 1.5 1.5 78 @0.987 | 3 1 79 @0.94 | 4 1.5 76 @0.94 | 5.5 0.5 74 @0.827 | 6 1.75 73 @0.893 | 8.5 0.5 73 @0.799 | 9 0.5 74 @0.865 | 9.5 1.5 76 @0.968 | 11 1 78 @0.94 | 12 1.5 74 @0.94 | 13.5 0.5 73 @0.827 | 14 1.75 71 @0.893 | 16.5 0.5 76 @0.827 | 17 0.5 78 @0.893 | 17.5 1.5 79 @1 | 19 1 81 @0.94 | 20 1.5 80 @0.968 | 21.5 0.5 78 @0.865 | 22 1.75 77 @0.94 | 24.5 0.5 78 @0.865 | 25 0.5 80 @0.94 | 25.5 1.5 82 @1 | 27 1 80 @0.94 | 28 1.5 83 @1 | 29.5 2.3 82 @0.987"
+  },
+  "drop-3-climbs-p2": {
+   "bars": 8,
+   "notes": "6 0.275 52,64 @0.814 | 6.25 0.275 54,66 @0.607 | 6.5 0.275 57,69 @0.607 | 6.75 0.275 61,73 @0.607 | 7 0.275 64,76 @0.814 | 7.25 0.275 61,73 @0.607 | 7.5 0.275 57,69 @0.607 | 7.75 0.275 52,64 @0.607 | 14 0.275 50,62 @0.814 | 14.25 0.275 54,66 @0.607 | 14.5 0.275 59,71 @0.607 | 14.75 0.275 61,73 @0.607 | 15 0.275 62,74 @0.814 | 15.25 0.275 61,73 @0.607 | 15.5 0.275 59,71 @0.607 | 15.75 0.275 54,66 @0.607 | 22 0.275 49,61 @0.814 | 22.25 0.275 53,65 @0.607 | 22.5 0.275 56,68 @0.607 | 22.75 0.275 59,71 @0.607 | 23 0.275 61,73 @0.814 | 23.25 0.275 59,71 @0.607 | 23.5 0.275 56,68 @0.607 | 23.75 0.275 53,65 @0.607 | 30 0.275 54,66 @0.814 | 30.25 0.275 56,68 @0.607 | 30.5 0.275 58,70 @0.607 | 30.75 0.275 61,73 @0.607 | 31 0.275 64,76 @0.814 | 31.25 0.275 61,73 @0.607 | 31.5 0.275 58,70 @0.607 | 31.75 0.275 52,64 @0.607"
+  },
+  "over-the-ridge-pf": {
+   "bars": 4,
+   "notes": "0 1.5 45,57 @0.798 | 1.5 1.5 47,59 @0.84 | 3 3 54,66 @0.924 | 6 0.5 52,64 @0.739 | 6.5 0.5 50,62 @0.739 | 7 1 52,64 @0.798 | 8 1.5 55,67 @0.86 | 9.5 1.5 54,66 @0.86 | 11 1 52,64 @0.86 | 12 1.5 54,66 @0.86 | 13.5 2.5 50,62 @0.86"
+  },
+  "over-the-ridge-lh": {
+   "bars": 4,
+   "notes": "0 1.4 35,47 @0.66 | 1.5 1.4 35,47 @0.66 | 3 0.9 35,47 @0.66 | 4 1.4 31,43 @0.66 | 5.5 1.4 31,43 @0.66 | 7 0.9 31,43 @0.66 | 8 1.4 31,43 @0.66 | 9.5 1.4 31,43 @0.66 | 11 0.9 31,43 @0.66 | 12 1.4 30,42,58,61 @0.66 | 13.5 2.5 35,47,54,59 @0.66"
+  },
+  "over-the-ridge-dr": {
+   "bars": 4,
+   "notes": "0 0.25 49,51 @0.8 | 0 0.25 36 @0.95 | 0.5 0.25 51 @0.34 | 0.5 0.25 36 @0.8 | 0.75 0.25 36 @0.8 | 1 0.25 51 @0.5 | 1 0.25 36,38 @0.95 | 1.5 0.25 51 @0.34 | 1.5 0.25 36 @0.8 | 1.75 0.25 38 @0.2 | 2 0.25 51 @0.8 | 2 0.25 36 @0.95 | 2.25 0.25 38 @0.2 | 2.5 0.25 51 @0.34 | 2.5 0.25 36 @0.8 | 2.75 0.25 38 @0.2 | 2.75 0.25 36 @0.8 | 3 0.25 51 @0.5 | 3 0.25 36,38 @0.95 | 3.5 0.25 38 @0.2 | 3.5 0.25 51 @0.34 | 3.5 0.25 36 @0.8 | 3.75 0.25 38 @0.2 | 4 0.25 51 @0.8 | 4 0.25 36 @0.95 | 4.5 0.25 38 @0.2 | 4.5 0.25 51 @0.34 | 4.5 0.25 36 @0.8 | 4.75 0.25 36 @0.8 | 5 0.25 51 @0.5 | 5 0.25 36,38 @0.95 | 5.5 0.25 51 @0.34 | 5.5 0.25 36 @0.8 | 5.75 0.25 38 @0.2 | 6 0.25 51 @0.8 | 6 0.25 36 @0.95 | 6.25 0.25 38 @0.2 | 6.5 0.25 51 @0.34 | 6.75 0.25 36 @0.8 | 7 0.25 51 @0.5 | 7 0.25 36,38 @0.95 | 7.5 0.25 51 @0.34 | 7.5 0.25 36 @0.8 | 7.75 0.25 36,38 @0.8 | 8 0.25 51 @0.8 | 8 0.25 36 @0.95 | 8.5 0.25 51 @0.34 | 8.5 0.25 36 @0.8 | 8.75 0.25 36 @0.8 | 9 0.25 51 @0.5 | 9 0.25 36,38 @0.95 | 9.5 0.25 38 @0.2 | 9.5 0.25 51 @0.34 | 9.5 0.25 36 @0.8 | 9.75 0.25 38 @0.2 | 9.75 0.25 36 @0.8 | 10 0.25 51 @0.8 | 10 0.25 36 @0.95 | 10.25 0.25 38 @0.2 | 10.5 0.25 51 @0.34 | 10.5 0.25 36 @0.8 | 10.75 0.25 38 @0.2 | 11 0.25 51 @0.5 | 11 0.25 36,38 @0.95 | 11.5 0.25 51 @0.34 | 11.5 0.25 36 @0.8 | 11.75 0.25 38 @0.2 | 12 0.25 36 @0.95 | 13.5 0.25 49 @0.8 | 13.5 0.25 36,38 @0.95 | 15.5 0.25 38 @0.2 | 15.75 0.25 38 @0.34"
+  },
+  "over-the-ridge-bs": {
+   "bars": 4,
+   "notes": "0 1.5 35 @0.94 | 1.5 1.5 35 @0.94 | 3 0.5 42 @0.94 | 3.5 0.5 45 @0.94 | 4 1.5 31 @0.94 | 5.5 1.5 31 @0.94 | 7 0.5 38 @0.94 | 7.5 0.5 35 @0.94 | 8 1.5 31 @0.94 | 9.5 1.5 35 @0.94 | 11 1 40 @0.94 | 12 1.5 30 @0.94 | 13.5 2.5 35 @0.94"
+  },
+  "over-the-ridge-gl": {
+   "bars": 4,
+   "notes": "0 1.5 47,54,59 @0.7 | 1.5 1.5 47,54,59 @0.7 | 3 1 47,54,59 @0.7 | 4 1.5 43,50,55 @0.7 | 5.5 1.5 43,50,55 @0.7 | 7 0.5 43,50,55 @0.7 | 7.5 0.5 43,50,55 @0.7 | 8 1.5 43,52,59 @0.7 | 9.5 1.5 43,52,59 @0.7 | 11 1 43,52,59 @0.7 | 12 1.5 42,49,54 @0.7 | 13.5 4.5 47,54,59 @0.7"
+  },
+  "over-the-ridge-gr": {
+   "bars": 4,
+   "notes": "0 1.5 47,54,59 @0.7 | 1.5 1.5 47,54,59 @0.7 | 3 1 47,54,59 @0.7 | 4 1.5 43,50,55 @0.7 | 5.5 1.5 43,50,55 @0.7 | 7 0.5 43,50,55 @0.7 | 7.5 0.5 43,50,55 @0.7 | 8 1.5 43,52,59 @0.7 | 9.5 1.5 43,52,59 @0.7 | 11 1 43,52,59 @0.7 | 12 1.5 42,49,54 @0.7 | 13.5 4.5 47,54,59 @0.7"
+  },
+  "over-the-ridge-vc": {
+   "bars": 4,
+   "notes": "0 1.5 47 @0.72 | 1.5 1.5 50 @0.72 | 3 3 54 @0.72 | 6 1 55 @0.72 | 7 1 59 @0.72 | 8 1.5 59 @0.74 | 9.5 1.5 58 @0.74 | 11 1 55 @0.74 | 12 1.5 58 @0.74 | 13.5 2.5 54 @0.74"
+  },
+  "over-the-ridge-vn": {
+   "bars": 4,
+   "notes": "0 1.5 69 @0.912 | 1.5 1.5 71 @0.96 | 3 3 78 @1 | 6 0.5 76 @0.845 | 6.5 0.5 74 @0.845 | 7 1 76 @0.912 | 8 1.5 79 @1 | 9.5 1.5 78 @1 | 11 1 76 @0.98 | 12 1.5 78 @1 | 13.5 2.5 83 @1"
+  },
+  "gone-pf": {
+   "bars": 4,
+   "notes": "0 1.5 57 @0.5 | 0 1.5 69 @0.62 | 1.5 1.5 59 @0.5 | 1.5 1.5 71 @0.62 | 3 3 66 @0.475 | 3 3 78 @0.589 | 6 0.5 64 @0.5 | 6 0.5 76 @0.62 | 6.5 0.5 62 @0.5 | 6.5 0.5 74 @0.62 | 7 1 64 @0.5 | 7 1 76 @0.62 | 8 1.5 57 @0.4 | 8 1.5 69 @0.5 | 9.5 1.5 59 @0.4 | 9.5 1.5 71 @0.5 | 11 5 61 @0.4 | 11 5 73 @0.5"
+  },
+  "gone-lh": {
+   "bars": 4,
+   "notes": "8 7.5 35,42 @0.42 | 8.5 7 57 @0.42 | 9 6.5 62 @0.42"
+  },
+  "gone-dr": {
+   "bars": 4,
+   "notes": "0 0.25 41,42 @0.289 | 0 0.25 36 @0.68 | 1 0.25 42 @0.17 | 1.5 0.25 41 @0.289 | 2 0.25 42 @0.289 | 3 0.25 42 @0.17 | 3 0.25 41 @0.289 | 4 0.25 41,42 @0.272 | 5 0.25 42 @0.16 | 5.5 0.25 41 @0.16 | 6 0.25 42 @0.16 | 8 0.25 41 @0.16 | 9.5 0.25 41 @0.16"
+  },
+  "gone-bs": {
+   "bars": 4,
+   "notes": "0 1.5 35 @0.62 | 1.5 1.5 35 @0.62 | 3 1 30 @0.62 | 4 4 31 @0.62 | 8 7.5 35 @0.62"
+  },
+  "gone-vc": {
+   "bars": 4,
+   "notes": "0 4 47 @0.5 | 4 4 43 @0.5 | 8 7.5 47 @0.46"
+  },
+  "gone-ga": {
+   "bars": 4,
+   "notes": "0 2 57 @0.5 | 0.5 2 61 @0.4 | 1 1.5 62 @0.425 | 1.5 2 61 @0.5 | 2 1.5 66 @0.475 | 2.5 1.5 62 @0.4 | 3 1 61 @0.425 | 3.5 0.5 62 @0.375 | 4 2 54 @0.46 | 4.5 2 57 @0.368 | 5 1.5 59 @0.391 | 5.5 2 57 @0.46 | 6 1.5 62 @0.437 | 6.5 1.5 59 @0.368 | 7 1 57 @0.368 | 7.5 0.5 59 @0.322 | 8 7 57 @0.42 | 8.5 6.5 61 @0.42 | 9 6 62 @0.42 | 9.5 5.5 66 @0.378"
+  }
+ },
+ "sections": [
+  {
+   "name": "first wingbeat",
+   "bars": 4,
+   "play": {
+    "pf": "first-wingbeat-pf",
+    "lh": "first-wingbeat-lh",
+    "dr": "first-wingbeat-dr",
+    "bs": "first-wingbeat-bs"
+   }
+  },
+  {
+   "name": "drop 1",
+   "bars": 8,
+   "play": {
+    "pf": "drop-1-pf",
+    "lh": "drop-1-lh",
+    "dr": "drop-1-dr",
+    "bs": "drop-1-bs",
+    "gl": "drop-1-gl",
+    "gr": "drop-1-gr"
+   }
+  },
+  {
+   "name": "quiet",
+   "bars": 8,
+   "play": {
+    "pf": "quiet-pf",
+    "lh": "quiet-lh",
+    "dr": "quiet-dr",
+    "bs": "quiet-bs",
+    "vc": "quiet-vc",
+    "gc": "quiet-gc"
+   }
+  },
+  {
+   "name": "drop 2",
+   "bars": 8,
+   "play": {
+    "lh": "drop-2-lh",
+    "dr": "drop-2-dr",
+    "bs": "drop-2-bs",
+    "gl": "drop-2-gl",
+    "gr": "drop-2-gr",
+    "vn": "drop-2-vn",
+    "p2": "drop-2-p2"
+   }
+  },
+  {
+   "name": "drop 2 climbs",
+   "bars": 8,
+   "play": {
+    "lh": "drop-2-climbs-lh",
+    "dr": "drop-2-climbs-dr",
+    "bs": "drop-2-climbs-bs",
+    "gl": "drop-2-climbs-gl",
+    "gr": "drop-2-climbs-gr",
+    "vc": "drop-2-climbs-vc",
+    "vn": "drop-2-climbs-vn"
+   }
+  },
+  {
+   "name": "the eye",
+   "bars": 8,
+   "play": {
+    "pf": "the-eye-pf",
+    "lh": "the-eye-lh",
+    "dr": "the-eye-dr",
+    "bs": "the-eye-bs",
+    "gl": "the-eye-gl",
+    "gr": "the-eye-gr",
+    "vc": "the-eye-vc",
+    "gc": "the-eye-gc",
+    "ga": "the-eye-ga"
+   }
+  },
+  {
+   "name": "drop 3",
+   "bars": 8,
+   "play": {
+    "lh": "drop-3-lh",
+    "dr": "drop-3-dr",
+    "bs": "drop-3-bs",
+    "gl": "drop-3-gl",
+    "gr": "drop-3-gr",
+    "vc": "drop-3-vc",
+    "vn": "drop-3-vn"
+   }
+  },
+  {
+   "name": "drop 3 climbs",
+   "bars": 8,
+   "play": {
+    "lh": "drop-3-climbs-lh",
+    "dr": "drop-3-climbs-dr",
+    "bs": "drop-3-climbs-bs",
+    "gl": "drop-3-climbs-gl",
+    "gr": "drop-3-climbs-gr",
+    "vc": "drop-3-climbs-vc",
+    "vn": "drop-3-climbs-vn",
+    "p2": "drop-3-climbs-p2"
+   }
+  },
+  {
+   "name": "over the ridge",
+   "bars": 4,
+   "play": {
+    "pf": "over-the-ridge-pf",
+    "lh": "over-the-ridge-lh",
+    "dr": "over-the-ridge-dr",
+    "bs": "over-the-ridge-bs",
+    "gl": "over-the-ridge-gl",
+    "gr": "over-the-ridge-gr",
+    "vc": "over-the-ridge-vc",
+    "vn": "over-the-ridge-vn"
+   }
+  },
+  {
+   "name": "gone",
+   "bars": 4,
+   "play": {
+    "pf": "gone-pf",
+    "lh": "gone-lh",
+    "dr": "gone-dr",
+    "bs": "gone-bs",
+    "vc": "gone-vc",
+    "ga": "gone-ga"
+   }
+  }
+ ]
 }

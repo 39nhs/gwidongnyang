@@ -77,15 +77,17 @@ def compact(song, meta, limiter_db):
 
 
 def write(folder):
-    text = (folder / "answer.json").read_text("utf-8")
+    played = folder / "played.json"                               # the notes as they were performed (runner/perform.py), for the page's own recordings
+    text = (played if played.exists() else folder / "answer.json").read_text("utf-8")
     result = json.loads(bridge.prepare(text))
     if not result["ok"]:
         raise ValueError(result["error"])
     song, out = json.loads(result["song"]), ROOT / "work" / "again"
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{folder.name}.song.json"
-    wav, level = out / f"{folder.name}.wav", out / f"{folder.name}.level"          # the engine's own rendering, kept while the score is the same
-    if not all(f.exists() for f in (level, wav, path)) or path.read_text("utf-8") != result["song"]:
+    wav, level = out / f"{folder.name}.wav", out / f"{folder.name}.level"          # the engine's own rendering, kept while the score and the recordings are the same
+    recorded = max(f.stat().st_mtime for f in (ROOT / "work" / "inst").glob("*.wav"))
+    if not all(f.exists() for f in (level, wav, path)) or wav.stat().st_mtime < recorded or path.read_text("utf-8") != result["song"]:
         path.write_text(result["song"], encoding="utf-8")
         level.write_text(str(bridge.engine.render(path, wav, rate=44100, bits=16, tail=2.5)["limiterInputDb"]))
     score = compact(song, bridge.prepare.meta, float(level.read_text()))

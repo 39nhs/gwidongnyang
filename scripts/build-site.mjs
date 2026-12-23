@@ -62,7 +62,7 @@ ${tool || body.includes('data-song') ? `<script type="module" src="${up}${APP}/a
 }
 
 const CREDITS = `<p>AI 답 자료 출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.week)} 측정(GenRank 방법론 7.2). 답에 이름이 나온 횟수일 뿐 음악의 품질이나 인기 순위가 아닙니다.</p>
-<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), VSCO 2 CE (CC0), Emilyguitar (CC0), Finger Bass YR (FreePats, CC0). 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
+<p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a> (GPL-3.0). 녹음 악기: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>, Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), <a href="https://github.com/freepats/muldjordkit">MuldjordKit</a>, Lars Muldjord (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). VSCO 2 CE, Emilyguitar, Meta Steel Guitar, Finger Bass YR과 World percussion(FreePats)은 모두 CC0입니다. 안내 목소리: VOICEVOX:四国めたん. 악기는 mp3로 줄이고 음역마다 골라 묶었습니다.</p>
 <p>레퍼런스 소리는 이 기기 안에서만 재고 어디로도 보내지 않습니다. <a href="${REPO}">소스와 만든 방법</a></p>`;
 
 const MARK_PATH = '<path d="M20 40V26a13 13 0 0 1 26 0c0 9-9 10-9 18a7 7 0 0 1-13 4" fill="none" stroke="#1f6656" stroke-width="6" stroke-linecap="round"/><path d="M28 28a5 5 0 0 1 10 0" fill="none" stroke="#1f6656" stroke-width="5" stroke-linecap="round"/>';
@@ -323,7 +323,7 @@ page('how/', {
 <li><b>잰다.</b> 레퍼런스 소리에서 빠르기, 조, 박자, 크기의 흐름, 촘촘함을 잽니다. 이 일은 여러분 기기의 브라우저가 하며, 소리는 밖으로 나가지 않습니다. 선율은 재지 않습니다.</li>
 <li><b>AI들이 쓴 말을 붙인다.</b> 레퍼런스 가수에게 AI 여섯 곳이 쓴 소리말을 ${category('GenRank.com 음악 카테고리')}의 ${day(d.week)} 답에서 찾습니다.</li>
 <li><b>조사하고 쓴다.</b> Claude Opus 5.6이 필요한 참고곡을 스스로 골라 찾아 읽고, 읽은 주소를 남긴 뒤 새 노래를 악보로 씁니다.</li>
-<li><b>연주한다.</b> 작곡 엔진 notewright가 녹음 악기 9종으로 연주하고, 앰프와 이퀄라이저 같은 <a href="{up}#t-tools">작곡 도구</a>로 소리를 만집니다. 악보가 틀리면 오류를 돌려주어 고치게 합니다.</li>
+<li><b>연주한다.</b> 작곡 엔진 notewright가 녹음 악기로 연주하고, 음마다 세기와 때를 사람처럼 조금씩 다르게 치며, 앰프와 이퀄라이저 같은 <a href="{up}#t-tools">작곡 도구</a>로 소리를 만집니다. 악보가 틀리면 오류를 돌려주어 고치게 합니다.</li>
 <li><b>듣는다.</b> Gemini가 완성된 소리를 처음부터 끝까지 듣고, 몇 초에 무엇이 약한지 적습니다.</li>
 <li><b>고친다.</b> 다시 Claude가 맞는 지적만 골라 고칩니다. 무엇을 듣고 무엇을 고쳤는지 노래마다 남깁니다.</li>
 <li><b>음성 워터마크를 붙인다.</b> 노래는 가사 없이 악기로만 만듭니다. 시작하기 전에 어떤 AI가 만들었는지, 어떤 악기에 출처 표시가 필요한지 목소리로 알립니다.</li></ul></section>

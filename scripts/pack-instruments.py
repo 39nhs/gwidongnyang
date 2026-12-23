@@ -8,7 +8,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent / "notewright-src")))
+sys.path.insert(1, str(ROOT / "runner"))
 from notewright import catalog  # noqa: E402
+from studio_inst import WITH, read, together, write  # noqa: E402
 
 SAL = "Salamander Grand Piano V3, Alexander Holm (CC BY 3.0)"
 VSCO = "VSCO 2 Community Edition, Versilian Studios (CC0)"
@@ -25,6 +27,12 @@ SET = {
  "cellos": ("vsco2:cello-ens-sus-vib", "첼로 합주", "cello section, sustained", 100, 5, 4, VSCO),
  "flute": ("vsco2:flute-sus-vib", "플루트", "flute with vibrato", 100, 5, 4, VSCO),
  "harp": ("vsco2:harp", "하프", "concert harp", 100, 5, 4, VSCO),
+ "guitar-steel": ("local:metasteel/meta-steel-guitar", "통기타", "steel-string acoustic guitar, picked or strummed", 90, 5, 4, "Meta Steel Guitar (CC0)"),
+ "violins-short": ("vsco2:violin-ens-spic", "바이올린 합주", "violin section, short strokes", 100, 1.5, 5, VSCO),
+ "violins-pizz": ("vsco2:violin-ens-pizz", "바이올린 피치카토", "violin section, plucked", 100, 1.5, 5, VSCO),
+ "cellos-short": ("vsco2:cello-ens-spic", "첼로 합주", "cello section, short strokes", 100, 1.5, 5, VSCO),
+ "cellos-pizz": ("vsco2:cello-ens-pizz", "첼로 피치카토", "cello section, plucked", 100, 1.5, 5, VSCO),
+ "perc": ("local:worldperc/worldpercussion-20200905", "손타악기", "hand percussion: cajon 48-50, bongos 51-53, egg shakers 54-56, tambourine 57-58, clap 59, claves 60", 100, 2, 0, "World percussion, FreePats (CC0)"),
  "drums": ("local:muldjord/muldjordkit-20201018", "드럼 세트", "acoustic drum kit, General MIDI keys", 100, 3, 0, KIT),
 }
 # MuldjordKit's own keys → General MIDI (it has four toms; 48 also answers for 47)
@@ -48,8 +56,10 @@ def main():
     for name, (ref, ko, words, velocity, seconds, step, credit) in SET.items():
         entry = catalog.resolve(ref, auto_fetch=False)
         regions = catalog.choose_regions(entry, velocity)
-        if entry["kind"] == "drums":
-            regions = [dict(r, lo=47 if GM[r["key"]] == 48 else GM[r["key"]], hi=GM[r["key"]], key=GM[r["key"]]) for r in regions if r["key"] in GM]
+        if name == "guitar-clean":
+            regions = [r for r in regions if r["key"] <= 88]       # above the last fret the library holds almost nothing but noise
+        if name == "drums":
+            regions = [dict(r, lo=k, hi=k, key=k) for r in regions if r["key"] in GM for k in ((47, 48) if GM[r["key"]] == 48 else (GM[r["key"]],))]
         elif step:
             kept = []
             for r in regions:
@@ -61,11 +71,17 @@ def main():
             kept[0]["lo"] = max(0, kept[0]["key"] - 7)
             kept[-1]["hi"] = min(127, kept[-1]["key"] + 12)
             regions = kept
+        if name in WITH:                                           # a section's loud recordings alone sound like brass
+            soft = {r["key"]: r["sample"] for r in catalog.resolve(WITH[name], auto_fetch=False)["regions"]}
+            for r in regions:
+                both = ROOT / "work" / "studio" / f"both-{name}-{r['key']}.wav"
+                write(both, together(read(r["sample"], seconds + 1), read(soft[r["key"]], seconds + 1)))
+                r["sample"] = str(both)
         files, done = [], {}
         for r in regions:
             if r["sample"] not in done:
                 done[r["sample"]] = f"{name}-{len(done)}.mp3"
-                jobs.append((r["sample"], out / done[r["sample"]], seconds, entry["kind"] != "drums"))
+                jobs.append((r["sample"], out / done[r["sample"]], seconds, entry["kind"] != "drums" and name != "perc"))
             files.append({"file": done[r["sample"]], "lo": r["lo"], "hi": r["hi"], "key": r["key"], "volume": r.get("volume", 0)})
         pack[name] = {"kind": entry["kind"], "ko": ko, "words": words, "credit": credit, "attack": entry.get("attack", .005),
                       "release": min(entry.get("release", .3), 1.2), "range": [min(r["lo"] for r in regions), max(r["hi"] for r in regions)],

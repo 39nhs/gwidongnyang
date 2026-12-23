@@ -38,14 +38,16 @@ export function sample(x, low) {
   return { wave, root, pitched };
 }
 
-/** The score with the visitor's sound in the lead's hands and the chosen effect behind it. The new recording is a little louder than the one it replaces: a plain voice has less edge than a bowed string and sinks behind the band. */
-export function withSound(score, sounds, lead, { own, fx = 'none', beat = .5 }) {
+/** The score with the visitor's sound in the lead's hands and the chosen effect behind it. `hands` = the parts the lead plays. The new recording is a little louder than the one it replaces: a plain voice has less edge than a bowed string and sinks behind the band. */
+export function withSound(score, sounds, hands, { own, fx = 'none', beat = .5 }) {
   const extra = FX[fx][1](beat);
   if (!own && !extra) return score;
-  const parts = [...score.parts], part = parts[lead] = { ...parts[lead], ...(extra ? { extra } : {}) };
-  if (own) {
+  const parts = [...score.parts], mine = own && sounds.push(own.wave.slice()) - 1;
+  for (const i of hands) {
+    const part = parts[i] = { ...parts[i], ...(extra ? { extra } : {}) };
+    if (!own) continue;
     const mid = part.zones[part.zones.length >> 1], was = sounds[mid[0]], loud = rms(was, 0, min(was.length, RATE)) * mid[4], now = rms(own.wave, 0, min(own.wave.length, RATE * (own.pitched ? 1 : .15)));
-    part.zones = [[sounds.push(own.wave.slice()) - 1, own.root, 0, 127, min(20, 1.3 * loud / max(.001, now))]];
+    part.zones = [[mine, own.root, 0, 127, min(20, 1.3 * loud / max(.001, now))]];
     part.release = max(part.release, .08);
     delete part.bends;
   }
