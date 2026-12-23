@@ -346,7 +346,7 @@ function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
   $('#files').innerHTML = (home && !live ? [] : [['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${src(f)}" download="${esc(s.title)}.${f.split('.')[1]}">${t} 받기</a>`)).join('') + (home && !live ? `<a class="button" href="${base}songs/${id}/">기록 모두 보기</a><button type="button" id="share">노래 주소 복사</button>` : '');
   if ($('#share')) $('#share').onclick = e => copy(e.target, `${base}songs/${id}/`);
   if ($('#how-title')) $('#how-title').textContent = `“${s.title}”을 이렇게 만들었습니다`.replace('”을', '”' + josa(s.title, '을/를'));
-  $('#made').innerHTML = `${madeHtml(s)}<details class="slip"><summary>작곡가에게 준 주문서 전문</summary><pre>${esc(s.order)}</pre></details>`;
+  $('#made').innerHTML = home && !live ? `${madeHtml(s, false)}<p><a href="${base}songs/${id}/">찾아 읽은 곡과 주문서까지 모두 보기</a></p>` : `${madeHtml(s)}<details class="slip"><summary>작곡가에게 준 주문서 전문</summary><pre>${esc(s.order)}</pre></details>`;
   const all = store.get('songs') || [], mine = all.find(x => x.id === id);
   if (mine) { mine.title = s.title; store.set('songs', all); mineList(); }
   if (home) { if (live) toSong(); } else (live ? $('#stage') : work).scrollIntoView({ block: 'start' });

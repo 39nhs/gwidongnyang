@@ -80,7 +80,7 @@ AI의 음악 추천 답 1,580편에 "BPM"은 0번 나옵니다. 그래서 말은
 | 주 | 새 말이 붙은 음악가 | 목록 맨 위 |
 |---|---|---|
 | 12월 20일 | 125명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “웅장함”, [스트레이 키즈](https://www.genrank.com/ko-kr/e/스트레이%20키즈) “강렬함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “강렬함” |
-| 12월 13일 | 131명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “따뜻함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “국악기”, [성시경](https://www.genrank.com/ko-kr/e/성시경) “미성” |
+| 12월 13일 | 131명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “따뜻함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “국악기”, [리센느](https://www.genrank.com/ko-kr/e/리센느) “몽환” |
 | 12월 6일 | 117명 | [빈지노](https://www.genrank.com/ko-kr/e/빈지노) “거친 소리”, [성시경](https://www.genrank.com/ko-kr/e/성시경) “서정”, [태연](https://www.genrank.com/ko-kr/e/태연) “청량” |
 
 - 다시 오면 지난번에 받은 노래와, 그 뮤지션에게 새로 붙은 말을 첫 화면에서 알려 줍니다. "월요일 알림을 달력에 넣기"도 있습니다.
@@ -180,7 +180,7 @@ try {
 
 바뀐 노래는 WAV와 MIDI로 받습니다. 내 목소리 대신 "작은 별로 해 보기"를 누르면 마이크 없이 볼 수 있습니다.
 
-**LLM이 음표만 쓰지 않고 소리까지 만집니다.** 작곡 엔진 [notewright](https://github.com/39nhs/notewright)에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. 36곡의 악보에서 실제로 쓴 곳을 세면 샘플링한 녹음 119개와 이퀄라이저(모든 곡), 빠르기 변화 35곡, 컴프레서 34곡, 기타 앰프와 캐비닛 14곡, 음 꺾기 14곡, 메아리 11곡입니다. 사람이 치듯 세기와 때를 흔드는 단계([perform.py](runner/perform.py))는 모든 곡에 거쳤습니다. 엔진에는 이 밖에도 VST3 악기(Windows), 사이드체인, 테이프 스톱, 내 녹음을 박자에 맞춰 얹기 같은 기능이 있습니다.
+**LLM이 음표만 쓰지 않고 소리까지 만집니다.** 작곡 엔진 [notewright](https://github.com/39nhs/notewright)에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. 36곡의 악보에서 실제로 쓴 곳을 세면 샘플링한 녹음 119개와 이퀄라이저(모든 곡), 빠르기 변화 35곡, 컴프레서 34곡, 기타 앰프와 캐비닛 14곡, 음 꺾기 31곡, 메아리 11곡입니다. 사람이 치듯 세기와 때를 흔드는 단계([perform.py](runner/perform.py))는 모든 곡에 거쳤습니다. 엔진에는 이 밖에도 VST3 악기(Windows), 사이드체인, 테이프 스톱, 내 녹음을 박자에 맞춰 얹기 같은 기능이 있습니다.
 
 36곡을 빠르기 1 BPM과 열두 조로 나누면 35,052가지 연주가 됩니다. 원래 빠르기로 연주시켜 notewright 엔진의 소리와 견준 값(가장 낮은 곡의 파형 상관 0.986)은 [docs/replay.md](docs/replay.md)에 있습니다.
 

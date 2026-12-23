@@ -184,7 +184,7 @@ const genres = Object.entries(CATS).map(([id, name]) => {
   const words = Object.entries(sum).sort((a, b) => b[1] - a[1]), clearWords = words.map(w => w[0]).filter(w => !VAGUE.has(w)).slice(0, 4);
   return { id, name, key: `content-music-${id}`, qs, who, words, silent: who.filter(a => !a.words.length).length, answers: qs.reduce((n, q) => n + q.answers, 0), clearWords };
 }).filter(g => g.qs.length);
-const genreSong = g => { const c = choose({ words: g.clearWords.slice(0, 1), genres: [g.id, g.id, g.id] }); return songFor(c.mood.key, c.star.key, ready); };
+const genreSong = g => { const c = choose({ words: g.clearWords.slice(0, 1), genre: g.id }); return songFor(c.mood.key, c.star.key, ready); };
 const share = g => Math.round(100 * g.silent / g.who.length), quietest = [...genres].sort((a, b) => share(b) - share(a));
 const inGenre = (g, text) => `<a href="${GENRANK}/c/${g.key}">${text}</a>`;
 for (const g of genres) {
@@ -278,7 +278,7 @@ ${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-labe
 <p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
 <figure>${dots}<figcaption>위 그림의 네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 진하게 칠했더니 진한 칸이 하나도 없습니다.</figcaption></figure></div></section>
 <section aria-labelledby="t-tools"><h2 id="t-tools">LLM이 음표만 쓰지 않고 소리까지 만집니다</h2><p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a>에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. ${ready.length}곡의 악보에서 실제로 쓴 곳을 셌습니다.</p>${toolsHtml}</section>
-<section class="folds"><details class="fold"><summary><h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2></summary><div id="made">${madeHtml(FIRST.song)}<p><a href="${files(FIRST.song)}">작곡가에게 준 주문서 전문 보기</a></p></div><div class="row" id="files"><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}</details>
+<section class="folds"><details class="fold"><summary><h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2></summary><div id="made">${madeHtml(FIRST.song, false)}<p><a href="${files(FIRST.song)}">찾아 읽은 곡과 주문서까지 모두 보기</a></p></div><div class="row" id="files"><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}</details>
 <details class="fold"><summary><h2>내 Claude에서 새로 만들려면</h2></summary><ol><li>Claude Code에 작곡 플러그인 <a href="https://github.com/39nhs/notewright">notewright</a>를 설치합니다. <a href="{up}how/#plugin">준비할 것</a>
 <pre class="code">/plugin marketplace add 39nhs/notewright
 /plugin install notewright@notewright</pre></li><li>아래 주문서를 붙여 넣습니다. 위에서 적은 말이나 누른 단추대로 바뀝니다.<pre class="code" id="order">${esc(orderText({ wish: LINE, artist: FIRST.artist, week: d.week }))}</pre><button type="button" class="go" id="copy">주문서 복사</button></li></ol></details>

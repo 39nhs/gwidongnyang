@@ -29,11 +29,13 @@ const GENRE = {
 const NOT = /^[가-힣]{0,3}\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
-function signs(kind, { wish = '', words = [], genres = [], heard = null, made = null }) {
+function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = null, made = null }) {
   const out = [];
   for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', m[0].trim()]);
   for (const w of words) if (SAID[kind].includes(w)) out.push([1, 'AI들이 쓴 말', w]);
-  for (const g of genres) if (GENRE[g]?.indexOf(kind, 1) > 0) out.push([.5, 'AI들이 부른 장르', GENRE[g][0]]);
+  const near = genres.find(g => GENRE[g]?.indexOf(kind, 1) > 0);      // once, however many of the kinds agree: what was said about the sound weighs more
+  if (near) out.push([.5, 'AI들이 부른 장르', GENRE[near][0]]);
+  if (GENRE[genre]?.indexOf(kind, 1) > 0) out.push([2, '고른 장르', GENRE[genre][0]]);
   if (made && (made.mood === kind || made.star === kind)) out.push([2, '이 이름으로 주문해 둔 곡', made.title]);
   if (heard?.ok) {
     const sure = heard.bpmSure >= .2, bpm = Math.round(heard.bpm), dense = heard.onsetsPerSecond, slow = sure ? bpm < 100 : dense < 3, minor = /min/i.test(heard.key || '') && !(heard.keySure < .1);
@@ -48,7 +50,7 @@ function pick(kinds, order, spare) {
   const won = top.find(a => a.k === spare) || top[0];
   return { key: won.k, why: won.sum > 0 ? won.s.filter(s => s[0] > 0) : [] };
 }
-/** {wish, words, genres, heard, made} → which mood, which leading instrument, and the signs that led there. made: a finished song ordered with this artist as its reference. */
+/** {wish, words, genres, genre, heard, made} → which mood, which leading instrument, and the signs that led there. made: a finished song ordered with this artist as its reference. */
 export function choose(order) {
   const mood = pick(Object.keys(MOODS), order, 'bright');
   const star = pick(Object.keys(STARS), order, order.made?.mood === mood.key ? order.made.star : { calm: 'piano', lonely: 'cello', dreamy: 'harp', groove: 'guitar', bright: 'violin', fierce: 'guitar' }[mood.key]);
