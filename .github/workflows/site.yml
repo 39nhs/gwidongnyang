@@ -28,9 +28,8 @@ jobs:
         env: { GENRANK_API_KEY: "${{ secrets.GENRANK_API_KEY }}" }
         run: |
           if [ -z "$GENRANK_API_KEY" ]; then echo "::warning::GENRANK_API_KEY is not set, keeping the last week"; exit 0; fi
-          node scripts/fetch-genrank.mjs
-          GENRANK_PER_MINUTE=20 node scripts/fetch-past-weeks.mjs 3
-          python scripts/derive.py
+          # When the API fails, data/status.json says why, the last good week stays, and the page tells visitors.
+          if node scripts/fetch-genrank.mjs && GENRANK_PER_MINUTE=20 node scripts/fetch-past-weeks.mjs 3; then python scripts/derive.py; else echo "::warning::GenRank.com could not be read, keeping the last week"; fi
           git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add data && (git diff --cached --quiet || (git commit -m "data: new GenRank week" && git push))
       - name: Engine

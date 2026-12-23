@@ -63,6 +63,15 @@ export function named(text, artists) {
   }
   return best.at;
 }
+/** Words that name a part of the sound without saying what it is like. */
+export const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력']);
+/** Musicians only one of the six AIs named this week, who came up in the same genre and were described with the same words as this artist: ask any other AI and they do not come up.
+ *  Needs GenRank's answers side by side; no single AI can tell which names the others leave out. */
+export function rare(artist, artists) {
+  const mine = new Set((artist?.words || []).map(w => w[0]).filter(w => !VAGUE.has(w)));
+  return artists.filter(a => a.only !== undefined && a.slug !== artist?.slug && a.in?.some(c => artist?.in?.includes(c))).map(a => ({ ...a, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length)
+    .sort((a, b) => b.shared.length - a.shared.length || !!b.quotes.length - !!a.quotes.length || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || (a.name < b.name ? -1 : 1));
+}
 export function reason({ key, why }, names) {
   if (!why.length) return `단서가 없어 ${names[key]}${/[가-힣]$/.test(names[key]) && (names[key].charCodeAt(names[key].length - 1) - 0xac00) % 28 ? '으로' : '로'} 골랐습니다`;
   const by = new Map();

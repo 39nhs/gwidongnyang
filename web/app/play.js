@@ -18,6 +18,7 @@ export function render(score, sounds, { speed = 1, shift = 0, step = () => {} } 
     for (let k = 0; k < n; k++) { right[k] = left[k] * r; left[k] *= l; }
     if (keyed.includes(part.name)) { const key = keys[part.name] ??= new Float32Array(n); for (let k = 0; k < n; k++) key[k] = max(key[k], abs(left[k]), abs(right[k])); }
     chain(part.effects, left, right, speed);
+    if (part.extra) { const was = power(left, right); chain(part.extra, left, right, speed); const g = sqrt(was / (power(left, right) || 1)); for (let k = 0; k < n; k++) { left[k] *= g; right[k] *= g; } }       // the visitor's effect, no louder than before
     add(buses[part.output] || out, left, right, 1);
     for (const [bus, gain] of Object.entries(part.sends || {})) add(buses[bus], left, right, gain);
     step((i + 1) / (score.parts.length + 2));
@@ -29,6 +30,8 @@ export function render(score, sounds, { speed = 1, shift = 0, step = () => {} } 
 }
 
 const add = ([a, b], l, r, gain) => { for (let k = 0; k < l.length; k++) { a[k] += l[k] * gain; b[k] += r[k] * gain; } };
+
+const power = (l, r) => { let s = 0; for (let k = 0; k < l.length; k += 3) s += l[k] * l[k] + r[k] * r[k]; return s; };
 
 /** Every note plays the recording nearest to its key, retuned by reading it faster or slower. */
 function voices(part, sounds, out, speed, shift) {

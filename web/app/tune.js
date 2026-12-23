@@ -1,5 +1,10 @@
-// "Play this song again at my song's tempo and in its key": the controls, what they start from, and the run in play.js.
-import { tempo, beats, keyKo, esc } from './view.js';
+// "Play this song again with the tune I hummed, at my song's tempo and in its key": the controls, what they start from, and the run in play.js.
+import { tempo, beats, keyKo, esc, clock, josa } from './view.js';
+import { STARS } from './match.js';
+import { place as sectionName } from './places.js';
+import { lay, leadOf, withScore, withMidi } from './hum.js';
+import { FX, withSound } from './sound.js';
+const starOf = s => STARS[s.case?.star] || '주인공 악기';
 export const SLOWEST = .7, FASTEST = 1.4;
 const MAJOR = 'C Db D Eb E F F# G Ab A Bb B'.split(' '), MINOR = 'C C# D Eb E F F# G G# A Bb B'.split(' ');
 const flat = key => /maj|lyd|mix/i.test(key.split(/\s+/)[1] || 'major');
@@ -26,20 +31,30 @@ export const tuned = (s, speed, shift) => ({
 
 /** The controls. In the first HTML too, so the page says what it can do before anything loads. */
 export function tuneHtml(s) {
-  const bpm = base(s);
-  return `<h3>빠르기와 조를 바꿔 다시 연주</h3><p id="tune-why">MP3를 늘이는 것이 아니라, 악보의 음표를 이 기기가 처음부터 다시 연주합니다. 바꾼 MIDI도 받습니다.</p>
-<div class="dials"><label for="tune-bpm">빠르기 <output id="tune-now">${paced(s, 1)} BPM</output><input id="tune-bpm" type="range" min="${Math.ceil(bpm * SLOWEST)}" max="${Math.floor(bpm * FASTEST)}" value="${bpm}"></label>
-<label for="tune-key">조<select id="tune-key">${[...Array(12)].map((_, i) => i - 5).map(i => `<option value="${i}"${i ? '' : ' selected'}>${keyKo(moved(s.key, i))}${i ? '' : ' (원래 조)'}</option>`).join('')}</select></label></div>
-<div class="row"><button type="submit" id="tune-go">이대로 다시 연주</button></div><div id="tune-note" hidden></div>`;
+  const bpm = base(s), star = starOf(s), it = star + josa(star, '이/가');
+  return `<div class="bench-head"><h2>이 노래를 내 노래로 고치기</h2><p>완성된 소리가 아니라 음표와 악기로 남은 노래입니다. 바꾸고 누르면 이 기기가 처음부터 다시 연주하고, 바꾼 MIDI와 WAV를 받습니다.</p></div>
+<div class="bench"><section aria-labelledby="b-hum"><h3 id="b-hum">흥얼거린 선율</h3><p>15초까지 흥얼거리면 음을 읽어, ${it} 이 노래의 박자와 화음에 맞춰 연주합니다.</p>
+<div class="row"><button type="button" id="hum">흥얼거리기</button><button type="button" id="hum-file">녹음 파일</button><button type="button" id="hum-example">작은 별로 해 보기</button></div><div id="hum-note" hidden></div></section>
+<section aria-labelledby="b-own"><h3 id="b-own">내 소리로 만든 악기</h3><p>“아” 한 번이나 컵 두드리는 소리를 넣으면, 그 소리가 ${star} 대신 음마다 높이를 바꿔 연주합니다.</p>
+<div class="row"><button type="button" id="own">내 소리 녹음</button><button type="button" id="own-file">소리 파일</button></div><div id="own-note" hidden></div>
+<label for="fx">${star}에 걸 이펙터<select id="fx">${Object.entries(FX).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('')}</select></label></section>
+<section aria-labelledby="b-pace"><h3 id="b-pace">빠르기와 조</h3><p id="tune-why">MP3를 늘이지 않고 음표를 다시 연주해서, 느리게 해도 소리가 뭉개지지 않습니다.</p>
+<label for="tune-bpm">빠르기 <output id="tune-now">${paced(s, 1)} BPM</output><input id="tune-bpm" type="range" min="${Math.ceil(bpm * SLOWEST)}" max="${Math.floor(bpm * FASTEST)}" value="${bpm}"></label>
+<label for="tune-key">조<select id="tune-key">${[...Array(12)].map((_, i) => i - 5).map(i => `<option value="${i}"${i ? '' : ' selected'}>${keyKo(moved(s.key, i))}${i ? '' : ' (원래 조)'}</option>`).join('')}</select></label></section></div>
+<div class="row bench-go"><button type="submit" id="tune-go" class="go">이대로 다시 연주</button><p class="src">녹음한 소리와 목소리는 저장하지도 보내지도 않습니다.</p></div><div id="tune-note" hidden></div>`;
 }
 
 let worker;
 /** Runs play.js in its own thread: fetches the score and the recordings it names, then plays. onStep(text, 0..1).
+ *  hum = the notes of a hummed tune; it goes in the lead's place first (hum.js), and where it went comes back as laid. own, fx: sound.js.
  *  The spoken credit at the front of the finished song (who wrote it, which CC BY instruments) goes in front of this one too. */
-export async function perform({ base, app, id, lead, speed, shift, onStep }) {
+export async function perform({ base, app, id, song, lead, speed, shift, hum, own, fx, onStep }) {
   const get = async (path, as) => { const r = await fetch(base + path); if (!r.ok) throw new Error(`${path} (${r.status})`); return r[as](); };
   onStep('악보와 녹음 악기를 받는 중', .02);
-  const [score, mid] = await Promise.all([get(`songs/${id}/play.json`, 'json'), get(`songs/${id}/song.mid`, 'arrayBuffer')]), ears = new OfflineAudioContext(1, 1, 44100);
+  let [score, mid] = await Promise.all([get(`songs/${id}/play.json`, 'json'), get(`songs/${id}/song.mid`, 'arrayBuffer')]), ears = new OfflineAudioContext(1, 1, 44100);
+  const laid = hum && lay(hum, score, song, mid);
+  if (hum && !laid) throw new Error('no place');
+  if (laid) { score = withScore(score, laid); mid = withMidi(mid, laid); }
   const spoken = get(`songs/${id}/song.mp3`, 'arrayBuffer').then(b => ears.decodeAudioData(b)).then(a => [0, a.numberOfChannels - 1].map(c => a.getChannelData(c).slice(0, Math.round(lead * 44100))));
   let got = 0;
   const sounds = await Promise.all(score.sounds.map(async f => {
@@ -50,13 +65,19 @@ export async function perform({ base, app, id, lead, speed, shift, onStep }) {
     return one;
   }));
   const intro = lead ? await spoken : [new Float32Array(0), new Float32Array(0)];
+  score = withSound(score, sounds, leadOf(song), { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
   worker?.terminate();                               // a newer request replaces the one still playing
   const mine = worker = new Worker(app + 'play.js', { type: 'module' });
   return new Promise((done, fail) => {
-    mine.onmessage = ({ data: m }) => { if (m.part) return onStep('다시 연주하는 중', .3 + .7 * m.part); mine.terminate(); m.error ? fail(new Error(m.error)) : done({ wav: new Blob([m.wav], { type: 'audio/wav' }), mid: new Blob([m.mid], { type: 'audio/midi' }) }); };
+    mine.onmessage = ({ data: m }) => { if (m.part) return onStep('다시 연주하는 중', .3 + .7 * m.part); mine.terminate(); m.error ? fail(new Error(m.error)) : done({ wav: new Blob([m.wav], { type: 'audio/wav' }), mid: new Blob([m.mid], { type: 'audio/midi' }), laid }); };
     mine.onerror = e => { mine.terminate(); fail(new Error(e.message || 'play.js')); };
     mine.postMessage({ id: 1, score, sounds, intro, mid, speed, shift }, sounds.map(s => s.buffer));
   });
+}
+/** Where the hummed tune plays, as buttons that go there, and how many of its notes had to move. */
+export function laidHtml(laid, s, speed) {
+  const star = starOf(s);
+  return `<p>${star}${josa(star, '이/가')} 내 선율을 연주하는 곳: ${laid.places.map(p => `<button type="button" class="plain" data-at="${(p.at / speed).toFixed(2)}">${clock(p.at / speed)} ${esc(sectionName(p.name))}</button>`).join(' ')}</p><p>${laid.moved ? `${laid.count}음 가운데 ${laid.moved}음은 화음과 부딪혀 옆 음으로 옮겼습니다.` : `${laid.count}음 모두 부른 음 그대로 들어갔습니다.`}</p>`;
 }
 /** What was heard and what it means for this song, in one sentence. */
 export function whyHtml(heard, s, fit) {

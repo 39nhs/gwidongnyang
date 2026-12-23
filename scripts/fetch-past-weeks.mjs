@@ -12,6 +12,23 @@ const newest = fs.readdirSync(raw).filter(w => fs.existsSync(path.join(raw, w, '
 const slugs = fs.readdirSync(path.join(raw, newest)).filter(f => f.startsWith('results-'))
   .flatMap(f => JSON.parse(fs.readFileSync(path.join(raw, newest, f), 'utf8')).results.map(r => r.question.slug));
 let last = 0;
+/** Four tries for a slow, broken or busy API, as in fetch-genrank.mjs. When it still fails, data/status.json says so and the site keeps the last good week. */
+async function ask(url) {
+  let seen;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await new Promise(r => setTimeout(r, Math.max(0, last + 60000 / PER_MINUTE - Date.now())));
+    last = Date.now();
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + KEY }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+    seen = res?.status || 'network';
+    if (res?.ok || seen === 404) return res;
+    const body = res ? redact(await res.text()).slice(0, 200) : '';
+    console.error(seen, body);
+    if (res && res.status < 500 && (res.status !== 429 || body.includes('QUOTA'))) break;
+    await new Promise(r => setTimeout(r, 5000 * (attempt + 1)));
+  }
+  fs.writeFileSync(path.join(raw, '..', '..', 'data', 'status.json'), JSON.stringify({ asked: new Date().toISOString(), ok: false, code: seen }) + '\n');
+  process.exit(1);
+}
 for (let back = 1; back <= Number(process.argv[2] || 3); back++) {
   const week = new Date(Date.parse(newest) - back * 7 * 864e5).toISOString().slice(0, 10);
   const dir = path.join(raw, week);
@@ -20,11 +37,8 @@ for (let back = 1; back <= Number(process.argv[2] || 3); back++) {
   const file = path.join(dir, 'results-0.json');
   const results = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).results : [];
   for (const slug of slugs.filter(s => !results.some(r => r.question.slug === s))) {
-    await new Promise(r => setTimeout(r, Math.max(0, last + 60000 / PER_MINUTE - Date.now())));
-    last = Date.now();
-    const res = await fetch(`https://www.genrank.com/api/v2/questions/${encodeURIComponent(slug)}/results?language=ko&week=${week}`, { headers: { Authorization: 'Bearer ' + KEY } });
+    const res = await ask(`https://www.genrank.com/api/v2/questions/${encodeURIComponent(slug)}/results?language=ko&week=${week}`);
     if (res.status === 404) continue;                       // not asked that week
-    if (!res.ok) { console.error(week, slug, res.status, redact(await res.text()).slice(0, 200)); process.exit(1); }
     const page = await res.json();
     if (page.responses?.some(r => r.week_start === week)) results.push(page);
     fs.writeFileSync(file, JSON.stringify({ results }));

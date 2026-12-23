@@ -1,10 +1,12 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, madeFor, songFor, MOODS, STARS } from './match.js';
+import { choose, named, madeFor, songFor, rare, MOODS, STARS } from './match.js';
 import { tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
 import { place } from './places.js';
-import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS } from './notices.js';
-import { fitTo, tuned, tuneHtml, perform, whyHtml, base as pulse, paced } from './tune.js';
+import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
+import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced } from './tune.js';
+import { read, sung, withSong, EXAMPLE, RATE as LOW, LONGEST } from './hum.js';
+import { sample, FX } from './sound.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -13,7 +15,7 @@ const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('gwidongnyang.' + k)); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem('gwidongnyang.' + k, JSON.stringify(v)); } catch { /* full or blocked: the song still plays */ } },
 };
-const RATE = 44100, NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼' };
+const RATE = 44100, NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼', hum: '내가 흥얼거린 선율' };
 let data, artist = null, heard = null, ready = [], live = false;
 
 /* ---------- 알림 ---------- */
@@ -23,7 +25,7 @@ const hide = el => { el.hidden = true; el.innerHTML = ''; };
 const sorry = (el, title, text, retry) => { note(el, `<p><b>${title}</b></p><p>${text}</p>${retry ? '<button type="button">다시 하기</button>' : ''}`); if (retry) el.querySelector('button').onclick = retry; };
 
 /* ---------- 연주 화면 ---------- */
-const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano: '#eef3ef', 'guitar-clean': '#8fc7b5', harp: '#bcdcb6', cellos: '#b98f5a', 'bass-finger': '#5f9c8c', drums: '#7d8b86' };
+const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano: '#eef3ef', 'guitar-clean': '#8fc7b5', harp: '#bcdcb6', cellos: '#b98f5a', 'bass-finger': '#5f9c8c', drums: '#7d8b86', hum: '#9fd8ff' };
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
@@ -45,7 +47,7 @@ export function player(where, s) {
     for (const t of [...s.tracks].reverse()) {
       g.fillStyle = COLORS[t.instrument] || '#fff';
       for (const [a, b, k] of t.notes) t.instrument === 'drums' ? g.fillRect(x(a), floor + (k * 7 % 5) * 4 * px + 4 * px, 1.5 * px, 3 * px)
-        : g.fillRect(x(a), floor - (k - lo) / (hi - lo) * (floor - top), Math.max(1.5 * px, x(b - a) - px * .5), 3 * px);
+        : g.fillRect(x(a), floor - (k - lo) / (hi - lo) * (floor - top), Math.max(1.5 * px, x(b - a) - px * .5), (t.instrument === 'hum' ? 5 : 3) * px);
     }
     still = g.getImageData(0, 0, w, h);
   };
@@ -59,32 +61,82 @@ export function player(where, s) {
   return audio;
 }
 
-/* ---------- 다른 빠르기와 조로 다시 연주 ---------- */
-let tuning = 0, made = [];
+/* ---------- 내 선율, 내 소리, 다른 빠르기와 조로 다시 연주 ---------- */
+/** A recording or a file as plain numbers: one channel, its first seconds, at the rate asked for. */
+async function mono(blob, seconds, rate) {
+  const all = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await blob.arrayBuffer()), off = new OfflineAudioContext(1, Math.ceil(Math.min(seconds, all.duration) * rate), rate), src = off.createBufferSource();
+  src.buffer = all; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+const choose1 = use => { const pick = Object.assign(document.createElement('input'), { type: 'file', accept: 'audio/*,.mp3,.wav,.m4a,.ogg' }); pick.onchange = () => pick.files[0] && use(pick.files[0]); pick.click(); };
+const keyName = m => `${Math.floor(Math.round(m) / 12) - 1}옥타브 ${'도 도♯ 레 레♯ 미 파 파♯ 솔 솔♯ 라 라♯ 시'.split(' ')[(Math.round(m) % 12 + 12) % 12]}`;
+let tuning = 0, made = [], hummed = null, own = null, effect = 'none';       // the visitor's tune, sound and effect go into whichever song is on
 /** The dials under the player start from the song itself, or from what was heard in the visitor's own song. */
 function tune(id, s) {
   const el = $('#tune'); if (!el) return;
-  const stage = el.previousElementSibling, me = ++tuning;
+  const stage = $('#player') || el.previousElementSibling, me = ++tuning;
   el.hidden = false; el.innerHTML = tuneHtml(s);
   const bpm = $('#tune-bpm'), key = $('#tune-key'), report = $('#tune-note'), first = pulse(s);
   const now = () => { $('#tune-now').textContent = `${paced(s, bpm.value / first)} BPM`; };
   if (heard?.ok) {
     const fit = fitTo(heard, s);
     bpm.value = Math.round(first * fit.speed); key.value = fit.shift; now();
-    $('#tune-why').innerHTML = whyHtml(heard, s, fit); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주'; $('#tune-go').className = 'go';
+    $('#tune-why').innerHTML = whyHtml(heard, s, fit); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주';
   }
   bpm.oninput = now;
+  const words = $('#hum-note'), sing = notes => { hummed = notes; shown(); el.requestSubmit(); };
+  const plainSong = () => { hummed = own = null; effect = 'none'; player(stage, { ...s, src: s.src || `${base}songs/${id}/song.mp3` }); tune(id, s); };
+  const shown = () => {
+    if (!hummed) return hide(words);
+    note(words, `<p role="status"><b>읽은 음 ${hummed.length}개</b> ${sung(hummed).join(' ')}</p><button type="button" class="plain">선율 빼기</button>`, 'busy');
+    words.querySelector('button').onclick = () => { hummed = null; hide(words); undo(); };
+    $('#tune-go').textContent = heard?.ok ? '내 선율과 내 노래에 맞춰 다시 연주' : '내 선율로 다시 연주';
+  };
+  const hear = async (blob, again) => {
+    note(words, '<p role="status"><b>음을 읽는 중</b></p>', 'busy');
+    try {
+      const notes = read(await mono(blob, LONGEST + 1, LOW));
+      if (!words.isConnected) return;                     // another song was chosen meanwhile
+      if (notes.length < 3) throw new Error('few');
+      sing(notes);
+    } catch { tell(words, notices.hum, again); }
+  };
+  $('#hum').onclick = () => record($('#hum'), LONGEST, left => `흥얼거리세요, ${left}초 남음. 다 불렀으면 “그만”을 누르세요`, words, blob => hear(blob, () => $('#hum').click()));
+  $('#hum-file').onclick = () => choose1(f => hear(f, () => $('#hum-file').click()));
+  $('#hum-example').onclick = () => sing(EXAMPLE);
+  const undo = () => own || hummed || effect !== 'none' || +bpm.value !== first || +key.value ? el.requestSubmit() : plainSong();
+  shown();
+  const mine = $('#own-note'), owned = () => {
+    if (!own) return hide(mine);
+    note(mine, `<p role="status"><b>내 소리 악기를 만들었습니다.</b> ${own.pitched ? `녹음한 음은 ${keyName(own.root)}입니다.` : '음높이가 없는 소리라 한 번씩 울립니다.'}</p><button type="button" class="plain">원래 악기로</button>`, 'busy');
+    mine.querySelector('button').onclick = () => { own = null; hide(mine); undo(); };
+  };
+  const build = async (blob, again) => {
+    try {
+      const made = sample(await mono(blob, 4, RATE), await mono(blob, 4, LOW));
+      if (!mine.isConnected) return;
+      if (!made) throw new Error('quiet');
+      own = made; owned(); el.requestSubmit();
+    } catch { tell(mine, notices.own, again); }
+  };
+  $('#own').onclick = () => record($('#own'), 3, left => `소리를 내세요, ${left}초 남음`, mine, blob => build(blob, () => $('#own').click()));
+  $('#own-file').onclick = () => choose1(f => build(f, () => $('#own-file').click()));
+  $('#fx').value = effect; $('#fx').onchange = e => { effect = e.target.value; };
+  owned();
   el.onsubmit = async e => {
     e.preventDefault();
     const speed = +bpm.value === first ? 1 : bpm.value / first, shift = +key.value, go = $('#tune-go'), start = Date.now(), run = ++tuning;
     $$('audio').forEach(a => a.pause()); go.disabled = true;
     try {
-      const song = await perform({ base, app, id, lead: s.lead || 0, speed, shift, onStep: (text, part) => run === tuning && note(report, `<p role="status"><b>${text}</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`, 'busy') });
+      const song = await perform({ base, app, id, song: s, lead: s.lead || 0, speed, shift, hum: hummed, own, fx: effect, onStep: (text, part) => run === tuning && note(report, `<p role="status"><b>${text}</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`, 'busy') });
       if (run !== tuning) return;                         // another song was chosen meanwhile
       made.forEach(URL.revokeObjectURL); made = [song.wav, song.mid].map(b => URL.createObjectURL(b));
-      const t = tuned(s, speed, shift), audio = player(stage, { ...t, src: made[0] }), name = `${esc(s.title)} ${t.pace}BPM`;
-      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p><div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button">원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
-      report.querySelector('button').onclick = () => { player(stage, { ...s, src: s.src || `${base}songs/${id}/song.mp3` }); tune(id, s); };
+      const { laid } = song, t = tuned(laid ? withSong(s, laid) : s, speed, shift), audio = player(stage, { ...t, src: made[0] }), name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
+      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
+      report.querySelector('[data-back]').onclick = plainSong;
+      for (const b of report.querySelectorAll('[data-at]')) b.onclick = () => { audio.currentTime = (s.lead || 0) + +b.dataset.at; audio.play(); };
+      if (laid) audio.currentTime = (s.lead || 0) + Math.max(0, laid.places[0].at / speed - 1.5);       // straight to the hummed tune
+      const box = stage.getBoundingClientRect(); if (box.bottom < 200 || box.top > innerHeight - 200) stage.scrollIntoView({ block: 'start' });
       audio.play().catch(() => {});
     } catch { if (run === tuning) tell(report, notices.play(navigator.onLine), () => el.requestSubmit()); }
     finally { if (run === tuning || me === tuning) go.disabled = false; }
@@ -140,21 +192,26 @@ function showHeard(what = '레퍼런스') {
   el.querySelector('button').onclick = () => { heard = null; showHeard(); draft(); };
 }
 let recorder;
-async function listen() {
+/** Records up to so many seconds; the same button stops it. */
+async function record(button, seconds, say, at, done) {
   if (recorder?.state === 'recording') return recorder.stop();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) {
-    return sorry(earNote, e.name === 'NotAllowedError' ? '마이크가 꺼져 있습니다.' : '쓸 수 있는 마이크가 없습니다.', '브라우저 설정에서 마이크를 켜거나, 노래 파일이나 곡 이름을 넣어 주세요.');
+    return sorry(at, e.name === 'NotAllowedError' ? '마이크가 꺼져 있습니다.' : '쓸 수 있는 마이크가 없습니다.', '브라우저 설정에서 마이크를 켜거나, 노래 파일이나 곡 이름을 넣어 주세요.');
   }
-  ear().catch(() => {});                                            // opens while the phone is listening
-  const parts = [], button = $('#listen');
+  $$('audio').forEach(a => a.pause());
+  const parts = [], was = button.textContent;
   recorder = new MediaRecorder(stream);
   recorder.ondataavailable = e => parts.push(e.data);
-  let left = 20;
-  const tick = () => { meter(`듣는 중, ${left}초 남음. 폰을 스피커 가까이 두세요`, (20 - left) * 5); if (left-- <= 0) recorder.stop(); };
+  let left = seconds;
+  const tick = () => { note(at, `<p role="status"><b>${say(left)}</b></p><div class="meter"><i style="width:${(seconds - left) / seconds * 100}%"></i></div>`, 'busy'); if (left-- <= 0) recorder.stop(); };
   const timer = setInterval(tick, 1000);
-  recorder.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); button.textContent = '마이크로 들려주기'; measure(new Blob(parts, { type: recorder.mimeType }), '들려준 노래'); };
-  recorder.start(); button.textContent = '그만 듣기'; tick();
+  recorder.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); button.textContent = was; done(new Blob(parts, { type: recorder.mimeType })); };
+  recorder.start(); button.textContent = '그만'; tick();
+}
+function listen() {
+  if (recorder?.state !== 'recording') ear().catch(() => {});      // opens while the phone is listening
+  record($('#listen'), 20, left => `듣는 중, ${left}초 남음. 폰을 스피커 가까이 두세요`, earNote, blob => measure(blob, '들려준 노래'));
 }
 
 /* ---------- 주문 ---------- */
@@ -239,7 +296,7 @@ function answer(body) {
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
-  note(work, pickedHtml({ ...told, pads: !home, song: s, count: ready.length, artist: told.choice ? artist : null, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
+  note(work, pickedHtml({ ...told, pads: !home, song: s, count: ready.length, artist: told.choice ? artist : null, rare: told.choice && artist && data ? rare(artist, data.artists)[0] : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
@@ -351,7 +408,7 @@ async function start() {
     const slow = setTimeout(() => tell($('#data-note'), notices.slow), SLOW_AFTER);
     try {
       if (state === 'slow') await new Promise(r => setTimeout(r, 9000));
-      const res = await fetch(base + (state === 'error' ? 'data/none.json' : 'data/artists.json'));
+      const res = await fetch(base + (state === 'error' ? 'data/none.json' : 'data/artists.json'), { signal: AbortSignal.timeout?.(GIVE_UP_AFTER) });
       if (!res.ok) throw new Error(res.status);
       data = await res.json();
       if (state === 'empty') data.artists = [];
@@ -359,6 +416,7 @@ async function start() {
       clearTimeout(slow); hide($('#data-note'));
       const days = Math.floor((Date.now() - Date.parse(data.week)) / 864e5);
       if (!data.artists.length) tell($('#data-note'), notices.empty);
+      else if (state === 'api' || data.failed) tell($('#data-note'), notices.api(state === 'api' ? 503 : data.failed, data.week));
       else if (days > OLD_AFTER_DAYS) tell($('#data-note'), notices.old(days, data.week));
     } catch { clearTimeout(slow); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');

@@ -50,6 +50,11 @@ def aliases(text, name):
     return {a for a in found if len(a) > 1 and not re.search(r"그룹|가수|밴드|멤버|출신|보컬|피처링", a)} | {name}
 
 
+def mentions(text, names):
+    """Is the musician in this text under any spelling ("존 레전드", "John Legend")? Checked in the answers themselves, because one person can have two entries."""
+    return any(n in text and re.search(rf"(?<![가-힣a-z0-9]){re.escape(n)}" + ("" if len(n) > 2 else r"(?![가-힣]{2})"), text) for n in {a.lower() for a in names})
+
+
 def blocks(text, names):
     """(artist id, sentence) pairs; names maps every spelling to its artist: sentences about exactly one artist, and the bullets under a heading that names one."""
     current = None
@@ -103,6 +108,7 @@ def derive(week):
     artists, questions, totals = {}, [], Counter()
     said = defaultdict(lambda: defaultdict(set))
     quotes = defaultdict(dict)
+    texts, spelled = defaultdict(list), defaultdict(set)
     for r in results:
         q = {"slug": r["question"]["slug"], "text": r["question"]["text"], "cat": (r["question"].get("categories") or [""])[0], "named": Counter(), "sound": Counter(), "answers": 0}
         for a in r["responses"]:
@@ -113,6 +119,7 @@ def derive(week):
                 order.append(a["model_id"])
             m, text = order.index(a["model_id"]), a["response_text"]
             totals["answers"] += 1
+            texts[m].append(text.lower())
             totals["characters"] += len(text)
             totals["exact"] += len(EXACT.findall(text))
             totals["bpm"] += len(re.findall(r"\bbpm\b", text, re.I))
@@ -121,7 +128,9 @@ def derive(week):
                 x = artists.setdefault(e["id"], {"slug": e["slug"], "name": e["name"], "by": defaultdict(set)})
                 x["by"][m].add(q["slug"])
                 q["named"][e["id"]] += 1
-                by_name.update({a: e["id"] for a in aliases(text, e["name"])})
+                known = aliases(text, e["name"])
+                spelled[e["id"]] |= known
+                by_name.update({a: e["id"] for a in known})
             for who, sentence in blocks(text, by_name):
                 totals["sentences"] += 1
                 body = sentence
@@ -138,6 +147,7 @@ def derive(week):
                         quotes[who][w] = new
         questions.append({"slug": q["slug"], "text": q["text"], "cat": q["cat"], "answers": q["answers"], "named": len(q["named"]),
                           "top": [artists[i]["slug"] for i, _ in q["named"].most_common(12)], "sound": q["sound"].most_common(8)})
+    corpus = {m: "\n".join(t) for m, t in texts.items()}
     out = []
     for i, x in artists.items():
         words = sorted(said[i].items(), key=lambda kv: -len(kv[1]))
@@ -146,13 +156,17 @@ def derive(week):
             m, text, slug = quotes[i][w]
             if text not in seen and len(picked) < 3 and len(text) > 14:
                 seen.add(text)
-                picked.append({"by": m, "text": text, "q": slug})
+                picked.append({"by": m, "text": text, "q": slug, "w": [k for k, rx in RX.items() if rx.search(text)]})
         slugs = sorted({s for by in x["by"].values() for s in by})
         out.append({"slug": x["slug"], "name": x["name"], "by": [len(x["by"].get(m, ())) for m in range(len(order))], "q": slugs,
                     "words": [[w, sorted(by)] for w, by in words[:10]], "quotes": picked})
+        if len(x["by"]) == 1:
+            m = next(iter(x["by"]))
+            if not any(mentions(corpus[o], spelled[i]) for o in corpus if o != m):
+                out[-1]["only"] = m
     out.sort(key=lambda a: (-sum(1 for n in a["by"] if n), -sum(a["by"]), a["name"]))
     totals["artists"] = len(out)
-    totals["onlyOne"] = sum(sum(1 for n in a["by"] if n) == 1 for a in out)
+    totals["onlyOne"] = sum("only" in a for a in out)
     totals["all"] = sum(all(a["by"]) for a in out)
     totals["noSound"] = sum(not a["words"] for a in out)
     totals["allNoSound"] = sum(all(a["by"]) and not a["words"] for a in out)
