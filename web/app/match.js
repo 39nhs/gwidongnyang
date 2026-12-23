@@ -21,13 +21,19 @@ const SAID = {
   calm: ['따뜻함', '미니멀', '미성'], lonely: ['서정', '허스키'], dreamy: ['몽환', '사이키델릭'], groove: ['그루브', '랩'], bright: ['청량', '경쾌함'], fierce: ['강렬함', '웅장함', '거친 소리', '리프'],
   piano: ['피아노', '건반'], violin: ['바이올린', '현악'], guitar: ['기타', '리프', '어쿠스틱'], flute: [], cello: [], harp: ['국악기'],
 };
+/* The kind of music whose questions the AIs named the artist in (GenRank's categories): a weak sign, for when the words leave it open */
+const GENRE = {
+  kpop: ['K팝', 'bright'], pop: ['팝', 'bright', 'piano'], ballad: ['발라드', 'lonely', 'piano'], trot: ['트로트', 'lonely', 'violin'], rock: ['록', 'fierce', 'guitar'], hiphop: ['힙합', 'groove', 'guitar'], jazz: ['재즈', 'groove', 'piano'],
+  classical: ['클래식', 'calm', 'piano'], electronic: ['전자 음악', 'dreamy', 'flute'], country: ['컨트리', 'bright', 'guitar'], latin: ['라틴 음악', 'groove', 'flute'], african: ['아프리카 음악', 'groove', 'flute'], indian: ['인도 음악', 'dreamy', 'flute'], world: ['국악과 월드 뮤직', 'dreamy', 'harp'],
+};
 const NOT = /^[가-힣]{0,3}\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
-function signs(kind, { wish = '', words = [], heard = null, made = null }) {
+function signs(kind, { wish = '', words = [], genres = [], heard = null, made = null }) {
   const out = [];
   for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', m[0].trim()]);
   for (const w of words) if (SAID[kind].includes(w)) out.push([1, 'AI들이 쓴 말', w]);
+  for (const g of genres) if (GENRE[g]?.indexOf(kind, 1) > 0) out.push([.5, 'AI들이 부른 장르', GENRE[g][0]]);
   if (made && (made.mood === kind || made.star === kind)) out.push([2, '이 이름으로 주문해 둔 곡', made.title]);
   if (heard?.ok) {
     const sure = heard.bpmSure >= .2, bpm = Math.round(heard.bpm), dense = heard.onsetsPerSecond, slow = sure ? bpm < 100 : dense < 3, minor = /min/i.test(heard.key || '') && !(heard.keySure < .1);
@@ -42,7 +48,7 @@ function pick(kinds, order, spare) {
   const won = top.find(a => a.k === spare) || top[0];
   return { key: won.k, why: won.sum > 0 ? won.s.filter(s => s[0] > 0) : [] };
 }
-/** {wish, words, heard, made} → which mood, which leading instrument, and the signs that led there. made: a finished song ordered with this artist as its reference. */
+/** {wish, words, genres, heard, made} → which mood, which leading instrument, and the signs that led there. made: a finished song ordered with this artist as its reference. */
 export function choose(order) {
   const mood = pick(Object.keys(MOODS), order, 'bright');
   const star = pick(Object.keys(STARS), order, order.made?.mood === mood.key ? order.made.star : { calm: 'piano', lonely: 'cello', dreamy: 'harp', groove: 'guitar', bright: 'violin', fierce: 'guitar' }[mood.key]);

@@ -75,7 +75,7 @@ const credit = c => { const by = Object.entries(BY).find(([k]) => c.startsWith(k
 export function madeHtml(s) {
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return h.startsWith('vertexaisearch') ? '읽은 쪽' : h; } catch { return ''; } };
   return `<dl class="made"><dt>작곡</dt><dd>${esc(s.model)}</dd>${s.listener ? `<dt>듣고 평가</dt><dd>${esc(s.listener)}</dd>` : ''}<dt>연주</dt><dd>notewright, 녹음 악기</dd>${s.credits?.length ? `<dt>소리 출처</dt><dd class="credits">${s.credits.map(c => `<span>${credit(c)}</span>`).join(' ')}</dd>` : ''}</dl>
-${s.heard?.length ? `<div class="noted"><h3>${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul></div>` : ''}
+${s.heard?.length ? `<div class="noted"><h3>고치기 전 판을 ${esc(s.listener)}${josa(s.listener, '이/가')} 듣고 짚은 곳</h3><ul class="lines">${s.heard.map(h => `<li>${h.at ? `<b>${esc(h.at)}</b> ` : ''}${esc(h.problem || h)}</li>`).join('')}</ul></div>` : ''}
 ${s.changes?.length ? `<div><h3>듣고 나서 고치거나 그대로 둔 것</h3><ul class="lines">${s.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
 ${s.research?.length ? `<div><h3>쓰기 전에 찾아 읽은 곡</h3><ul class="lines">${s.research.map(r => `<li><b>${esc(r.song)}</b> ${esc(r.learned)} ${host(r.source) ? `<a class="src" href="${esc(r.source)}" rel="nofollow noopener">${esc(host(r.source))}</a>` : ''}</li>`).join('')}</ul></div>` : ''}`;
 }

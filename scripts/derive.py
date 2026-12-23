@@ -194,6 +194,14 @@ def main():
             fresh = [w for w, _ in a["words"] if w not in old]
             if fresh:
                 a["newWords"] = fresh[:4]                    # sound words that were not there last week
+    # the same comparison for the weeks before, so the page can show how its list has changed every week
+    data["past"], was = [], set()
+    for older, newer in zip(every, every[1:]):
+        said = {a["slug"]: {w for w, _ in a["words"]} for a in older["artists"]}
+        fresh = [(a, [w for w, _ in a["words"] if w not in said[a["slug"]]]) for a in newer["artists"] if a["slug"] in said]
+        fresh = [(a, w[:4]) for a, w in fresh if w and sum(1 for n in a["by"] if n) >= 3]      # named by three AIs or more, as on the page
+        data["past"].append({"week": newer["week"], "n": len(fresh), "again": sum(a["slug"] in was for a, _ in fresh), "list": [[a["slug"], a["name"], w] for a, w in fresh][:60]})
+        was = {a["slug"] for a, _ in fresh}
     now = {a["slug"] for a in data["artists"]}
     data["gone"] = [a["name"] for a in sorted(last.values(), key=lambda a: -sum(a["by"])) if a["slug"] not in now][:12]
     (ROOT / "data").mkdir(exist_ok=True)

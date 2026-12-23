@@ -9,7 +9,7 @@ export const SETS = {
   '춤': [['groove-piano', '크러쉬처럼 부엌에서 춤추기'], ['groove-guitar', '넉살처럼 농구장 그루브'], ['groove-violin', '악단광칠처럼 들썩이는 장터'], ['groove-harp', '추다혜차지스처럼 야시장 골목'], ['groove-flute', '따마처럼 카페 보사노바'], ['groove-cello', '창모처럼 젖은 도로 그루브']],
   '소풍': [['after-rain', '루시처럼 비 그친 뒤 자전거'], ['bright-flute', '페퍼톤스처럼 소풍날 아침'], ['bright-cello', '투어스처럼 운동장 달리기'], ['bright-harp', '두번째달처럼 골목 축제'], ['bright-piano', '토요일 아침 시장 피아노'], ['bright-guitar', '데이식스처럼 신나는 기타']],
   '한판 승부': [['thunderbird', '보스전처럼 몰아치는 피아노'], ['fierce-guitar', '시나위처럼 마지막 판'], ['fierce-cello', '장한나처럼 질주하는 첼로'], ['fierce-flute', '이날치처럼 몰아치는 탈춤'], ['fierce-harp', '잠비나이처럼 갈라지는 강'], ['fierce-violin', '쫓기는 지붕 위 바이올린']],
-  '비 오는 날': [['lantern-waltz', '성시경처럼 비 오는 카페'], ['lonely-guitar', '김광석처럼 빗속의 이별 기타'], ['groove-guitar', '에픽하이처럼 비 오는 날 힙합'], ['thunderbird', '천둥 치는 밤 피아노'], ['lonely-cello', '백지영처럼 우산 없는 이별'], ['dreamy-harp', '물속처럼 아득한 하프']],
+  '비 오는 날': [['lantern-waltz', '성시경처럼 비 오는 카페'], ['lonely-guitar', '김광석처럼 빗속의 이별 기타'], ['groove-guitar', '에픽하이처럼 비 오는 날 힙합'], ['thunderbird', '천둥 치는 밤 피아노'], ['lonely-cello', '백지영처럼 우산 없는 이별 첼로'], ['dreamy-harp', '물속처럼 아득한 하프']],
   '드라이브': [['after-rain', '아이유처럼 봄날 드라이브'], ['bright-guitar', '여름 바다로 달리는 기타'], ['groove-guitar', '빈지노처럼 그루브 있는 밤길'], ['fierce-guitar', '터치드처럼 질주하는 도로'], ['dreamy-guitar', '안개 낀 해안 도로 기타'], ['lonely-piano', '이문세처럼 쓸쓸한 퇴근길 피아노']],
 };
 if (process.argv[1]?.endsWith('wishes.mjs')) {

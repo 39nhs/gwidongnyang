@@ -80,7 +80,8 @@ export function laidHtml(laid, s, speed) {
   return `<p>${star}${josa(star, '이/가')} 내 선율을 연주하는 곳: ${laid.places.map(p => `<button type="button" class="plain" data-at="${(p.at / speed).toFixed(2)}">${clock(p.at / speed)} ${esc(sectionName(p.name))}</button>`).join(' ')}</p><p>${laid.moved ? `${laid.count}음 가운데 ${laid.moved}음은 화음과 부딪혀 옆 음으로 옮겼습니다.` : `${laid.count}음 모두 부른 음 그대로 들어갔습니다.`}</p>`;
 }
 /** What was heard and what it means for this song, in one sentence. */
-export function whyHtml(heard, s, fit) {
+export function whyHtml(heard, s, fit, artist) {
   const goal = paced(s, fit.speed);
-  return `들려준 소리는 <b>${Math.round(heard.bpm)} BPM, ${esc(keyKo(heard.key))}</b>입니다. 이 곡을 <b>${goal} BPM${fit.times === 1 ? '' : fit.times === 2 ? '(두 배로 센 빠르기)' : '(반으로 센 빠르기)'}, ${esc(keyKo(moved(s.key, fit.shift)))}</b>${fit.relative ? '(같은 음을 쓰는 조)' : ''}로 다시 연주할 수 있습니다.`;
+  const words = (artist?.words || []).slice(0, 2).map(w => `“${esc(w[0])}”`).join(', ');      // what the AIs wrote and what the ear measured, side by side
+  return `${words ? `AI들은 ${esc(artist.name)}의 소리를 ${words}이라고 했지만 빠르기는 적지 않았습니다. 빈칸은 들려준 소리에서 채웠습니다. ` : ''}들려준 소리는 <b>${Math.round(heard.bpm)} BPM, ${esc(keyKo(heard.key))}</b>입니다. 이 곡을 <b>${goal} BPM${fit.times === 1 ? '' : fit.times === 2 ? '(두 배로 센 빠르기)' : '(반으로 센 빠르기)'}, ${esc(keyKo(moved(s.key, fit.shift)))}</b>${fit.relative ? '(같은 음을 쓰는 조)' : ''}로 다시 연주할 수 있습니다.`;
 }

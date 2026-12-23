@@ -7,6 +7,7 @@ import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '
 import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced } from './tune.js';
 import { read, sung, withSong, EXAMPLE, RATE as LOW, LONGEST } from './hum.js';
 import { sample, FX } from './sound.js';
+import { press, ARM, COLORS } from './disc.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -25,38 +26,32 @@ const hide = el => { el.hidden = true; el.innerHTML = ''; };
 const sorry = (el, title, text, retry) => { note(el, `<p><b>${title}</b></p><p>${text}</p>${retry ? '<button type="button">다시 하기</button>' : ''}`); if (retry) el.querySelector('button').onclick = retry; };
 
 /* ---------- 연주 화면 ---------- */
-const HIT = new Set(['drums', 'perc']);
-const COLORS = { violin: '#f2c46d', flute: '#f6dba6', violins: '#d9a95b', piano: '#eef3ef', 'guitar-clean': '#8fc7b5', harp: '#bcdcb6', cellos: '#b98f5a', 'bass-finger': '#5f9c8c', drums: '#7d8b86', 'guitar-steel': '#a9d0a0', 'violins-short': '#d9a95b', 'cellos-short': '#b98f5a', 'violins-pizz': '#e3bd84', 'cellos-pizz': '#c9a577', perc: '#93a29c', hum: '#9fd8ff' };
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { controls: true, src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
   where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds)}</span></p>
-<canvas role="img" aria-label="음표 그림. 누르면 그 자리부터 들립니다"></canvas>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX)가 하는 말</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
+<div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><p class="part"></p><p class="groove">홈 하나가 음 하나, 한 바퀴가 노래 한 곡입니다.<br>음반을 누르면 그 자리부터 들립니다.</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul>`;
   where.append(audio);
-  const canvas = where.querySelector('canvas'), g = canvas.getContext('2d');
-  let still;
-  const paint = () => {
-    const px = devicePixelRatio, w = canvas.width = canvas.clientWidth * px, h = canvas.height = canvas.clientHeight * px;
-    if (!w) return;
-    const tuned = s.tracks.filter(t => !HIT.has(t.instrument)).flatMap(t => t.notes.map(n => n[2])), lo = Math.min(...tuned) - 2, hi = Math.max(...tuned) + 2, top = 24 * px, floor = h - 28 * px, x = t => t / s.seconds * w;
-    g.font = `600 ${12 * px}px "IBM Plex Sans KR", sans-serif`;
-    let clear = -1;
-    for (const sec of s.sections) {
-      g.fillStyle = '#34504a'; g.fillRect(x(sec.at), 0, px, h);
-      if (x(sec.at) > clear) { g.fillStyle = '#b4c6bf'; g.fillText(place(sec.name), x(sec.at) + 5 * px, 14 * px); clear = x(sec.at) + g.measureText(place(sec.name)).width + 12 * px; }
-    }
-    for (const t of [...s.tracks].reverse()) {
-      g.fillStyle = COLORS[t.instrument] || '#fff';
-      for (const [a, b, k] of t.notes) HIT.has(t.instrument) ? g.fillRect(x(a), floor + (k * 7 % 5) * 4 * px + 4 * px, 1.5 * px, 3 * px)
-        : g.fillRect(x(a), floor - (k - lo) / (hi - lo) * (floor - top), Math.max(1.5 * px, x(b - a) - px * .5), (t.instrument === 'hum' ? 5 : 3) * px);
-    }
-    still = g.getImageData(0, 0, w, h);
+  const disc = where.querySelector('.disc'), canvas = disc.querySelector('canvas'), arm = disc.querySelector('.arm'), spin = disc.querySelector('.spin'), part = where.querySelector('.part');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;       // then the needle walks around the record instead
+  const paint = () => { const size = Math.round(canvas.clientWidth * devicePixelRatio); if (size && size !== canvas.width) press(canvas, size, s); };
+  const words = where.querySelector('.greeting'), spent = () => Math.max(0, Math.min(audio.currentTime - lead, s.seconds)) / s.seconds;
+  const move = () => {
+    words?.classList.toggle('now', !audio.paused && audio.currentTime < lead - 1.2);
+    (still ? arm : canvas).style.transform = `rotate(${(still ? 1 : -1) * spent() * 360}deg)`;
+    const now = s.sections.findLast(x => x.at <= spent() * s.seconds + .01), text = now ? `${audio.paused ? '' : '지금 '}${place(now.name)}` : '';
+    if (part.textContent !== text) part.textContent = text;
+    if (disc.classList.contains('on') === audio.paused) { disc.classList.toggle('on', !audio.paused); spin.setAttribute('aria-label', audio.paused ? '듣기' : '멈추기'); }
+    if (!audio.paused) requestAnimationFrame(move);
   };
-  const words = where.querySelector('.greeting');
-  const move = () => { words?.classList.toggle('now', !audio.paused && audio.currentTime < lead - 1.2); if (still) { g.putImageData(still, 0, 0); g.fillStyle = '#fff'; g.fillRect(Math.max(0, audio.currentTime - lead) / s.seconds * canvas.width, 0, 2 * devicePixelRatio, canvas.height); } if (!audio.paused) requestAnimationFrame(move); };
-  canvas.onclick = e => { audio.currentTime = lead + e.offsetX / canvas.clientWidth * s.seconds; audio.play(); };
+  spin.onclick = e => { e.stopPropagation(); audio.paused ? audio.play() : audio.pause(); };
+  disc.onclick = e => {
+    const box = disc.getBoundingClientRect(), x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2, turn = (Math.atan2(x, -y) / 2 / Math.PI + 1 + (still ? 0 : spent())) % 1;
+    if (Math.hypot(x, y) > box.width / 2) return;
+    audio.currentTime = lead + turn * s.seconds; audio.play();
+  };
   audio.onplay = () => { $$('audio').forEach(a => a !== audio && a.pause()); move(); };
-  audio.onseeked = audio.onpause = move;
+  audio.onseeked = audio.onpause = audio.onended = move;
   audio.onerror = () => { const p = document.createElement('p'); p.textContent = '노래 파일을 받지 못했습니다. 인터넷을 확인하고 쪽을 새로 고쳐 주세요.'; audio.replaceWith(p); };
   new ResizeObserver(() => { paint(); move(); }).observe(canvas);
   return audio;
@@ -82,7 +77,7 @@ function tune(id, s) {
   if (heard?.ok) {
     const fit = fitTo(heard, s);
     bpm.value = Math.round(first * fit.speed); key.value = fit.shift; now();
-    $('#tune-why').innerHTML = whyHtml(heard, s, fit); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주';
+    $('#tune-why').innerHTML = whyHtml(heard, s, fit, artist); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주';
   }
   bpm.oninput = now;
   const words = $('#hum-note'), sing = notes => { hummed = notes; shown(); el.requestSubmit(); };
@@ -296,7 +291,7 @@ async function follow(id) {
 /* ---------- 미리 만들어 둔 노래 ---------- */
 function answer(body) {
   pressed = '';
-  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), heard, made: madeFor(artist, ready) });
+  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made: madeFor(artist, ready) });
   offer(choice.mood.key, choice.star.key, { choice }, body);
 }
 /** One of the finished songs, why it was picked, and the other cases one press away. */
