@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { MOODS, STARS, VAGUE, choose, named, madeFor, songFor, rare } from '../web/app/match.js';
 import { tempo, beats, address, category, MUSIC, pickedHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK } from '../web/app/view.js';
+import { SETS } from './wishes.mjs';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '../web/app/notices.js';
 import { place } from '../web/app/places.js';
 import { tuneHtml, base, SLOWEST, FASTEST } from '../web/app/tune.js';
@@ -95,7 +96,6 @@ const ld = o => `<script type="application/ld+json">${JSON.stringify({ '@context
 const allAnswers = sumOf('answers'), COLS = 40;
 const full = Math.floor(allAnswers / COLS), rest = allAnswers % COLS, high = full + (rest ? 1 : 0);
 const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#a9beb5"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
-const WISHES = ['백예린처럼 밤 버스 창가', '보스전처럼 몰아치는 피아노', '폴킴처럼 잔잔한 새벽'];
 const LINE = '루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌';
 const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
 
@@ -215,7 +215,8 @@ page('', {
 <p class="lead">AI에게 “이 가수처럼 만들어 줘” 다음에 뭐라고 적을지 막혔을 때 엽니다.</p>
 <form id="ask"><label for="wish">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="wish" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div>
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
-<p class="try">${WISHES.map(w => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>
+<div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
+<div class="sets">${Object.entries(SETS).map(([k, list], i) => `<p data-in="${k}"${i ? '' : ' class="on"'}>${list.map(([, w]) => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>`).join('')}</div><button type="button" class="more-try" aria-expanded="false" aria-controls="try">펼치기</button></div>
 <div id="tell" hidden></div><div id="data-note" hidden></div></form>
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div><div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, rare: rare(FIRST.artist, pub.artists)[0], models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div></div>

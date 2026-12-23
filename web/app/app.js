@@ -433,6 +433,12 @@ function buttons() {
     $('#who').innerHTML = a ? saidHtml(a, data, true) : `<p role="status">${esc(picked)}에게 AI들이 쓴 말을 ${data ? '이번 자료에서 찾지 못했습니다' : '아직 받지 못했습니다'}. 노래는 들을 수 있습니다.</p>`;
   };
   for (const b of $$('[data-wish]')) b.onclick = () => ask(b.dataset.wish);
+  for (const b of $$('[data-set]')) b.onclick = () => {
+    for (const o of $$('[data-set]')) o.setAttribute('aria-pressed', o === b);
+    for (const p of $$('[data-in]')) p.classList.toggle('on', p.dataset.in === b.dataset.set);
+  };
+  const more = $('.more-try');           // on a phone the sets are one row to swipe until this opens them
+  if (more) more.onclick = () => { const open = $('#try').classList.toggle('open'); more.setAttribute('aria-expanded', open); more.textContent = open ? '접기' : '펼치기'; };
   for (const b of $$('[data-genre]')) b.onclick = () => {
     for (const o of $$('[data-genre]')) o.setAttribute('aria-pressed', o === b);
     for (const g of $$('[data-names]')) g.hidden = g.dataset.names !== b.dataset.genre;
