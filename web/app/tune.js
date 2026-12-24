@@ -32,7 +32,7 @@ export const tuned = (s, speed, shift) => ({
 /** The controls. In the first HTML too, so the page says what it can do before anything loads. */
 export function tuneHtml(s) {
   const bpm = base(s), star = starOf(s), it = star + josa(star, '이/가');
-  return `<div class="bench-head"><h2>이 노래를 내 노래로 고치기</h2><p>완성된 소리가 아니라 음표와 악기로 남은 노래입니다. 바꾸고 누르면 이 기기가 처음부터 다시 연주하고, 바꾼 MIDI와 WAV를 받습니다.</p></div>
+  return `<div class="bench-head"><h2>이 노래를 내 노래로 고치기</h2><p>완성된 소리가 아니라 음표와 악기로 남은 노래입니다. 바꾼 뒤 “이대로 다시 연주”를 누르면 이 기기가 처음부터 다시 연주하고, 바꾼 MIDI와 WAV를 받습니다.</p></div>
 <div class="bench"><section aria-labelledby="b-hum"><h3 id="b-hum">흥얼거린 선율</h3><p>15초까지 흥얼거리면 음을 읽어, ${it} 이 노래의 박자와 화음에 맞춰 연주합니다.</p>
 <div class="row"><button type="button" id="hum">흥얼거리기</button><button type="button" id="hum-file">녹음 파일</button><button type="button" id="hum-example">작은 별로 해 보기</button></div><div id="hum-note" hidden></div></section>
 <section aria-labelledby="b-own"><h3 id="b-own">내 소리로 만든 악기</h3><p>“아” 한 번이나 컵 두드리는 소리를 넣으면, 그 소리가 ${star} 대신 음마다 높이를 바꿔 연주합니다.</p>

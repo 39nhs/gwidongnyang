@@ -1,5 +1,5 @@
 // Pieces of HTML made both when the site is built (so search engines and slow phones get the words at once) and in the page.
-import { reason, rare, VAGUE, MOODS, STARS } from './match.js';
+import { reason, rare, twins, VAGUE, MOODS, STARS } from './match.js';
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const GENRANK = 'https://www.genrank.com/ko-kr';
 const at = (kind, slug) => `${GENRANK}/${kind}/${encodeURIComponent(slug)}`;
@@ -52,8 +52,9 @@ export function saidHtml(a, d, full) {
   const words = a.words || [];
   const line = words.length ? `AI들이 ${esc(a.name)}의 소리에 쓴 말은 ${words.slice(0, full ? 10 : 5).map(w => said(w[0])).join(' ')} 입니다.${words.every(w => VAGUE.has(w[0])) ? ' 어떤 소리인지는 이 말만으로 알 수 없습니다.' : ''} BPM을 적은 답은 없었습니다.`
     : `AI들의 답 ${d.answers}편에서 ${esc(a.name)}${josa(a.name, '을/를')} ${a.n ? `${a.n}번 불렀지만` : '불렀지만'} 소리를 설명한 말은 찾지 못했습니다.`;
+  const same = full ? twins(a, d.artists) : [], alike = same.length ? ` 낱말까지 똑같은 말을 들은 이름: ${same.slice(0, 5).map(x => entity(x.slug, esc(x.name.replace(/\s*\([^)]*\)/g, '')))).join(', ')}. 이 말만으로는 서로 구별되지 않습니다.` : '';
   const missed = a.missed === undefined ? '' : ` 이번 주에 <b>${esc(d.models[a.missed])}</b>만 이 이름을 부르지 않았습니다.`;
-  return `<p>${line}${missed} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, 'GenRank에서 이 질문 보기')}</span></li>`).join('')}</ul>` : ''}${full ? rareHtml(a, d) : ''}`;
+  return `<p>${line}${alike}${missed} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, 'GenRank에서 이 질문 보기')}</span></li>`).join('')}</ul>` : ''}${full ? rareHtml(a, d) : ''}`;
 }
 
 /** Twelve buttons: six moods and six leading instruments. Pressing one plays that song at once. */

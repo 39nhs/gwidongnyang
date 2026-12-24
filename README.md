@@ -1,14 +1,57 @@
 # 귀동냥
 
-좋아하는 뮤지션과 느낌을 **신청곡 쪽지**에 한 줄 적으면, AI 여섯 곳이 그 뮤지션을 두고 쓴 말로 미리 써 둔 새 노래 36곡에서 결이 맞는 곡을 골라 틀어 주는 사이트입니다. 고른 노래에 흥얼거린 선율과 내 목소리로 만든 악기를 넣으면 브라우저가 처음부터 다시 연주합니다.
+좋아하는 뮤지션과 느낌을 **신청곡 쪽지**에 한 줄 적으면, AI 여섯 곳이 그 뮤지션을 두고 쓴 말로 미리 써 둔 새 노래 36곡에서 결이 맞는 곡을 틀어 줍니다. 흥얼거린 선율이나 내 목소리로 만든 악기를 넣으면 브라우저가 다시 연주합니다. AI에게 "이 가수처럼 만들어 줘" 다음에 뭐라고 적을지 막힌 사람이 엽니다.
 
-**누가 언제**: AI에게 "이 가수처럼 만들어 줘"라고 부탁하려다, 다음에 뭐라고 적을지 막힌 사람이 엽니다.
+**써 보기**: https://39nhs.github.io/gwidongnyang/ (로그인 없음) · **시연 영상**: https://youtu.be/2o7m-sCyBjs · **작곡 엔진**: [39nhs/notewright](https://github.com/39nhs/notewright)
 
-**써 보기**: https://39nhs.github.io/gwidongnyang/ (로그인 없음) · **시연 영상**: https://youtu.be/2o7m-sCyBjs · **작곡 엔진 원 저장소**: [39nhs/notewright](https://github.com/39nhs/notewright)
+## 실행 방법
 
-![휴대폰 390px: 첫 화면, 가수, 질문, 이번 주, 노래](docs/screens.png)
+```sh
+git clone https://github.com/39nhs/gwidongnyang && git clone https://github.com/39nhs/notewright notewright-src && cd gwidongnyang
+(cd engine-web && dotnet publish -c Release -o out)    # .NET 10 SDK
+node scripts/build-site.mjs                            # Node 22. site/ 폴더가 배포하는 사이트
+```
+
+자료를 새로 받을 때만 환경 변수 `GENRANK_API_KEY`를 두고 `node scripts/fetch-genrank.mjs && python scripts/derive.py`. [작곡 서버와 키 보관](#작곡-서버까지-켜기)
+
+## 쓴 GenRank.com API 경로
+
+`https://www.genrank.com/api/v2` 아래 다섯 곳입니다([fetch-genrank.mjs](scripts/fetch-genrank.mjs), [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs)).
+
+| 경로 | 받아서 쓰는 곳 |
+|---|---|
+| `GET /runs` | 새로 잰 주가 있는지, 자료 옆의 측정 주 |
+| `GET /models` | 인용한 문장이 어느 AI의 말인지 |
+| `GET /categories/content-music/questions` | 질문 61개의 쪽 |
+| `GET /questions/results` | 답 366편에서 뽑은 소리말: 노래를 고르는 근거 |
+| `GET /questions/{slug}/results?week=` | 지난 세 주의 답: 이번 주에 새로 붙은 말 |
+
+월요일 오전 10시 30분마다 [site.yml](.github/workflows/site.yml)이 새 주를 받아 저장하고 모든 쪽을 다시 만듭니다.
+
+## 쪽마다 다른 주소와 제목, 오류 안내, 휴대폰
+
+- 가수 305쪽 [/a/루시/](https://39nhs.github.io/gwidongnyang/a/루시/) "루시 같은 결의 새 노래", 장르 14쪽 [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) "AI가 말한 트로트의 소리", 질문 61쪽, 노래 36쪽. 제목, 설명, `og:image`를 [쪽마다 따로](#자료-옆마다-달린-genrank-링크와-따로-열리는-주소) 답니다.
+- [자료가 비었을 때](https://39nhs.github.io/gwidongnyang/?state=empty), [4초 넘게 늦을 때](https://39nhs.github.io/gwidongnyang/?state=slow), [못 받았을 때](https://39nhs.github.io/gwidongnyang/?state=error), [API가 오류를 줄 때](https://39nhs.github.io/gwidongnyang/?state=api) 화면에서 알리고 노래는 계속 들립니다.
+- 휴대폰은 한 칸입니다. 위에 손글씨로 적는 쪽지, 아래에 도는 음반. 여섯 크기로 연 30칸 모두 옆으로 넘침 0px, 누르는 것 44px 이상입니다([잰 표](docs/phone.md)).
+
+## 여기서 처음 알게 된 것: AI가 쓴 소리말만 보면 태연과 Mariah Carey는 똑같습니다
+
+2026년 12월 20일 주의 답 366편에서 소리를 설명한 낱말만 모으면, [태연](https://www.genrank.com/ko-kr/e/태연)과 [Mariah Carey](https://www.genrank.com/ko-kr/e/Mariah%20Carey)는 둘 다 "가창력, 강렬함"입니다. 원문도 "폭발적인 가창력"으로 같습니다. 소리말을 두 가지 이상 들은 음악가 173명 가운데 **68명에게 낱말까지 똑같은 다른 음악가가 있습니다**([26묶음 모두 보기](https://39nhs.github.io/gwidongnyang/same/)).
+
+| 이 둘이 | 똑같이 들은 말 |
+|---|---|
+| 에픽하이 = Taylor Swift | 서정, 멜로디 |
+| 볼프강 아마데우스 모차르트 = Shania Twain | 멜로디, 경쾌함 |
+| 빌 에반스 = 프레데리크 쇼팽 | 피아노, 서정, 멜로디 |
+| DEAN = Wizkid | 음색, 몽환, 멜로디 |
+
+이런 말만 주고받아서는 누구 같은 소리인지 전해지지 않습니다. 그래서 귀동냥은 빈칸으로 남은 빠르기와 조를 내 노래에서 잽니다. 여러 AI의 답을 같은 질문으로 나란히 모은 GenRank 자료에서 소리말을 뽑아야 셀 수 있고, 매주 다시 셉니다([match.js](web/app/match.js)의 `twinGroups()`). 정해 둔 소리말 39가지로 견준 것이라, 사전에 없는 표현의 차이는 놓칠 수 있습니다.
+
+<img src="docs/same.png" width="640" alt="태연과 Mariah Carey의 신청곡 쪽지 두 장. 적힌 말이 가창력, 강렬함으로 똑같다">
 
 ## 휴대폰과 디자인: 음악다방의 쪽지와 음반
+
+![휴대폰 390px: 첫 화면, 가수, 질문, 이번 주, 노래](docs/screens.png)
 
 화면 전체를 신청곡을 적어 내는 음악다방으로 봤습니다. 구멍 난 메모지에 초록 한 가지 잉크로 찍은 쪽지에 적고 펜으로 동그라미를 치면, 아래에서 음반이 돕니다. **음반의 홈은 그 노래의 음표입니다.** 홈 하나가 음 하나, 한 바퀴가 노래 한 곡이라 36곡의 음반이 모두 다르고, 음반을 누르면 그 자리부터 들립니다([disc.js](web/app/disc.js)).
 
@@ -34,7 +77,7 @@
 
 ```
 위(px) 높이
-    0    53  탭 일곱 개. 내려도 창 위에 남음  (17px IBM Plex Sans KR)
+    0    53  탭 여덟 개. 내려도 창 위에 남음  (17px IBM Plex Sans KR)
    65    69  제목  (28px Black Han Sans)
   140    45  언제 여는 곳인지 한 줄  (15px IBM Plex Sans KR)
   197   404  신청곡 쪽지  (17px IBM Plex Sans KR)
@@ -48,9 +91,9 @@
  1394   656  해설지: 고른 까닭과 이어서 할 일  (17px IBM Plex Sans KR)
 ```
 
-여섯 크기(320×568부터 412×915, 옆으로 든 740×340)에서 다섯 쪽씩 **30칸 모두 옆으로 넘침 0px, 누르는 것 44px 이상, 글자 13px 이상**이고 글자 대비는 5.8:1 이상입니다([잰 표](docs/phone.md), [재는 코드](scripts/phone-check.py)). 탭 일곱 개는 내려도 창 위에 남고, 노래를 틀고 내려가면 같은 줄에 "멈추기"가 나옵니다. 색이 번지는 배경, 이모지, 카드 격자, 왼쪽 색 띠는 쓰지 않습니다.
+여섯 크기(320×568부터 412×915, 옆으로 든 740×340)에서 다섯 쪽씩 **30칸 모두 옆으로 넘침 0px, 누르는 것 44px 이상, 글자 13px 이상**이고 글자 대비는 5.8:1 이상입니다([잰 표](docs/phone.md), [재는 코드](scripts/phone-check.py)). 탭 여덟 개는 내려도 창 위에 남고, 노래를 틀고 내려가면 같은 줄에 "멈추기"가 나옵니다. 색이 번지는 배경, 이모지, 카드 격자, 왼쪽 색 띠는 쓰지 않습니다.
 
-아래로 내려가면 절마다 바탕색이 화면 양끝까지 바뀌어 어디쯤인지 보입니다: 초록(노래) → 보리(출석부) → 연두(낯선 음악가) → 쪽지 흰색(이번 주) → 초록(BPM 0번). 가수와 질문 같은 다른 쪽의 머리에는 그 쪽에서 들을 노래의 음반이 떠오릅니다. **출석부**는 동그라미 하나가 AI 한 곳이고, 숫자와 크기가 부른 횟수입니다. 한 번도 부르지 않은 AI만 쪽지에서처럼 펜으로 친 빈 동그라미로 남습니다. 휴대폰에서는 AI 이름을 세로로 세워 여섯 칸이 다 들어옵니다.
+아래로 내려가면 절마다 바탕색이 화면 양끝까지 바뀌어 어디쯤인지 보입니다: 초록(노래) → 연두(말이 같은 가수) → 보리(출석부) → 연두(낯선 음악가) → 쪽지 흰색(이번 주) → 초록(BPM 0번). 가수와 질문 같은 다른 쪽의 머리에는 그 쪽에서 들을 노래의 음반이 떠오릅니다. **출석부**는 동그라미 하나가 AI 한 곳이고, 숫자와 크기가 부른 횟수입니다. 한 번도 부르지 않은 AI만 쪽지에서처럼 펜으로 친 빈 동그라미로 남습니다. 휴대폰에서는 AI 이름을 세로로 세워 여섯 칸이 다 들어옵니다.
 
 <img src="docs/roll.png" width="640" alt="출석부: 아이유, 박효신 줄에서 GPT-6 Luna 칸만 빈 동그라미"> <img src="docs/roll-phone.png" width="200" alt="휴대폰의 출석부">
 
@@ -65,6 +108,36 @@ g.arc(c, c, r, at(a), Math.max(at(a) + unit * 1.3 / r, at(b) - .004)); g.stroke(
 | PC 1280×800 | 옆으로 든 휴대폰 740×340 |
 |---|---|
 | <img src="docs/desktop.png" width="520" alt="PC: 왼쪽에 신청곡 쪽지, 오른쪽에 음반"> | <img src="docs/sideways.png" width="380" alt="가로 휴대폰: 왼쪽에 쪽지, 오른쪽에 음반"> |
+
+## GPT-6 Luna는 아이유를 한 번도 부르지 않았습니다
+
+2026년 12월 20일 주에 음악 질문 61개를 똑같이 물었을 때, 다른 AI 다섯 곳은 모두 [아이유](https://www.genrank.com/ko-kr/e/아이유)를 불렀고(합쳐서 19번) GPT-6 Luna의 답 61편에는 "아이유"도 "IU"도 없습니다. 이렇게 **한 곳만 빼놓은 음악가가 66명**입니다. 첫 화면의 "숨은 음악가"에서 자기가 쓰는 AI를 누르면 그 AI가 부르지 않은 이름과, 그 결의 새 노래가 나옵니다.
+
+| 부르지 않은 AI | 명 | 다른 다섯 곳이 많이 부른 이름 |
+|---|---|---|
+| GPT-6 Luna | 24 | 아이유 19번, 박효신 10번, 정명훈 9번 |
+| Naver AI Briefing | 15 | ILLIT 9번, Nirvana 9번, 안숙선 6번 |
+| Naver AI Tab | 15 | Bruno Mars 10번, TWICE 10번, 조용필 8번 |
+| Claude Haiku 5.5 | 5 | 베이비몬스터 7번, NMIXX 6번, 악단광칠 6번 |
+| Gemini 3.5 Flash-Lite | 5 | 리센느 9번, 산울림 6번, 추다혜차지스 5번 |
+| Google AI Overviews | 2 | 소녀시대 8번, 부활 5번 |
+
+질문마다 답 한 편씩을 본 것이라 그 AI가 모르는 이름이라는 뜻은 아닙니다. GenRank의 이름표에 없더라도 답 원문에 한글이나 영문 표기가 있으면 뺐습니다([derive.py](scripts/derive.py)의 `missed`).
+
+### 거꾸로, AI 한 곳에만 물었다면 몰랐을 음악가 388명
+
+2026년 12월 20일 주에 AI 여섯 곳이 부른 음악가는 901명이고, **그 가운데 388명(43%)은 한 곳의 답에만 나왔습니다.** 이름을 가장 많이 댄 Claude Haiku 5.5도 496명이었습니다. 어느 AI에게 묻느냐에 따라 만날 수 있는 음악가가 달라진다는 뜻이고, 여러 AI의 답을 같은 질문으로 나란히 잰 GenRank 자료가 있어야 셀 수 있습니다.
+
+귀동냥은 이 388명에서 **좋아하는 가수와 같은 장르 질문에 나오고 같은 소리말로 불린 낯선 이름**을 찾아 줍니다([match.js](web/app/match.js)의 `rare()`). 가수를 고르면 그 가수에 맞는 이름이 나오고, 첫 화면에는 여섯 짝이 있습니다.
+
+| 이 가수를 | 낯선 이름 | 겹친 소리말 | AI가 쓴 문장 | 부른 AI |
+|---|---|---|---|---|
+| 태연을 좋아하면 | [벤](https://www.genrank.com/ko-kr/e/벤) | 강렬함 | "벤: 폭발적인 고음과 애절한 감성으로 《또 오해영》의 '꿈처럼', 《호텔 델루나》의 '내 목소리 들리니' 등을 불렀습니다." ([질문](https://www.genrank.com/ko-kr/q/music-ballad-best-general-3)) | Gemini 3.5 Flash-Lite |
+| 데이식스를 좋아하면 | [킥플립](https://www.genrank.com/ko-kr/e/킥플립) | 청량 | "킥플립은 JYP 엔터테인먼트의 신인 보이그룹으로, 활기차고 청량한 소년 콘셉트를 가지고 있습니다." ([질문](https://www.genrank.com/ko-kr/q/music-kpop-best-general-6)) | Naver AI Briefing |
+
+세는 방법: 답 366편의 원문에서 한글과 영문 표기를 모두 찾아, 다른 AI의 답에 한 번이라도 나온 이름은 뺐습니다([derive.py](scripts/derive.py)의 `mentions()`). GenRank의 이름표로는 445명이 한 곳에만 있지만, 그중 57명은 다른 AI의 글에도 이름이 나와서 뺐습니다. 답에 적히지 않은 표기까지는 찾지 못합니다. 인기나 품질 순위가 아닙니다. [소리말이 붙은 77명 보기](https://39nhs.github.io/gwidongnyang/only/)
+
+같은 주에 가장 많이 불린 방탄소년단은 46번 나왔지만 소리를 설명한 말은 0번이었고, 4주치 답 1,580편에 "BPM"은 0번이었습니다. 그래서 귀동냥은 이름으로 짐작하지 않고 노래의 소리를 직접 잽니다([AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/)).
 
 ## 두 자료를 엮어 노래를 고릅니다
 
@@ -101,6 +174,7 @@ AI의 음악 추천 답 1,580편에 "BPM"은 0번 나옵니다. 그래서 말은
 | [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) | [카테고리 content-music-trot](https://www.genrank.com/ko-kr/c/content-music-trot) | AI가 말한 트로트의 소리, 2026년 12월 20일 주: 귀동냥 | og/c-trot.png |
 | [/q/music-rock-best-general-2/](https://39nhs.github.io/gwidongnyang/q/music-rock-best-general-2/) | [질문 music-rock-best-general-2](https://www.genrank.com/ko-kr/q/music-rock-best-general-2) | 요즘 뜨는 국내 밴드 추천해 줘 AI가 답한 소리와 새 노래: 귀동냥 | og/q-music-rock-best-general-2.png |
 | [/week/](https://39nhs.github.io/gwidongnyang/week/) | 이름마다 브랜드 쪽 | 이번 주 AI가 새로 한 말, 2026년 12월 20일 주: 귀동냥 | og/week.png |
+| [/same/](https://39nhs.github.io/gwidongnyang/same/) | 이름마다 브랜드 쪽 | AI가 똑같은 말로 설명한 음악가 68명, 2026년 12월 20일 주: 귀동냥 | og/same.png |
 | [/only/](https://39nhs.github.io/gwidongnyang/only/) | 이름마다 브랜드 쪽 | AI 한 곳만 부른 음악가 388명, 2026년 12월 20일 주: 귀동냥 | og/only.png |
 | [/missing/](https://39nhs.github.io/gwidongnyang/missing/) | [카테고리 content-music](https://www.genrank.com/ko-kr/c/content-music) | AI 음악 추천 답 1,580편에 BPM은 0번: 귀동냥 | og/missing.png |
 
@@ -112,36 +186,6 @@ for (const x of pages) page(`a/${x.slug}/`, { title: `${a.name} 같은 결의 �
 for (const g of genres) page(`c/${g.id}/`, …);  for (const q of d.questions) page(`q/${q.slug}/`, …);  for (const s of songs) page(`songs/${s.id}/`, …);
 // 주소 하나를 받는 그대로:  curl -s https://39nhs.github.io/gwidongnyang/c/trot/ | grep -E "<title>|og:image|description"
 ```
-
-## 여기서 처음 알게 된 것: GPT-6 Luna는 아이유를 한 번도 부르지 않았습니다
-
-2026년 12월 20일 주에 음악 질문 61개를 똑같이 물었을 때, 다른 AI 다섯 곳은 모두 [아이유](https://www.genrank.com/ko-kr/e/아이유)를 불렀고(합쳐서 19번) GPT-6 Luna의 답 61편에는 "아이유"도 "IU"도 없습니다. 이렇게 **한 곳만 빼놓은 음악가가 66명**입니다. 첫 화면의 "숨은 음악가"에서 자기가 쓰는 AI를 누르면 그 AI가 부르지 않은 이름과, 그 결의 새 노래가 나옵니다.
-
-| 부르지 않은 AI | 명 | 다른 다섯 곳이 많이 부른 이름 |
-|---|---|---|
-| GPT-6 Luna | 24 | 아이유 19번, 박효신 10번, 정명훈 9번 |
-| Naver AI Briefing | 15 | ILLIT 9번, Nirvana 9번, 안숙선 6번 |
-| Naver AI Tab | 15 | Bruno Mars 10번, TWICE 10번, 조용필 8번 |
-| Claude Haiku 5.5 | 5 | 베이비몬스터 7번, NMIXX 6번, 악단광칠 6번 |
-| Gemini 3.5 Flash-Lite | 5 | 리센느 9번, 산울림 6번, 추다혜차지스 5번 |
-| Google AI Overviews | 2 | 소녀시대 8번, 부활 5번 |
-
-질문마다 답 한 편씩을 본 것이라 그 AI가 모르는 이름이라는 뜻은 아닙니다. GenRank의 이름표에 없더라도 답 원문에 한글이나 영문 표기가 있으면 뺐습니다([derive.py](scripts/derive.py)의 `missed`).
-
-### 거꾸로, AI 한 곳에만 물었다면 몰랐을 음악가 388명
-
-2026년 12월 20일 주에 AI 여섯 곳이 부른 음악가는 901명이고, **그 가운데 388명(43%)은 한 곳의 답에만 나왔습니다.** 이름을 가장 많이 댄 Claude Haiku 5.5도 496명이었습니다. 어느 AI에게 묻느냐에 따라 만날 수 있는 음악가가 달라진다는 뜻이고, 여러 AI의 답을 같은 질문으로 나란히 잰 GenRank 자료가 있어야 셀 수 있습니다.
-
-귀동냥은 이 388명에서 **좋아하는 가수와 같은 장르 질문에 나오고 같은 소리말로 불린 낯선 이름**을 찾아 줍니다([match.js](web/app/match.js)의 `rare()`). 가수를 고르면 그 가수에 맞는 이름이 나오고, 첫 화면에는 여섯 짝이 있습니다.
-
-| 이 가수를 | 낯선 이름 | 겹친 소리말 | AI가 쓴 문장 | 부른 AI |
-|---|---|---|---|---|
-| 태연을 좋아하면 | [벤](https://www.genrank.com/ko-kr/e/벤) | 강렬함 | "벤: 폭발적인 고음과 애절한 감성으로 《또 오해영》의 '꿈처럼', 《호텔 델루나》의 '내 목소리 들리니' 등을 불렀습니다." ([질문](https://www.genrank.com/ko-kr/q/music-ballad-best-general-3)) | Gemini 3.5 Flash-Lite |
-| 데이식스를 좋아하면 | [킥플립](https://www.genrank.com/ko-kr/e/킥플립) | 청량 | "킥플립은 JYP 엔터테인먼트의 신인 보이그룹으로, 활기차고 청량한 소년 콘셉트를 가지고 있습니다." ([질문](https://www.genrank.com/ko-kr/q/music-kpop-best-general-6)) | Naver AI Briefing |
-
-세는 방법: 답 366편의 원문에서 한글과 영문 표기를 모두 찾아, 다른 AI의 답에 한 번이라도 나온 이름은 뺐습니다([derive.py](scripts/derive.py)의 `mentions()`). GenRank의 이름표로는 445명이 한 곳에만 있지만, 그중 57명은 다른 AI의 글에도 이름이 나와서 뺐습니다. 답에 적히지 않은 표기까지는 찾지 못합니다. 인기나 품질 순위가 아닙니다. [소리말이 붙은 77명 보기](https://39nhs.github.io/gwidongnyang/only/)
-
-같은 주에 가장 많이 불린 방탄소년단은 46번 나왔지만 소리를 설명한 말은 0번이었고, 4주치 답 1,580편에 "BPM"은 0번이었습니다. 그래서 귀동냥은 이름으로 짐작하지 않고 노래의 소리를 직접 잽니다([AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/)).
 
 ## 빈 결과, 느린 응답, 오류
 
@@ -188,32 +232,6 @@ try {
 
 36곡을 빠르기 1 BPM과 열두 조로 나누면 35,052가지 연주가 됩니다. 원래 빠르기로 연주시켜 notewright 엔진의 소리와 견준 값(가장 낮은 곡의 파형 상관 0.986)은 [docs/replay.md](docs/replay.md)에 있습니다.
 
-## 쓴 GenRank.com API 경로
-
-기본 주소는 `https://www.genrank.com/api/v2`이고, 부르는 파일은 [fetch-genrank.mjs](scripts/fetch-genrank.mjs)와 [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs) 둘입니다.
-
-| 경로 | 받는 것 | 쓰는 곳 |
-|---|---|---|
-| `GET /runs` | 측정한 주 목록 | 새 주가 나왔는지 보고, 자료 옆에 측정 주를 적습니다 |
-| `GET /models` | 답한 AI의 이름 | 인용한 문장의 출처 |
-| `GET /categories/content-music/questions` | 음악 질문 61개 | 질문별 쪽 `/q/…/` |
-| `GET /questions/results` | 이번 주 AI 답 366편 | 가수마다 소리를 설명한 말을 뽑아 노래를 고르는 근거와 주문서에, AI 한 곳만 부른 음악가 찾기에 |
-| `GET /questions/{slug}/results?week=` | 지난 세 주의 답 | 이번 주에 새로 붙은 말, 4주치 1,580편 집계 |
-
-방문자는 저장한 자료만 읽습니다. API가 오류를 주면 지난 주 자료를 그대로 두고 [까닭을 화면에 알립니다](#빈-결과-느린-응답-오류).
-
-## 실행 방법
-
-```sh
-git clone https://github.com/39nhs/gwidongnyang && git clone https://github.com/39nhs/notewright notewright-src && cd gwidongnyang
-pip install -r runner/requirements.txt
-(cd engine-web && dotnet publish -c Release -o out)      # .NET 10 SDK
-node scripts/build-site.mjs                               # Node 22. site/ 폴더가 배포하는 사이트
-python runner/app.py                                      # 작곡 서버까지 켜기: http://127.0.0.1:8765
-```
-
-GenRank 자료를 새로 받을 때만 키가 필요합니다: 환경 변수 `GENRANK_API_KEY`를 두고 `node scripts/fetch-genrank.mjs && python scripts/derive.py`. 키는 GitHub Secret이나 내 컴퓨터의 암호화된 파일에만 두고([set-key.ps1](scripts/set-key.ps1)), 저장소와 화면에는 없습니다.
-
 ## 음악 생성 AI 없이, LLM API만으로 작곡 서비스를
 
 음악 생성 전용 모델을 쓰지 않습니다. LLM이 음과 박자, 악기를 **악보(JSON)**로 쓰면 notewright가 녹음된 악기로 연주합니다. 그래서 LLM을 부를 수 있으면 작곡 서비스를 만들 수 있고, 결과는 음 하나까지 고칠 수 있는 악보로 남습니다. 부르는 곳은 [studio.py](runner/studio.py)의 `ask_anthropic`(Anthropic API)과 `ask_command`(명령줄)이고, 모델은 [routes.json](runner/routes.json)에서 바꿉니다. 쓰기 → 연주 → 듣기 → 고쳐 쓰기의 순서는 [docs/making.md](docs/making.md)에 있습니다.
@@ -223,6 +241,15 @@ GenRank 자료를 새로 받을 때만 키가 필요합니다: 환경 변수 `GE
 **노래 앞의 음성 워터마크**: "이 노래는 클로드가 만들었어요. 피아노는 Salamander Grand Piano, 드럼은 MuldjordKit, CC BY 악기예요."처럼 AI가 만들었다는 것과 사용 표시가 필요한 악기를 목소리로 먼저 밝힙니다. 다시 연주한 노래와 내려받은 파일에도 들어 있습니다([greet.py](runner/greet.py)).
 
 **영상에 대해**: 유튜브 영상은 아홉 곡이던 때, [docs/demo.mp4](docs/demo.mp4)는 36곡으로 늘린 뒤에 찍었습니다. 두 영상의 첫 화면은 한 장씩 넘기던 예전 모양이고 다시 연주하기와 흥얼거리기는 나오지 않습니다. 영상 속 노래는 36곡을 다시 쓰기 전 판입니다.
+
+## 작곡 서버까지 켜기
+
+```sh
+pip install -r runner/requirements.txt
+python runner/app.py                                   # http://127.0.0.1:8765
+```
+
+키는 GitHub Secret이나 내 컴퓨터의 암호화된 파일에만 두고([set-key.ps1](scripts/set-key.ps1)), 저장소와 화면에는 없습니다. 방문자는 저장한 자료만 읽습니다. GenRank API가 오류를 주면 지난 주 자료를 그대로 두고 [까닭을 화면에 알립니다](#빈-결과-느린-응답-오류).
 
 ## 출처와 AI를 쓴 범위
 

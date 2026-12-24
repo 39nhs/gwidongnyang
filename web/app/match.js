@@ -73,6 +73,14 @@ export function named(text, artists) {
 }
 /** Words that name a part of the sound without saying what it is like. */
 export const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력']);
+/** Every musician whose sound the AIs described with exactly these words, two words or more. Read side by side, "like this singer" says the same thing for all of them. */
+const wordsOf = a => (a?.words || []).map(w => w[0]).sort().join();
+export const twins = (artist, artists) => (artist?.words?.length || 0) < 2 ? [] : artists.filter(a => a.slug !== artist.slug && a.words.length === artist.words.length && wordsOf(a) === wordsOf(artist));
+export function twinGroups(artists) {
+  const by = new Map();
+  for (const a of artists) if (a.words.length >= 2) by.set(wordsOf(a), [...(by.get(wordsOf(a)) || []), a]);
+  return [...by.values()].filter(g => g.length > 1);
+}
 /** Musicians only one of the six AIs named this week, who came up in the same genre and were described with the same words as this artist: ask any other AI and they do not come up.
  *  Needs GenRank's answers side by side; no single AI can tell which names the others leave out. */
 export function rare(artist, artists) {

@@ -1,7 +1,7 @@
 /* 귀동냥 화면 규칙: 음악다방의 신청곡 쪽지와 음반
-   읽는 순서  쪽지(적기, 동그라미 치기) → 음반(듣기) → 해설지(왜 이 곡인지, 이어서 할 일) → 작업대(내 노래로 고치기) → 출석부, 새 음악가, 이번 주 목록, AI가 빠뜨린 것
+   읽는 순서  쪽지(적기, 동그라미 치기) → 음반(듣기) → 해설지(왜 이 곡인지, 이어서 할 일) → 작업대(내 노래로 고치기) → 말이 같은 가수, 출석부, 새 음악가, 이번 주 목록, AI가 빠뜨린 것
    색        부스 초록 = 노래가 도는 곳 / 쪽지 흰색 = 손님이 적는 곳 / 솔잎 = 누르는 것 / 보리 = 음반 라벨과 AI가 쓴 말
-   색 띠     절마다 바탕이 화면 양끝까지: 초록(노래) → 보리(출석부) → 연두 → 쪽지 흰색(이번 주) → 연두 → 초록(BPM 0번) → 연두
+   색 띠     절마다 바탕이 화면 양끝까지: 초록(노래) → 연두(말이 같은 가수) → 보리(출석부) → 연두 → 쪽지 흰색(이번 주) → 연두 → 초록(BPM 0번) → 연두
    글꼴      간판체(Black Han Sans) = 제목과 곡 이름 / 손글씨(Nanum Pen Script) = 손님이 적은 말 / 본문(IBM Plex Sans KR) = 나머지
    대비      본문 13:1, 옅은 글 6:1, 단추 6.4:1, 부스 위 글 12:1
    화면      기본이 휴대폰 한 칸. 700px부터 두 칸(왼쪽 쪽지, 오른쪽 음반), 960px부터 여백을 넓힌다. 휴대폰에만 드는 규칙은 맨 아래 */
@@ -112,6 +112,10 @@ input[type=range] { display: block; width: 100%; height: 48px; margin: 0; accent
 /* ---- 아래로 이어지는 이야기: 목록과 표 ---- */
 main > section { padding: var(--s5) 0; } main > section:not([class]) + section:not([class]), main > section:not([class]) + .folds { border-top: 1px solid var(--line); }
 .quotes { list-style: none; padding: 0; margin: var(--s2) 0; } .quotes li { margin: var(--s2) 0; } .quotes li::before { content: "“"; } .quotes li .src::before { content: "” "; }
+/* 말이 같은 가수: 이름만 다르고 적힌 말은 똑같은 쪽지 두 장 */
+.same h2 { font-size: clamp(29px, 4.2vw, 50px); line-height: 1.18; } .same > p { max-width: 46em; }
+.slips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: var(--s4) 0; } .slips .request { margin: 0; min-width: 0; padding-inline: 14px; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; } .slips p { margin: 0; } .slips .like { font-size: 16px; color: var(--soft); } .slips .like b { display: block; font: 400 clamp(24px, 3.4vw, 38px)/1.2 var(--sign); color: var(--ink); } .slips .pen { font: 400 clamp(27px, 4vw, 44px)/1.25 var(--hand); border-block: 1px solid var(--pine); margin: var(--s3) 0; padding: var(--s2) 0; }
+.pairs { list-style: none; padding: 0; margin: var(--s4) 0; } .pairs li { padding: var(--s3) 0; border-top: 1px solid var(--line); } .pairs p { margin: 2px 0; } .pairs .who { font: 400 22px/1.35 var(--sign); } .pairs i { font-style: normal; color: var(--pine); padding: 0 4px; }
 /* 출석부: 동그라미 하나가 AI 한 곳, 크기와 숫자가 부른 횟수. 한 번도 부르지 않은 AI는 쪽지처럼 펜 동그라미만 */
 .roll-call h2 { font-size: clamp(31px, 4.6vw, 56px); line-height: 1.16; } .roll-call > p { max-width: 46em; } .roll-call .src { color: #4a4a2c; } .roll-call .src a { text-decoration-color: #8f8450; }
 .seats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; align-items: center; margin: 0; max-width: none; }
@@ -147,7 +151,7 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
   .lead .more-words { display: none; } .request { margin-inline: -8px; } #now .disc { width: min(100%, 60vh); }
   .try:not(.open) { display: flex; gap: var(--s3); } .try:not(.open) .tabs { display: none; } .try .more-try { display: block; flex: none; min-height: 44px; padding: 4px 0 4px 8px; font-size: 14px; border: 0; background: none; color: var(--pine); } .try.open .more-try { padding-left: 0; }
   .try:not(.open) .sets { display: flex; gap: var(--s4); overflow-x: auto; min-width: 0; scrollbar-width: none; } .try:not(.open) .sets p { display: contents; } .try:not(.open) .chip { flex: none; white-space: nowrap; }
-  .finds > li:nth-child(n+4), .roll > li:nth-child(n+5) { display: none; } .todo .row > .go { flex: 1 0 100%; } #made .lines > li:nth-child(n+4) { display: none; }
+  .finds > li:nth-child(n+4), .roll > li:nth-child(n+5), .pairs > li:nth-child(n+5) { display: none; } .todo .row > .go { flex: 1 0 100%; } #made .lines > li:nth-child(n+4) { display: none; }
   .tools thead { position: absolute; clip-path: inset(50%); } .tools tr { display: block; padding: var(--s3) 0; border-bottom: 1px solid var(--line); } .tools th, .tools td { display: block; padding: 0; border: 0; }
 }
 @media (max-width: 359px) { #home h1 { font-size: 25px; } .request { padding-inline: 12px; } .line .go { padding-inline: 11px; } .pad { grid-template-columns: 2.9em 1fr; } .pad button { font-size: 15px; } }   /* 작은 휴대폰 */
@@ -163,6 +167,7 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
   .head > div:has(.record) > :not(.record) { max-width: 60%; } .record { right: -60px; bottom: -130px; width: 320px; height: 320px; } .head > div:has(.record) { padding-bottom: 0; min-height: 230px; }
   .names-of > * { writing-mode: horizontal-tb; transform: none; text-align: center; justify-content: center; padding-inline: 4px; min-height: 56px; border: 0; border-bottom: 4px solid transparent; } .names-of [aria-pressed=true] { border-bottom-color: var(--pine); } .roll li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: var(--s4); align-items: center; padding: 10px 0; } .roll .who .src { display: block; } .names-of { margin-left: calc((100% - 2 * var(--s4)) * .25 + var(--s4)); width: calc((100% - 2 * var(--s4)) * .475); }
   .picks > li { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: center; } .picks > li { padding: 6px 0; }
+  .slips { gap: clamp(20px, 4vw, 48px); } .slips .request { padding: 30px 28px 24px; } .pairs { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 5vw, 64px); }
   .news { grid-template-columns: repeat(3, 1fr); } .finds { grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 5vw, 64px); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 5vw, 64px); align-items: start; } .two > * { min-width: 0; } .two .panel, .two figure { margin-top: var(--s2); }
 }
