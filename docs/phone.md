@@ -21,7 +21,7 @@
 
 | 위에서 | 너비×높이 | 글자 | 무엇 |
 |---|---|---|---|
-| 0px | 390×53 | 17px IBM Plex Sans KR | 탭 여덟 개. 내려도 창 위에 남음 |
+| 0px | 390×53 | 17px IBM Plex Sans KR | 탭 아홉 개. 내려도 창 위에 남음 |
 | 65px | 350×69 | 28px Black Han Sans | 제목 |
 | 140px | 350×45 | 15px IBM Plex Sans KR | 언제 여는 곳인지 한 줄 |
 | 197px | 366×404 | 17px IBM Plex Sans KR | 신청곡 쪽지 |

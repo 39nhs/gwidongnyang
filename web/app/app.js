@@ -8,6 +8,7 @@ import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, pace
 import { read, sung, withSong, EXAMPLE, RATE as LOW, LONGEST } from './hum.js';
 import { sample, FX } from './sound.js';
 import { press, ARM, COLORS } from './disc.js';
+import { film } from './film.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -72,12 +73,17 @@ async function mono(blob, seconds, rate) {
 }
 const choose1 = use => { const pick = Object.assign(document.createElement('input'), { type: 'file', accept: 'audio/*,.mp3,.wav,.m4a,.ogg' }); pick.onchange = () => pick.files[0] && use(pick.files[0]); pick.click(); };
 const keyName = m => `${Math.floor(Math.round(m) / 12) - 1}옥타브 ${'도 도♯ 레 레♯ 미 파 파♯ 솔 솔♯ 라 라♯ 시'.split(' ')[(Math.round(m) % 12 + 12) % 12]}`;
+/** The picture and the film follow the song as it is played now: the original, or the one just played again. */
+function picture(id, s) {
+  const el = $('#film'); if (!el) return;
+  film({ el, id, s, audio: $('#player audio') || $('[data-song] audio'), share, pick: home && (mood => { $(`#pads [data-mood="${mood}"]`)?.click(); }) });
+}
 let tuning = 0, made = [], hummed = null, own = null, effect = 'none';       // the visitor's tune, sound and effect go into whichever song is on
 /** The dials under the player start from the song itself, or from what was heard in the visitor's own song. */
 function tune(id, s) {
   const el = $('#tune'); if (!el) return;
   const stage = $('#player') || el.previousElementSibling, me = ++tuning;
-  el.hidden = false; el.innerHTML = tuneHtml(s);
+  el.hidden = false; el.innerHTML = tuneHtml(s); picture(id, s);
   const bpm = $('#tune-bpm'), key = $('#tune-key'), report = $('#tune-note'), first = pulse(s);
   const now = () => { $('#tune-now').textContent = `${paced(s, bpm.value / first)} BPM`; };
   if (heard?.ok) {
@@ -133,7 +139,8 @@ function tune(id, s) {
       const song = await perform({ base, app, id, song: s, lead: s.lead || 0, speed, shift, hum: hummed, own, fx: effect, onStep: (text, part) => run === tuning && note(report, `<p role="status"><b>${text}</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`, 'busy') });
       if (run !== tuning) return;                         // another song was chosen meanwhile
       made.forEach(URL.revokeObjectURL); made = [song.wav, song.mid].map(b => URL.createObjectURL(b));
-      const { laid } = song, t = tuned(laid ? withSong(s, laid) : s, speed, shift), audio = player(stage, { ...t, src: made[0] }), name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
+      const { laid } = song, t = tuned(laid ? withSong(s, laid) : s, speed, shift), audio = player(stage, { ...t, src: made[0] }); picture(id, t);
+      const name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
       note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
       report.querySelector('[data-back]').onclick = plainSong;
       for (const b of report.querySelectorAll('[data-at]')) b.onclick = () => { audio.currentTime = (s.lead || 0) + +b.dataset.at; audio.play(); };
