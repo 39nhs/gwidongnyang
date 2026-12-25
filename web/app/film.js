@@ -95,7 +95,7 @@ export function film({ el, id, s, audio, pick, share }) {
     let sound, recorder, ended, timer;
     const stop = why => { ended ??= why; recorder?.state === 'recording' && recorder.stop(); };
     last = { stop };
-    const hidden = () => document.hidden && stop('hidden');
+    const hidden = () => document.hidden && stop('hidden'), other = () => stop('');      // the record started by hand: one song at a time
     try {
       document.querySelectorAll('audio, video').forEach(a => a.pause());
       sound = new AudioContext(); await sound.resume();                      // still inside the press, or a phone keeps it silent
@@ -109,7 +109,7 @@ export function film({ el, id, s, audio, pick, share }) {
       recorder = new MediaRecorder(new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...out.stream.getAudioTracks()]), { mimeType: type, videoBitsPerSecond: 6e6, audioBitsPerSecond: 192e3 });
       recorder.ondataavailable = x => x.data.size && parts.push(x.data);
       const done = new Promise((yes, no) => { recorder.onstop = yes; recorder.onerror = () => no(new Error('record')); });
-      go.textContent = '그만'; controls.forEach(c => { c.disabled = true; }); document.addEventListener('visibilitychange', hidden);
+      go.textContent = '그만'; controls.forEach(c => { c.disabled = true; }); document.addEventListener('visibilitychange', hidden); document.addEventListener('play', other, true);
       note('<p role="status"><b>노래를 틀면서 담는 중</b> <span></span></p><div class="meter"><i></i></div>');
       frame(start); recorder.start(1000); play.start(at, lead + start);
       const step = () => { const t = sound.currentTime - at; if (ended !== undefined || recorder.state !== 'recording') return; if (t >= long) return recorder.stop(); if (t >= 0) frame(start + t); requestAnimationFrame(step); };
@@ -127,7 +127,7 @@ export function film({ el, id, s, audio, pick, share }) {
       }
     } catch { if (me === run) note(noticeHtml(notices.film)); }
     finally {
-      clearInterval(timer); document.removeEventListener('visibilitychange', hidden); sound?.close().catch(() => {});
+      clearInterval(timer); document.removeEventListener('visibilitychange', hidden); document.removeEventListener('play', other, true); sound?.close().catch(() => {});
       busy = false; go.textContent = '영상 만들기'; controls.forEach(c => { c.disabled = false; });
     }
     const again = report.querySelector('.note > button, #film-note > button'); if (again) again.onclick = () => el.requestSubmit();
