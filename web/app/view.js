@@ -48,7 +48,7 @@ export function rareHtml(a, d) {
 /** What the six AIs wrote about how this artist sounds, and what they left out. */
 export function saidHtml(a, d, full) {
   if (!a) return '';
-  const src = `<span class="src">출처 ${a.slug ? `${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}${address('e', a.slug)}` : category('GenRank.com 음악 카테고리')}, ${day(d.week)}</span>`;
+  const src = `<span class="src">출처 ${a.slug ? `GenRank.com, ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}` : category('GenRank.com 음악 카테고리')}, ${day(d.week)}</span>`;
   if (!a.slug) return `<p>${esc(a.name)}${josa(a.name, '은/는')} 음악 추천 질문 ${d.questions}개의 AI 답에 나오지 않았습니다. 노래 파일을 함께 넣으면 소리를 재서 씁니다. ${src}</p>`;
   const words = a.words || [];
   const line = words.length ? `AI들이 ${esc(a.name)}의 소리에 쓴 말은 ${words.slice(0, full ? 10 : 5).map(w => said(w[0])).join(' ')} 입니다.${words.every(w => VAGUE.has(w[0])) ? ' 어떤 소리인지는 이 말만으로 알 수 없습니다.' : ''} BPM을 적은 답은 없었습니다.`

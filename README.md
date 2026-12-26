@@ -78,7 +78,7 @@ AI 여섯 곳에 똑같은 음악 질문 61개를 물은 세 주의 답을 견�
   --sign: "Black Han Sans"; --hand: "Nanum Pen Script"; --text: "IBM Plex Sans KR";   /* 간판, 손님의 손글씨, 본문 */
   --touch: 46px;                              /* 엄지로 누르는 높이 */
 }
-.request { background: radial-gradient(circle at 50% 11px, var(--booth) 4px, #0000 4.6px) 50% 0 / 22px 22px repeat-x, var(--paper); }   /* 메모지 구멍 */
+.request { background: radial-gradient(circle at 50% 11px, var(--hole, var(--ground)) 4px, #0000 4.6px) 50% 0 / 22px 22px repeat-x, var(--paper); }   /* 메모지 구멍 */
 .pad button[aria-pressed=true]::after { border: 2.5px solid var(--pine); border-radius: 48% 52% 46% 54% / 55% 48% 52% 45%; transform: rotate(-2.5deg); }   /* 펜 동그라미 */
 @media (max-width: 699px) { .request { margin-inline: -8px; } #now .disc { width: min(100%, 60vh); } .todo .row > .go { flex: 1 0 100%; } }   /* 휴대폰: 한 칸 */
 @media (max-width: 359px) { #home h1 { font-size: 25px; } .pad { grid-template-columns: 2.9em 1fr; } }                                      /* 작은 휴대폰 */

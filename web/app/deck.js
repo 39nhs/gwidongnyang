@@ -65,12 +65,12 @@ export function deck(where, at, w) {
   /** The controls under the strip. */
   function panel() {
     const open = view.open; told.classList.toggle('editing', open);
-    if (!open) { el.innerHTML = openButton + (w.kept() ? '<p class="deck-note">고친 것은 그대로 있습니다. 다시 열면 이어서 고칩니다.</p>' : ''); el.querySelector('.open').onclick = () => motion(true); return; }
+    if (!open) { el.innerHTML = openButton + (w.kept() ? '<p class="deck-note">고친 것은 그대로 있습니다. 다시 열면 이어서 고칩니다.</p>' : ''); el.querySelector('.open').onclick = () => { motion(true); canvas.focus({ preventScroll: true }); }; return; }
     if (view.pick === null) pickNear();
     const now = tempo({ ...s, pace: 0 }), used = [...count.keys()], left = used.filter(k => !HIT.has(k) && !change.off.has(k));
     el.innerHTML = `<div class="deck-row note-row"><label class="pick-part">고칠 악기<select>${parts.map(([i, t]) => `<option value="${i}"${i === view.i ? ' selected' : ''}>${t}</option>`).join('')}</select></label><output class="tone" aria-live="polite"></output></div>
 <div class="deck-row"><button type="button" data-do="prev" aria-label="앞 음">앞 음</button><button type="button" data-do="next" aria-label="다음 음">다음 음</button><button type="button" data-do="up">올리기</button><button type="button" data-do="down">내리기</button><button type="button" data-do="drop">음 빼기</button><button type="button" data-do="hear">이 대목 듣기</button></div>
-<p class="deck-say">악기를 누르면 노래에서 빠집니다.</p><div class="deck-row chips" role="group" aria-label="노래에 넣을 악기">${used.map(k => { const on = !change.off.has(k), last = on && left.length === 1 && left[0] === k, sung = w.hummed() && k === s.tracks[w.lead].instrument; return `<button type="button" data-off="${k}" aria-pressed="${on}"${last || sung ? ' disabled' : ''}><i style="background:${COLORS[k]}"></i>${NAMES[k] || esc(k)}</button>`; }).join('')}</div>
+<p class="deck-say">악기를 누르면 노래에서 빠집니다.</p><div class="deck-row chips" role="group" aria-label="노래에 넣을 악기">${used.map(k => { const on = !change.off.has(k), last = on && left.length === 1 && left[0] === k, sung = w.hummed() && k === s.tracks[w.lead].instrument; return `<button type="button" data-off="${k}" aria-pressed="${on}"${last || (sung && on) ? ' disabled' : ''}><i style="background:${COLORS[k]}"></i>${NAMES[k] || esc(k)}</button>`; }).join('')}</div>
 <div class="deck-row dials"><span class="dial"><button type="button" data-do="slow" aria-label="느리게">−</button><output class="pace" aria-label="빠르기"></output><button type="button" data-do="fast" aria-label="빠르게">+</button></span><span class="dial"><button type="button" data-do="lower" aria-label="낮은 조로">−</button><output class="keyed" aria-label="조"></output><button type="button" data-do="higher" aria-label="높은 조로">+</button></span></div>
 <div class="deck-row"><button type="button" class="go" data-do="go">바꾼 대로 다시 연주</button><button type="button" data-do="hum">내 선율 넣기</button><button type="button" data-do="close" aria-expanded="true">음반으로 접기</button></div><div class="deck-note"></div>`;
     el.querySelector('select').onchange = e => { view.i = +e.target.value; build(); pickNear(); fresh(); };
@@ -105,13 +105,13 @@ export function deck(where, at, w) {
   canvas.onpointerdown = e => {
     if (u < 1) return; const box = canvas.getBoundingClientRect(), k = devicePixelRatio, x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k, far = b => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
     const hit = seen?.boxes.map(b => [far(b), b]).filter(([d]) => d < 22 * k).sort((a, b) => a[0] - b[0])[0]?.[1];
-    hold = { x: e.clientX, y: e.clientY, c, n: hit?.n.k, to: hit ? list[hit.n.k].to ?? list[hit.n.k].key : 0, moved: '' }; try { canvas.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
+    hold = { x: e.clientX, y: e.clientY, c, step: seen?.step, n: hit?.n.k, to: hit ? list[hit.n.k].to ?? list[hit.n.k].key : 0, moved: '' }; try { canvas.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
   };
   canvas.onpointermove = e => {
     if (!hold) return; const dx = e.clientX - hold.x, dy = e.clientY - hold.y, k = devicePixelRatio;
     if (!hold.moved && Math.hypot(dx, dy) > 6) hold.moved = hold.n !== undefined && e.pointerType === 'mouse' && Math.abs(dy) > Math.abs(dx) ? 'note' : 'time';
     if (hold.moved === 'time') { at.audio.pause(); c = Math.max(0, Math.min(seconds, hold.c - dx * k / seen.second)); show(); }
-    if (hold.moved === 'note') { const n = list[hold.n], to = Math.max(21, Math.min(108, hold.to - Math.round(dy * k / seen.step))); view.pick = hold.n; if (to !== n.to) { setNote(change, n, to); build(); fresh(); w.tone(view.i, to + shift); } }
+    if (hold.moved === 'note') { const n = list[hold.n], to = Math.max(21, Math.min(108, hold.to - Math.round(dy * k / hold.step))); view.pick = hold.n; if (to !== n.to) { setNote(change, n, to); build(); fresh(); w.tone(view.i, to + shift); } }
   };
   canvas.onpointerup = () => { const h = hold; hold = null; if (!h) return; if (h.moved === 'time') { at.go(c); pickNear(); fresh(); } else if (!h.moved && h.n !== undefined) choose(h.n); };
   canvas.onpointercancel = () => { hold = null; };

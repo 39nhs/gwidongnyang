@@ -45,12 +45,13 @@ export function tuneHtml(s) {
 <div class="row bench-go"><button type="submit" id="tune-go" class="go">이대로 다시 연주</button><p class="src">녹음한 소리와 목소리는 저장하지도 보내지도 않습니다.</p></div><div id="tune-note" hidden></div>`;
 }
 
-let worker;
+let turn = 0, stop = null;       // one performance at a time: a newer request replaces the one still being fetched or played
 /** Runs play.js in its own thread: fetches the score and the recordings it names, then plays. onStep(text, 0..1).
  *  hum = the notes of a hummed tune; it goes in the lead's place first (hum.js), and where it went comes back as laid. own, fx: sound.js.
  *  The spoken credit at the front of the finished song (who wrote it, which CC BY instruments) goes in front of this one too. */
 export async function perform({ base, app, id, song, lead, speed, shift, hum, own, fx, change, only, onStep }) {
-  const get = async (path, as) => { const r = await fetch(base + path); if (!r.ok) throw new Error(`${path} (${r.status})`); return r[as](); };
+  const my = ++turn, late = () => { if (my !== turn) throw new Error('replaced'); }; stop?.(); stop = null;
+  const get = async (path, as) => { const r = await fetch(base + path); late(); if (!r.ok) throw new Error(`${path} (${r.status})`); return r[as](); };
   onStep('악보와 녹음 악기를 받는 중', .02);
   let [score, mid] = await Promise.all([get(`songs/${id}/play.json`, 'json'), get(`songs/${id}/song.mid`, 'arrayBuffer')]), ears = new OfflineAudioContext(1, 1, 44100);
   const laid = hum && lay(hum, score, song, mid);
@@ -72,9 +73,10 @@ export async function perform({ base, app, id, song, lead, speed, shift, hum, ow
   }));
   const intro = spoken ? await spoken : [new Float32Array(0), new Float32Array(0)];
   score = withSound(score, sounds, handsOf(song, score)[leadOf(song)], { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
-  worker?.terminate();                               // a newer request replaces the one still playing
-  const mine = worker = new Worker(app + 'play.js', { type: 'module' });
+  late();
+  const mine = new Worker(app + 'play.js', { type: 'module' });
   return new Promise((done, fail) => {
+    stop = () => { mine.terminate(); fail(new Error('replaced')); };
     mine.onmessage = ({ data: m }) => { if (m.part) return onStep('다시 연주하는 중', .3 + .7 * m.part); mine.terminate(); m.error ? fail(new Error(m.error)) : done({ wav: new Blob([m.wav], { type: 'audio/wav' }), mid: new Blob([m.mid], { type: 'audio/midi' }), laid }); };
     mine.onerror = e => { mine.terminate(); fail(new Error(e.message || 'play.js')); };
     mine.postMessage({ id: 1, score, sounds, intro, mid, speed, shift }, sounds.map(s => s.buffer));

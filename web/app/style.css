@@ -200,3 +200,4 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
 }
 @media (min-width: 1240px) { .record { right: -180px; bottom: -250px; width: 480px; height: 480px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .meter i { transition: none; } }
+.live .talk, .live .deck { display: none; }
