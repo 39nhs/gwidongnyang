@@ -9,7 +9,7 @@
 | 1 | 레퍼런스의 빠르기, 조, 박자, 크기의 흐름을 잰다. 소리는 기기 밖으로 나가지 않는다 | notewright (WebAssembly, Pyodide) | [worker.js](../web/app/worker.js) |
 | 2 | 그 가수에게 AI들이 쓴 소리말을 붙여 주문서를 만든다 | GenRank 자료 | [brief.py](../runner/brief.py) |
 | 3 | 참고곡을 골라 찾아 읽고, 새 노래를 악보로 쓴다 | Claude Opus 5.6, 추론 강도 xhigh | [studio.py](../runner/studio.py) |
-| 4 | 녹음 악기로 연주한다. 틀린 악보는 오류를 돌려주어 고친다. 사이트의 36곡은 사람이 치듯 흔드는 단계를 더했다 | notewright | [play.py](../runner/play.py), [perform.py](../runner/perform.py) |
+| 4 | 녹음 악기로 연주한다. 틀린 악보는 오류를 돌려주어 고친다. 사이트의 노래는 사람이 치듯 흔드는 단계를 더했다 | notewright | [play.py](../runner/play.py), [perform.py](../runner/perform.py) |
 | 5 | 완성된 소리를 듣고 몇 초에 무엇이 약한지 적는다 | Gemini 4 Neon | [hear.py](../runner/hear.py) |
 | 6 | 맞는 지적만 골라 고친다 | Claude Opus 5.6 | [studio.py](../runner/studio.py) |
 | 7 | 노래 앞에 음성 워터마크를 붙인다: 만든 모델과 사용 표시가 필요한 악기를 말로 읽는다 | VOICEVOX:四国めたん | [greet.py](../runner/greet.py) |
@@ -21,7 +21,7 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 
 ## 악보를 사람이 치듯 연주하기
 
-36곡은 한 번 다시 썼습니다. 처음 판은 만든 사람이 "곡들이 다 구리다"고 했고, Gemini 4 Neon에게 한 곡씩 들려주니 거의 모든 곡에서 "따라 부를 선율이 없다"와 "기계가 친 것 같다"가 나왔습니다. 그래서 두 가지를 바꿨습니다.
+사이트의 노래는 한 번 다시 썼습니다. 처음 판은 만든 사람이 "곡들이 다 구리다"고 했고, Gemini 4 Neon에게 한 곡씩 들려주니 거의 모든 곡에서 "따라 부를 선율이 없다"와 "기계가 친 것 같다"가 나왔습니다. 그래서 두 가지를 바꿨습니다.
 
 - **선율부터 씁니다.** 한두 마디짜리 가락 하나를 정하고, 곡 안에서 세 번 넘게 알아들을 수 있게 돌아오게 합니다.
 - **연주를 따로 합니다.** 악보의 음은 그대로 두고 [perform.py](../runner/perform.py)가 언제, 얼마나 세게, 어떤 주법으로 칠지 정합니다. 악구마다 부풀었다 가라앉고, 화음은 굴려 치고, 짧은 음은 짧은 활로 켜고, 드럼은 같은 녹음을 잇달아 쓰지 않습니다. 피아노는 여섯 세기, 드럼은 최대 다섯 세기의 녹음을 씁니다. 녹음은 [studio_inst.py](../runner/studio_inst.py)가 원본 악기에서 고릅니다.
@@ -55,7 +55,7 @@ MIDI를 주는 서비스가 귀동냥뿐인 것은 아닙니다. [Suno Studio](h
 
 ## 내 Claude에서 직접 만들기
 
-공개 사이트는 미리 만든 노래를 들려주지만, 작곡 플러그인 [notewright](https://github.com/39nhs/notewright)를 Claude Code에 설치하면 간단한 설정 뒤에 같은 방식으로 새 노래를 만들 수 있습니다.
+공개 사이트는 시연판이라 먼저 쓴 노래를 들려줍니다. 작곡 플러그인 [notewright](https://github.com/39nhs/notewright)를 Claude Code에 설치하면 간단한 설정 뒤에 같은 방식으로 새 노래를 만들 수 있습니다.
 
 ```
 /plugin marketplace add 39nhs/notewright

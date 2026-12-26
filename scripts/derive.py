@@ -202,6 +202,23 @@ def main():
         fresh = [(a, w[:4]) for a, w in fresh if w and sum(1 for n in a["by"] if n) >= 3]      # named by three AIs or more, as on the page
         data["past"].append({"week": newer["week"], "n": len(fresh), "again": sum(a["slug"] in was for a, _ in fresh), "list": [[a["slug"], a["name"], w] for a, w in fresh][:60]})
         was = {a["slug"] for a, _ in fresh}
+    # do the AIs say the same about a musician every week? Only the last weeks (three at most) in which the same AIs answered are compared
+    asked = lambda d: {m for a in d["artists"] for m, n in enumerate(a["by"]) if n}
+    row = [data]
+    for older in reversed(before):
+        if len(row) == 3 or asked(older) != asked(data):
+            break
+        row.insert(0, older)
+    index = [{a["slug"]: a for a in d["artists"]} for d in row]
+    words = lambda a: [w for w, _ in a["words"]]
+    often = [s for s in index[-1] if all(s in i and sum(1 for n in i[s]["by"] if n) >= 3 for i in index)]      # named by three AIs or more in every one of them
+    told = [s for s in often if all(i[s]["words"] for i in index)]
+    pairs = [(set(words(a[s])), set(words(b[s]))) for s in often for a, b in zip(index, index[1:])]
+    data["steady"] = {"weeks": [d["week"] for d in row], "n": len(told), "same": [s for s in told if len({frozenset(words(i[s])) for i in index}) == 1],
+                      "said": sum(len(a) for a, _ in pairs), "kept": sum(len(a & b) for a, b in pairs)}
+    for s in often:
+        if any(i[s]["words"] for i in index[:-1]):
+            index[-1][s]["trail"] = [words(i[s]) for i in index[:-1]]
     now = {a["slug"] for a in data["artists"]}
     data["gone"] = [a["name"] for a in sorted(last.values(), key=lambda a: -sum(a["by"])) if a["slug"] not in now][:12]
     (ROOT / "data").mkdir(exist_ok=True)

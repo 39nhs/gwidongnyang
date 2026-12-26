@@ -301,7 +301,7 @@ async function follow(id) {
   }
   for (const b of $$('button[type=submit]')) b.disabled = false;
 }
-/* ---------- 미리 만들어 둔 노래 ---------- */
+/* ---------- 쓴 노래 ---------- */
 function answer(body) {
   pressed = '';
   const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made: madeFor(artist, ready) });
@@ -310,7 +310,7 @@ function answer(body) {
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
-  note(work, pickedHtml({ ...told, pads: !home, song: s, count: ready.length, artist: told.choice ? artist : null, rare: told.choice && artist && data ? rare(artist, data.artists)[0] : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
+  note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? rare(artist, data.artists)[0] : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
@@ -472,5 +472,5 @@ function buttons() {
   $('#copy').onclick = e => copy(e.target, $('#order').textContent);
 }
 if (form) start();
-/* 만든 노래: 미리 만들어 둔 음표 그림과 소리 */
+/* 만든 노래: 만들어 둔 음표 그림과 소리 */
 for (const el of $$('[data-song]')) fetch(`${base}songs/${el.dataset.song}/song.json`).then(r => r.ok ? r.json() : Promise.reject()).then(s => { player(el, { ...s, src: `${base}songs/${el.dataset.song}/${s.audio}` }); tune(el.dataset.song, s); }).catch(() => {});
