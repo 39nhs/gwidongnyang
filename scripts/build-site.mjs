@@ -12,6 +12,7 @@ import { place } from '../web/app/places.js';
 import { tuneHtml, base, SLOWEST, FASTEST } from '../web/app/tune.js';
 import { filmHtml } from '../web/app/film.js';
 import { openButton, GROOVE } from '../web/app/deck.js';
+import { talkHtml, ideas, PEOPLE } from '../web/app/talk.js';
 import { head as headOf, picture } from './head.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), web = path.join(root, 'web'), out = path.join(root, 'site');
@@ -119,7 +120,8 @@ const pickFor = (wish, reference = '') => {
 };
 const FIRST = pickFor(LINE);
 const files = s => `{up}songs/${s.id}/`;
-const firstPlayer = s => `<div class="stage" id="player"><h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${keyKo(s.key)}</span><span>${beats(s)}</span><span>${esc(s.model)} 작곡</span></p><div class="disc"></div><p class="part"></p><div class="deck">${openButton}</div><p class="groove">${GROOVE}</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}<audio controls preload="none" src="${files(s)}${s.audio}"></audio></div>`;
+const firstIdeas = s => { const b = base(s); return ideas(s, { value: b, min: Math.ceil(b * SLOWEST), max: Math.floor(b * FASTEST), first: b, shift: 0, off: new Set(), fx: 'none' }, d.artists, PEOPLE); };
+const firstPlayer = s => `<div class="stage" id="player"><h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${keyKo(s.key)}</span><span>${beats(s)}</span><span>${esc(s.model)} 작곡</span></p><div class="disc"></div><p class="part"></p><div class="deck">${openButton}</div>${talkHtml(firstIdeas(s))}<p class="groove">${GROOVE}</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}<audio controls preload="none" src="${files(s)}${s.audio}"></audio></div>`;
 
 /* Names to press, by kind of music. Anyone else of the ${num(d.totals.artists)} can be typed. */
 const GENRES = Object.entries({
@@ -466,7 +468,7 @@ page('status/', {
 page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
-for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
+for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'talk.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
 fs.cpSync(path.join(web, 'instruments'), path.join(out, 'instruments'), { recursive: true });
 if (songs.length) fs.cpSync(path.join(web, 'songs'), path.join(out, 'songs'), { recursive: true });
 const built = path.join(root, 'engine-web/out/wwwroot/_framework');

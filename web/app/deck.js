@@ -120,6 +120,6 @@ export function deck(where, at, w) {
   at.moving = () => { if (!view.open || u < 1 || hold) return; c = at.now(); const was = view.pick; if (!seenNow(list[was])) pickNear(); view.pick === was ? show() : fresh(); };
   new ResizeObserver(() => u === 1 && show()).observe(disc);
   if (view.open) motion(true, true); else panel();
-  return { fresh, close: () => motion(false) };
+  return { fresh, redraw: () => { if (view.open) { build(); panel(); } }, close: () => motion(false) };
 }
 const tempoOf = s => s.bpm >= 200 ? s.bpm / (s.meter % 3 ? 2 : 3) : s.bpm;

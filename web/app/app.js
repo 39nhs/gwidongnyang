@@ -9,8 +9,9 @@ import { leadOf, handsOf, read, sung, withSong, EXAMPLE, RATE as LOW, LONGEST } 
 import { sample, FX } from './sound.js';
 import { press, ARM, COLORS } from './disc.js';
 import { film } from './film.js';
-import { none, touched, editSong } from './edit.js';
+import { none, touched, editSong, melodic } from './edit.js';
 import { deck, openButton, GROOVE } from './deck.js';
+import { talk, talkHtml } from './talk.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -34,7 +35,7 @@ export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
   where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds)}</span></p>
-<div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><div class="told"><p class="part"></p><div class="playbar"><output>0:00</output><input type="range" class="seek" min="0" step="1" value="0" aria-label="들을 자리"><output></output><input type="range" class="loud" min="0" max="1" step=".05" value="1" aria-label="소리 크기"></div><div class="deck">${s.fixed ? '' : openButton}</div><ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul><p class="groove">${GROOVE}</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}</div>`;
+<div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><div class="told"><p class="part"></p><div class="playbar"><output>0:00</output><input type="range" class="seek" min="0" step="1" value="0" aria-label="들을 자리"><output></output><input type="range" class="loud" min="0" max="1" step=".05" value="1" aria-label="소리 크기"></div><div class="deck">${s.fixed ? '' : openButton}</div>${s.fixed ? '' : talkHtml()}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul><p class="groove">${GROOVE}</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}</div>`;
   where.append(audio);
   const disc = where.querySelector('.disc'), canvas = disc.querySelector('canvas'), arm = disc.querySelector('.arm'), spin = disc.querySelector('.spin'), part = where.querySelector('.part');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;       // then the needle walks around the record instead
@@ -92,6 +93,7 @@ async function tone(id, s, i, key) {
     src.connect(gain).connect(box.destination); src.start(); src.stop(box.currentTime + 1);
   } catch { /* no sound device, or offline: the note still moves */ }
 }
+let gathered = null;       // the artists' words, on a song's own page
 let tuning = 0, made = [], hummed = null, own = null, effect = 'none';       // the visitor's tune, sound and effect go into whichever song is on
 /** The dials under the player start from the song itself, or from what was heard in the visitor's own song. */
 function tune(id, s) {
@@ -147,8 +149,8 @@ function tune(id, s) {
   owned();
   /* 수정하기: the record on top opens into the same song's notes (deck.js); the dials below and the ones there are the same dials */
   const sign = () => JSON.stringify([bpm.value, key.value, [...change.off], change.notes, hummed, own && 1, effect]), dial = (el, to) => { el.value = to; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); };
-  let board = null, played = { speed: 1, shift: 0, laid: null }, last = JSON.stringify([String(first), '0', [], [], null, null, 'none']), told = null, keep = false;
-  const say = html => { told = html; const el = stage.querySelector('.deck-note'); if (el && view.open) el.innerHTML = html || ''; };
+  let board = null, played = { speed: 1, shift: 0, laid: null }, last = JSON.stringify([String(first), '0', [], [], null, null, 'none']), told = null, keep = false, chat = null, talked = {};
+  const say = html => { told = html; if (html) chat?.busy(html); const el = stage.querySelector('.deck-note'); if (el && view.open) el.innerHTML = html || ''; };
   const speedNow = () => +bpm.value === first ? 1 : bpm.value / first;
   const bench = {
     s, lead, change, view, get played() { return played; }, song: () => played.laid ? withSong(s, played.laid) : s, hummed: () => !!hummed, dirty: () => sign() !== last, kept: () => touched(change) && sign() !== last, touch: () => {},
@@ -166,7 +168,19 @@ function tune(id, s) {
       } catch { if (run === tuning) { say('<p>이 대목을 연주하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.</p>'); } onTime(null); }
     },
   };
-  const mount = () => { if (stage.deck) board = deck(stage, stage.deck, bench); };
+  /* 어떻게 바꿔 볼까요?: a line of words turns the same dials (talk.js) */
+  const people = async () => { if (home && !data) await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]); return data || (home ? { artists: [], week: '' } : (gathered ||= fetch(base + 'data/artists.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => ({ artists: [], week: '' })))); };
+  const talker = {
+    s, state: talked, people, not: artist?.name || s.reference, back: () => plainSong(), hum: bench.hum,
+    now: () => ({ value: +bpm.value, min: +bpm.min, max: +bpm.max, first, shift: +key.value, off: change.off, fx: effect, sung: hummed ? s.tracks[lead].instrument : null }),
+    other: k => { const star = { cellos: 'cello', 'guitar-clean': 'guitar', 'guitar-steel': 'guitar' }[k] || k, song = STARS[star] && songFor(s.case?.mood, star, ready); return song && song.star === star && song.id !== id ? { id: song.id, title: song.title, star: STARS[star], href: `${base}songs/${song.id}/` } : null; },
+    apply: to => {
+      talked.done = null; dial(bpm, to.value); dial(key, to.shift); change.off.clear(); for (const k of to.off) change.off.add(k);
+      effect = $('#fx').value = to.fx; if (change.off.has(s.tracks[view.i].instrument)) { view.i = melodic(s).find(i => !change.off.has(s.tracks[i].instrument)); view.pick = null; }
+      board?.redraw(); keep = true; undo();
+    },
+  };
+  const mount = () => { if (stage.deck) board = deck(stage, stage.deck, bench); const f = stage.querySelector('.talk'); if (f) chat = talk(f, talker); };
   mount();
   el.onsubmit = async e => {
     e.preventDefault();
@@ -180,7 +194,7 @@ function tune(id, s) {
       played = { speed, shift, laid }; last = asked;
       const name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
       note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
-      told = `<p role="status"><b>고친 대로 연주합니다.</b></p>${report.querySelector('.row').outerHTML}`;
+      told = `<p role="status"><b>고친 대로 연주합니다.</b></p>${report.querySelector('.row').outerHTML}`; if (talked.asked) talked.done = report.querySelector('.row').outerHTML;
       const audio = player(stage, { ...t, src: made[0] }); picture(id, t); mount();
       report.querySelector('[data-back]').onclick = plainSong;
       for (const b of report.querySelectorAll('[data-at]')) b.onclick = () => { audio.currentTime = (s.lead || 0) + +b.dataset.at; audio.play(); };

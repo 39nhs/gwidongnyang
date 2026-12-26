@@ -2,7 +2,7 @@
 export const MOODS = { calm: '잔잔한 곡', lonely: '쓸쓸한 곡', dreamy: '몽환적인 곡', groove: '그루브 있는 곡', bright: '신나는 곡', fierce: '몰아치는 곡' };
 export const STARS = { piano: '피아노', violin: '바이올린', guitar: '기타', flute: '플루트', cello: '첼로', harp: '하프' };
 /* Words that name the mood or the instrument itself */
-const WISH = {
+export const WISH = {
   calm: '잔잔|조용|차분|느린|느리|천천히|편안|포근|따뜻|따듯|위로|명상|은은|부드러|자기 전|고요',
   lonely: '쓸쓸|슬프|슬픈|슬픔|이별|그리운|그리움|외로|외롭|눈물|우는|울고|애절|애틋|허전|헤어|서글|서러',
   dreamy: '몽환|꿈|떠다니|떠도|떠오르|부유|신비|아련|물속|바닷속|우주|구름|안개|나른|흐릿|환상|아득',
