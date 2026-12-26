@@ -1,7 +1,7 @@
 /* 귀동냥 화면 규칙: 음악다방의 신청곡 쪽지와 음반
    읽는 순서  쪽지(적기, 동그라미 치기) → 음반(듣기) → 해설지(왜 이 곡인지, 이어서 할 일) → 작업대(내 노래로 고치기) → 말이 같은 가수, 출석부, 새 음악가, 이번 주 목록, AI가 빠뜨린 것
    색        부스 초록 = 노래가 도는 곳 / 쪽지 흰색 = 손님이 적는 곳 / 솔잎 = 누르는 것 / 보리 = 음반 라벨과 AI가 쓴 말
-   색 띠     절마다 바탕이 화면 양끝까지: 초록(노래) → 연두(말이 같은 가수) → 보리(출석부) → 연두 → 쪽지 흰색(이번 주) → 연두 → 초록(BPM 0번) → 연두
+   색 띠     절마다 바탕이 화면 양끝까지: 초록(노래, 고치기) → 쪽지 흰색(매주 바뀌는 소리) → 연두(말이 같은 가수) → 보리(출석부) → 연두 → 초록(BPM 0번) → 연두
    글꼴      간판체(Black Han Sans) = 제목과 곡 이름 / 손글씨(Nanum Pen Script) = 손님이 적은 말 / 본문(IBM Plex Sans KR) = 나머지
    대비      본문 13:1, 옅은 글 6:1, 단추 6.4:1, 부스 위 글 12:1
    화면      기본이 휴대폰 한 칸. 700px부터 두 칸(왼쪽 쪽지, 오른쪽 음반), 960px부터 여백을 넓힌다. 휴대폰에만 드는 규칙은 맨 아래 */
@@ -132,6 +132,18 @@ main > section { padding: var(--s5) 0; } main > section:not([class]) + section:n
 .finds { list-style: none; padding: 0; margin: var(--s4) 0; display: grid; } .finds li { padding: var(--s3) 0; border-top: 1px solid var(--line); } .finds p { margin: 2px 0; } .finds .button { margin-top: var(--s2); } .pair { font-size: 16px; color: var(--soft); } .pair b { display: block; font: 400 27px/1.3 var(--sign); color: var(--ink); }
 .news { list-style: none; padding: 0; margin: var(--s2) 0; display: grid; gap: var(--s3) var(--s4); } .news li > a:first-child { font: 400 22px/1.4 var(--sign); } .news .src { font-size: 13px; } .news .button { display: flex; justify-content: flex-start; margin-top: var(--s1); padding: 7px 14px 7px 8px; font-size: 16px; text-align: left; } .news .button small, .finds .button small { display: block; font-size: 13px; font-weight: 500; color: var(--soft); }
 .finds .button, .roll .button { padding: 7px 18px 7px 8px; font-size: 16px; text-align: left; } .finds .button, .news .button, .roll .button { border-radius: 30px; border-color: var(--line); background: var(--paper); } .finds .button:hover, .news .button:hover, .roll .button:hover { border-color: var(--pine); }
+/* 수정하기: 음반이 펼쳐진 띠와 그 밑의 고치는 판 */
+.disc .strip { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; } .disc .strip:active { cursor: grabbing; }
+.disc { overflow: hidden; } .disc .arm { transition: opacity .35s; } .disc.strip-on > canvas:first-child, .disc.strip-on .arm { opacity: 0; } .disc.flat .spin { inset: auto auto 8px 8px; margin: 0; width: 46px; min-width: 0; height: 46px; } .disc.flat .spin::before { scale: .7; } 
+.deck { display: grid; gap: var(--s2); justify-items: center; margin: var(--s2) auto; max-width: 440px; } .deck > * { width: 100%; margin: 0; } .deck > .open { width: auto; min-width: 190px; min-height: 48px; background: var(--barley); border-color: var(--barley); color: var(--ink); font-weight: 700; }
+.deck-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .deck button { min-height: 44px; padding: 6px 12px; font-size: 14px; background: transparent; color: var(--on-booth); border: 1px solid var(--dim-booth); } .deck button:disabled { opacity: .45; }
+.deck .go { background: var(--barley); border-color: var(--barley); color: var(--ink); } .deck .pick-part { display: flex; align-items: center; gap: var(--s2); font-size: 14px; margin: 0; } .deck select { width: auto; min-height: 44px; margin: 0; font-size: 15px; }
+.deck .tone { font-size: 18px; margin-left: auto; } .deck .tone b { color: var(--barley); } .deck-say { font-size: 14px; color: var(--dim-booth); }
+.deck .chips button { display: inline-flex; align-items: center; gap: 6px; } .deck .chips i { width: 14px; height: 6px; } .deck .chips [aria-pressed="false"] { text-decoration: line-through; color: var(--dim-booth); border-style: dashed; } .deck .chips [aria-pressed="false"] i { opacity: .3; }
+.deck .dial { display: inline-flex; align-items: center; gap: var(--s1); flex: 1 1 170px; } .deck .dial output { flex: 1; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; } .deck .dial button { min-width: 44px; font-size: 20px; line-height: 1; }
+.deck .dials { gap: 6px var(--s4); } .deck .go:disabled { background: transparent; border-color: var(--dim-booth); color: var(--dim-booth); opacity: 1; }
+.deck-note:empty { display: none; } .deck-note, .deck-note p { font-size: 14px; margin: 0; } .deck-note .row { margin-top: 6px; } .deck-note a.button { min-height: 44px; font-size: 14px; }
+.told.editing .keys, .told.editing .groove { display: none; }
 .trail { font-size: 16px; } .trails p a { overflow-wrap: anywhere; } @media (max-width: 699px) { .past.trails li { grid-template-columns: 1fr; } } .weekly a, .trails .src a, .slips .src a { overflow-wrap: anywhere; }
 .past { list-style: none; padding: 0; margin: var(--s3) 0; } .past li { display: grid; grid-template-columns: 6.6em 1fr; gap: 0 var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); } .past b { font: 400 20px/1.5 var(--sign); color: var(--pine); } .past p { margin: 0; } .past .src { grid-column: 2; }
 #again { background: var(--ground); border: 1px solid var(--line); border-radius: 4px; padding: var(--s2) var(--s4); max-width: none; }
@@ -170,7 +182,7 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
   #heard dl { grid-template-columns: repeat(4, auto); } .names { columns: 3; } .stage { padding: var(--s5); } .todo .go { flex-basis: 40%; }
   #home > .note:not(.wait):has(.todo) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 5vw, 72px); padding: var(--s4) var(--s5) var(--s5); } #home > .note .todo { grid-area: 1 / 2 / span 9; } #home > .note .todo h3 { margin-top: 0; }
   .playbar { grid-template-columns: auto 1fr auto 72px; } .stage .playbar .loud { display: block; }
-  .booth .stage { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0 clamp(32px, 6vw, 88px); align-items: center; } .booth .stage .facts { grid-column: 1 / -1; } .booth .stage .disc { margin: 0; } .booth .told > * { text-align: left; justify-content: flex-start; margin-inline: 0; }
+  .booth .stage { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 0 clamp(32px, 6vw, 88px); align-items: center; } .booth .stage:has(.flat) { align-items: start; } .booth .stage .facts { grid-column: 1 / -1; } .booth .stage .disc { margin: 0; } .booth .told > * { text-align: left; justify-content: flex-start; margin-inline: 0; }
   .head > div:has(.record) > :not(.record) { max-width: 60%; } .record { right: -60px; bottom: -130px; width: 320px; height: 320px; } .head > div:has(.record) { padding-bottom: 0; min-height: 230px; }
   .names-of > * { writing-mode: horizontal-tb; transform: none; text-align: center; justify-content: center; padding-inline: 4px; min-height: 56px; border: 0; border-bottom: 4px solid transparent; } .names-of [aria-pressed=true] { border-bottom-color: var(--pine); } .roll li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1.1fr); gap: var(--s4); align-items: center; padding: 10px 0; } .roll .who .src { display: block; } .names-of { margin-left: calc((100% - 2 * var(--s4)) * .25 + var(--s4)); width: calc((100% - 2 * var(--s4)) * .475); }
   .picks > li { display: grid; grid-template-columns: 1fr auto; gap: var(--s4); align-items: center; } .picks > li { padding: 6px 0; }

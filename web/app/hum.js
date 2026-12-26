@@ -56,9 +56,9 @@ export function read(x) {
 
 /* ---------- the song's clock and its lead ---------- */
 const word = (m, p) => (m[p] << 24 | m[p + 1] << 16 | m[p + 2] << 8 | m[p + 3]) >>> 0;
-const long = v => { const out = [v & 127]; while (v >>= 7) out.unshift(v & 127 | 128); return out; };
+export const long = v => { const out = [v & 127]; while (v >>= 7) out.unshift(v & 127 | 128); return out; };
 /** Every event of every track of a MIDI file, at its tick. */
-function open(bytes) {
+export function open(bytes) {
   const m = new Uint8Array(bytes), tracks = [];
   for (let p = 14; p + 8 <= m.length;) {
     const end = p + 8 + word(m, p + 4), events = []; let q = p + 8, tick = 0, status = 0;
@@ -74,13 +74,13 @@ function open(bytes) {
   return { m, tracks, beat: m[12] << 8 | m[13] };
 }
 /** beats ↔ seconds, by the tempo marks of the MIDI file. */
-function clock({ tracks, beat }) {
+export function clock({ tracks, beat }) {
   const marks = tracks.flatMap(t => t.events).filter(e => e.data[0] === 255 && e.data[1] === 81).map(e => ({ beat: e.tick / beat, pace: (e.data[3] << 16 | e.data[4] << 8 | e.data[5]) / 1e6 })).sort((a, b) => a.beat - b.beat);
   let at = 0; marks.forEach((k, i) => { if (i) at += (k.beat - marks[i - 1].beat) * marks[i - 1].pace; k.at = at; });
   const last = (key, v) => { let i = 0; while (i + 1 < marks.length && marks[i + 1][key] <= v + 1e-9) i++; return marks[i]; };
   return { second: b => { const k = last('beat', b); return k.at + (b - k.beat) * k.pace; }, beat: s => { const k = last('at', s); return k.beat + (s - k.at) / k.pace; } };
 }
-const quads = part => { const out = []; for (let i = 0; i < part.notes.length; i += 4) out.push(part.notes.slice(i, i + 4)); return out; };
+export const quads = part => { const out = []; for (let i = 0; i < part.notes.length; i += 4) out.push(part.notes.slice(i, i + 4)); return out; };
 const FAMILY = { violin: ['violin'], cello: ['cellos'], flute: ['flute'], guitar: ['guitar-clean', 'guitar-steel'], piano: ['piano'], harp: ['harp'] };
 /** The part that carries the tune: of the song's leading instrument, high, and one note at a time. */
 export function leadOf(song, star = song.case?.star) {

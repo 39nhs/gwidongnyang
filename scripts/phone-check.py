@@ -20,7 +20,8 @@ with sync_playwright() as p:
     for w, h in SIZES:
         g = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2 if w == 390 else 1)
         for path, name in PAGES:
-            g.goto(URL + path); g.wait_for_timeout(700); m = g.evaluate(MEASURE)
+            g.goto(URL + path); g.wait_for_timeout(700)
+            g.evaluate("() => { const a = document.querySelector('.stage audio'); if (a) a.currentTime = 20; }"); g.wait_for_timeout(300); m = g.evaluate(MEASURE)       # with the record turned, as while it plays
             rows.append((w, h, name, m))
             if not path: home.append((w, h, m))
             if not path and w == 390: where = g.evaluate(PLACE, MAP)

@@ -34,6 +34,7 @@ export function shape(energy) {
 /** From 200 up the engine is counting eighth notes. People count the longer pulse: 348 in six is 116, 288 in seven is 144. */
 export const tempo = s => s.pace || (s.bpm >= 200 ? Math.round(s.bpm / (s.meter % 3 ? 2 : 3)) : s.bpm);
 export const beats = s => s.count || (s.bpm >= 200 ? `8분의 ${s.meter}박` : `${s.meter}박`);
+export const NAMES = { piano: '피아노', 'guitar-clean': '기타', 'bass-finger': '베이스', violin: '바이올린', violins: '바이올린 합주', cellos: '첼로 합주', flute: '플루트', harp: '하프', drums: '드럼', 'guitar-steel': '통기타', 'violins-short': '바이올린 합주(짧은 활)', 'cellos-short': '첼로 합주(짧은 활)', 'violins-pizz': '바이올린 피치카토', 'cellos-pizz': '첼로 피치카토', perc: '손타악기', hum: '내가 흥얼거린 선율', edit: '내가 고친 음' };
 export const said = w => `<span class="said">${esc(w)}</span>`;
 
 /** Where to hear a musician this site has no recording of. */
@@ -42,12 +43,12 @@ export const hear = name => `<a href="https://www.youtube.com/results?search_que
 export function rareHtml(a, d) {
   const list = a?.slug ? rare(a, d.artists).slice(0, 3) : [];
   if (!list.length) return '';
-  return `<h3>${esc(a.name.replace(/\s*\([^)]*\)/g, ''))}${josa(a.name, '과/와')} 같은 말을 들었는데 AI 한 곳만 부른 음악가</h3><ul class="rare">${list.map(x => `<li><b>${esc(x.name)}</b> ${x.shared.map(said).join(' ')} <span class="src">${esc(d.models[x.only])}만 부름, ${entity(x.slug, 'GenRank에서 보기')}, ${hear(x.name)}</span></li>`).join('')}</ul>`;
+  return `<h3>${esc(a.name.replace(/\s*\([^)]*\)/g, ''))}${josa(a.name, '과/와')} 같은 말을 들었는데 AI 한 곳만 부른 음악가</h3><ul class="rare">${list.map(x => `<li><b>${esc(x.name)}</b> ${x.shared.map(said).join(' ')} <span class="src">${esc(d.models[x.only])}만 부름, ${entity(x.slug, `genrank.com/ko-kr/e/${esc(x.slug)}`)}, ${hear(x.name)}</span></li>`).join('')}</ul>`;
 }
 /** What the six AIs wrote about how this artist sounds, and what they left out. */
 export function saidHtml(a, d, full) {
   if (!a) return '';
-  const src = `<span class="src">출처 ${a.slug ? `${entity(a.slug, `GenRank.com ${esc(a.name)} 쪽`)}${address('e', a.slug)}` : category('GenRank.com 음악 카테고리')}, ${day(d.week)}</span>`;
+  const src = `<span class="src">출처 ${a.slug ? `${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}${address('e', a.slug)}` : category('GenRank.com 음악 카테고리')}, ${day(d.week)}</span>`;
   if (!a.slug) return `<p>${esc(a.name)}${josa(a.name, '은/는')} 음악 추천 질문 ${d.questions}개의 AI 답에 나오지 않았습니다. 노래 파일을 함께 넣으면 소리를 재서 씁니다. ${src}</p>`;
   const words = a.words || [];
   const line = words.length ? `AI들이 ${esc(a.name)}의 소리에 쓴 말은 ${words.slice(0, full ? 10 : 5).map(w => said(w[0])).join(' ')} 입니다.${words.every(w => VAGUE.has(w[0])) ? ' 어떤 소리인지는 이 말만으로 알 수 없습니다.' : ''} BPM을 적은 답은 없었습니다.`
@@ -71,8 +72,8 @@ const plainOf = a => a.name.replace(/\s*\([^)]*\)/g, '');
 /** Which finished song answered, what it was picked from, and what to do with it next. Built into the first HTML with an example, and again for every order. */
 export function pickedHtml({ choice, why = '', song, artist = null, rare: next = null, models = [], week = '', weeks = [], example = '', pads = true, at: files }) {
   const signs = choice ? `<p>${esc(reason(choice.mood, MOODS))} → <b>${MOODS[choice.mood.key]}</b></p><p>${esc(reason(choice.star, STARS))} → <b>${STARS[choice.star.key]}</b></p>` : why;
-  return `<p role="status"><b>${example ? `“${esc(example)}”이라고 적으면 이 곡이 나옵니다.` : '적은 말과 결이 가장 가까운 노래입니다.'}</b></p>${signs}${trailHtml(artist, weeks, week)}${artist?.slug && week ? `<p class="src">출처 GenRank.com, ${day(week)}. AI들이 쓴 말: ${entity(artist.slug, `genrank.com/ko-kr/e/${esc(artist.slug)}`)}${artist.quotes?.[0]?.q ? `, 답한 질문: ${question(artist.quotes[0].q, `genrank.com/ko-kr/q/${esc(artist.quotes[0].q)}`)}` : ''}</p>` : ''}${next ? `<p class="next">${esc(artist.name)}${josa(artist.name, '을/를')} 좋아하면 <b>${esc(next.name)}</b>도 들어 보세요. 둘 다 ${next.shared.map(said).join(' ')} 소리로 불렸고, 이번 주 AI 여섯 곳 가운데 ${esc(models[next.only])}만 이 이름을 댔습니다. <span class="src">${entity(next.slug, 'GenRank에서 보기')}, ${hear(next.name)}</span></p>` : ''}
-<div class="todo"><h3>마음에 들면 이어서</h3><p>작곡 플러그인을 설치한 Claude Code에 주문서를 붙여 넣으면 이 결로 새 노래를 씁니다. MIDI와 악보로는 음 하나까지 직접 고칩니다.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}<button type="button" data-share="${files}">노래 보내기</button></div></div>
+  return `<p role="status"><b>${example ? `“${esc(example)}”이라고 적으면 이 곡이 나옵니다.` : '적은 말과 결이 가장 가까운 노래입니다.'}</b></p>${signs}${trailHtml(artist, weeks, week)}${artist?.slug && week ? `<p class="src">출처 GenRank.com, ${day(week)}. AI들이 쓴 말: ${entity(artist.slug, `genrank.com/ko-kr/e/${esc(artist.slug)}`)}${artist.quotes?.[0]?.q ? `, 답한 질문: ${question(artist.quotes[0].q, `genrank.com/ko-kr/q/${esc(artist.quotes[0].q)}`)}` : ''}</p>` : ''}${next ? `<p class="next">${esc(artist.name)}${josa(artist.name, '을/를')} 좋아하면 <b>${esc(next.name)}</b>도 들어 보세요. 둘 다 ${next.shared.map(said).join(' ')} 소리로 불렸고, 이번 주 AI 여섯 곳 가운데 ${esc(models[next.only])}만 이 이름을 댔습니다. <span class="src">${entity(next.slug, `genrank.com/ko-kr/e/${esc(next.slug)}`)}, ${hear(next.name)}</span></p>` : ''}
+<div class="todo"><h3>마음에 들면 이어서</h3><p>작곡 플러그인을 설치한 Claude Code에 주문서를 붙여 넣으면 이 결로 새 노래를 씁니다. 음 하나까지 여기서 고치려면 음반 밑의 “수정하기”를 누르세요.</p><div class="row"><button type="button" class="go" data-order>주문서 복사</button>${[['song.mp3', 'MP3'], ['song.mid', 'MIDI'], ['song.musicxml', '악보']].map(([f, t]) => `<a class="button" href="${files}${f}" download="${esc(song.title)}.${f.split('.')[1]}">${t}</a>`).join('')}<button type="button" data-share="${files}">노래 보내기</button></div></div>
 ${pads ? `<div class=\"swap\"><h3>다르게 듣기</h3>${padsHtml(song.mood, song.star)}</div>` : ''}`;
 }
 

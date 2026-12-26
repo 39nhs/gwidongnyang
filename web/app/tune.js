@@ -4,6 +4,7 @@ import { STARS } from './match.js';
 import { place as sectionName } from './places.js';
 import { lay, leadOf, handsOf, withScore, withMidi } from './hum.js';
 import { FX, withSound } from './sound.js';
+import { touched, editScore, editMidi, cutScore } from './edit.js';
 const starOf = s => STARS[s.case?.star] || '주인공 악기';
 export const SLOWEST = .7, FASTEST = 1.4;
 const MAJOR = 'C Db D Eb E F F# G Ab A Bb B'.split(' '), MINOR = 'C C# D Eb E F F# G G# A Bb B'.split(' ');
@@ -48,23 +49,28 @@ let worker;
 /** Runs play.js in its own thread: fetches the score and the recordings it names, then plays. onStep(text, 0..1).
  *  hum = the notes of a hummed tune; it goes in the lead's place first (hum.js), and where it went comes back as laid. own, fx: sound.js.
  *  The spoken credit at the front of the finished song (who wrote it, which CC BY instruments) goes in front of this one too. */
-export async function perform({ base, app, id, song, lead, speed, shift, hum, own, fx, onStep }) {
+export async function perform({ base, app, id, song, lead, speed, shift, hum, own, fx, change, only, onStep }) {
   const get = async (path, as) => { const r = await fetch(base + path); if (!r.ok) throw new Error(`${path} (${r.status})`); return r[as](); };
   onStep('악보와 녹음 악기를 받는 중', .02);
   let [score, mid] = await Promise.all([get(`songs/${id}/play.json`, 'json'), get(`songs/${id}/song.mid`, 'arrayBuffer')]), ears = new OfflineAudioContext(1, 1, 44100);
   const laid = hum && lay(hum, score, song, mid);
   if (hum && !laid) throw new Error('no place');
   if (laid) { score = withScore(score, laid); mid = withMidi(mid, laid); }
-  const spoken = get(`songs/${id}/song.mp3`, 'arrayBuffer').then(b => ears.decodeAudioData(b)).then(a => [0, a.numberOfChannels - 1].map(c => a.getChannelData(c).slice(0, Math.round(lead * 44100))));
+  if (change && touched(change)) { score = editScore(score, song, change); mid = editMidi(mid, song, change); }       // edit.js: instruments out, single notes moved
+  const mine0 = new Set(handsOf(song, score)[leadOf(song)]);
+  if (only) score = cutScore(score, ...only);                                                                        // a few bars, to hear a change at once
+  const wanted = new Set(score.parts.flatMap((p, i) => p.notes.length || mine0.has(i) ? p.zones.map(z => z[0]) : []));
+  const spoken = !only && lead && get(`songs/${id}/song.mp3`, 'arrayBuffer').then(b => ears.decodeAudioData(b)).then(a => [0, a.numberOfChannels - 1].map(c => a.getChannelData(c).slice(0, Math.round(lead * 44100))));
   let got = 0;
-  const sounds = await Promise.all(score.sounds.map(async f => {
+  const sounds = await Promise.all(score.sounds.map(async (f, k) => {
+    if (!wanted.has(k)) return new Float32Array(1);
     const wave = await ears.decodeAudioData(await get(`instruments/${f}`, 'arrayBuffer')), one = wave.getChannelData(0).slice();
     for (let c = 1; c < wave.numberOfChannels; c++) { const more = wave.getChannelData(c); for (let i = 0; i < one.length; i++) one[i] += more[i]; }
     if (wave.numberOfChannels > 1) for (let i = 0; i < one.length; i++) one[i] /= wave.numberOfChannels;
-    onStep('악보와 녹음 악기를 받는 중', .3 * ++got / score.sounds.length);
+    onStep('악보와 녹음 악기를 받는 중', .3 * ++got / wanted.size);
     return one;
   }));
-  const intro = lead ? await spoken : [new Float32Array(0), new Float32Array(0)];
+  const intro = spoken ? await spoken : [new Float32Array(0), new Float32Array(0)];
   score = withSound(score, sounds, handsOf(song, score)[leadOf(song)], { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
   worker?.terminate();                               // a newer request replaces the one still playing
   const mine = worker = new Worker(app + 'play.js', { type: 'module' });

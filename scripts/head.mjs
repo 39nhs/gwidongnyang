@@ -6,7 +6,7 @@ import { esc } from '../web/app/view.js';
 export const picture = dir => 'og/' + (dir.replace(/\/$/, '').replace(/[\/]/g, '-') || 'home') + '.png';
 
 export function head({ site, dir, title, desc, index = true }) {
-  const url = site + dir.split('/').map(encodeURIComponent).join('/'), image = site + encodeURI(picture(dir));
+  const url = index ? site + dir.split('/').map(encodeURIComponent).join('/') : site, image = site + encodeURI(picture(dir));
   return `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${index ? `<link rel="canonical" href="${url}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="귀동냥">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}">

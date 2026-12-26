@@ -11,12 +11,14 @@ export function render(score, sounds, { speed = 1, shift = 0, step = () => {} } 
   const keyed = Object.values(score.buses).map(e => e.SidechainTrack).filter(Boolean);
   const [left, right] = pair();
   score.parts.forEach((part, i) => {
+    if (!part.notes.length || part.mute && !keyed.includes(part.name)) return step((i + 1) / (score.parts.length + 2));
     left.fill(0); right.fill(0);
     voices(part, sounds, left, speed, part.drums ? 0 : shift);
     if (part.volume) fade(part.volume, left, speed);
     const l = part.pan > 0 ? 1 - part.pan : 1, r = part.pan < 0 ? 1 + part.pan : 1;
     for (let k = 0; k < n; k++) { right[k] = left[k] * r; left[k] *= l; }
     if (keyed.includes(part.name)) { const key = keys[part.name] ??= new Float32Array(n); for (let k = 0; k < n; k++) key[k] = max(key[k], abs(left[k]), abs(right[k])); }
+    if (part.mute) return;                       // taken out by the visitor, but others still duck under its beat
     chain(part.effects, left, right, speed);
     if (part.extra) { const was = power(left, right); chain(part.extra, left, right, speed); const g = sqrt(was / (power(left, right) || 1)); for (let k = 0; k < n; k++) { left[k] *= g; right[k] *= g; } }       // the visitor's effect, no louder than before
     add(buses[part.output] || out, left, right, 1);
