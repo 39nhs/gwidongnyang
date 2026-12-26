@@ -67,7 +67,7 @@ ${STYLE}</style>${head}</head><body${API ? ` data-api="${esc(API)}"` : ''}>
 }
 
 /* The tabs at the top of the window: the parts of the first page there, the other pages everywhere else */
-const HOME_TABS = [['#home', '노래 고르기'], ['#film', '그림과 영상'], ['#tune', '내 노래로 고치기'], ['#t-same', '말이 같은 가수'], ['#t-found', '숨은 음악가'], ['#t-week', '이번 주'], ['#t-who', '가수별 소리말'], ['#t-bpm', 'AI가 빠뜨린 것'], ['#t-tools', '만드는 법']];
+const HOME_TABS = [['#home', '노래 고르기'], ['#tune', '내 노래로 고치기'], ['#film', '그림과 영상'], ['#t-same', '말이 같은 가수'], ['#t-found', '숨은 음악가'], ['#t-week', '이번 주'], ['#t-who', '가수별 소리말'], ['#t-bpm', 'AI가 빠뜨린 것'], ['#t-tools', '만드는 법']];
 const TABS = [['', '노래 고르기'], ['songs/', '만든 노래'], ['only/', '숨은 음악가'], ['week/', '이번 주'], ['a/', '가수'], ['q/', '질문'], ['missing/', 'AI가 빠뜨린 것'], ['how/', '만드는 법']];
 
 const CREDITS = `<p>자료 상태: ${status.ok ? `${day(d.week)} 자료를 정상으로 받았습니다` : `새 자료를 받지 못해 ${day(d.week)} 자료를 보여 드립니다`}. 자료가 비었거나, ${SLOW_AFTER / 1000}초 넘게 늦거나, 못 받았거나, API가 오류를 주거나, 자료가 묵었을 때는 화면에서 알리고 노래는 계속 들립니다. <a href="${SITE}status/">안내 다섯 가지 보기</a></p>
@@ -270,7 +270,7 @@ page('', {
   plays: FIRST.song.id, card: ['좋아하는 노래와\n같은 결의\n새 노래', '한 줄 적거나 단추를 누르면 바로 들립니다'],
   head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr' }),
   body: `<section id="home" aria-label="노래 고르기"><div class="choose"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
-<p class="lead">AI에게 “이 가수처럼 만들어 줘” 다음에 뭐라고 적을지 막혔을 때 엽니다.<span class="more-words"> 고른 노래는 흥얼거린 선율로 다시 연주하고, 움직이는 그림과 영상으로 저장합니다.</span></p>
+<p class="lead">AI에게 “이 가수처럼 만들어 줘” 다음에 뭐라고 적을지 막혔을 때 엽니다.<span class="more-words"> 고른 노래는 내가 흥얼거린 선율로 바꿔 다시 연주할 수도 있습니다.</span></p>
 <div class="request"><p class="request-head"><b>신청곡</b><span>AI가 써 둔 ${ready.length}곡에서 골라 틀어 드립니다</span></p><form id="ask"><label for="wish">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="wish" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div>
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
@@ -279,9 +279,9 @@ page('', {
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
 <div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, count: ready.length, artist: FIRST.artist, rare: rare(FIRST.artist, pub.artists)[0], models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
-<div class="by"><p class="weekly"><b>월요일마다 바뀝니다.</b> 이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”`).join(', ')}. <a href="#t-week">새 말과 어울리는 노래 듣기</a></p><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
+<div class="by"><p class="weekly"><b>월요일마다 바뀝니다.</b> 이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”(${entity(a.slug, `GenRank ${esc(a.name)}`)})`).join(', ')}. 출처 GenRank.com, ${day(d.week)}. <a href="#t-week">새 말과 어울리는 노래 듣기</a></p><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
 <p>AI들이 쓴 소리말에는 빠르기가 없습니다. 노래를 넣으면 이 기기가 빠르기와 조를 재서 그 빈칸을 채우고, 위에서 고른 곡을 내 노래의 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
-<p class="src">노래는 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 미리 써 둔 ${ready.length}곡에서 고르고, 빠르기와 조를 바꿔 다시 연주합니다. 그 자리에서 새로 작곡하지는 않습니다.</p></div><form id="film" class="film">${filmHtml(FIRST.song)}</form><form id="tune" class="tune">${tuneHtml(FIRST.song)}</form></section>
+<p class="src">노래는 음악 생성 AI 없이 ${models.join('와 ')}가 악보로 미리 써 둔 ${ready.length}곡에서 고르고, 빠르기와 조를 바꿔 다시 연주합니다. 그 자리에서 새로 작곡하지는 않습니다.</p></div><form id="tune" class="tune">${tuneHtml(FIRST.song)}</form><form id="film" class="film">${filmHtml(FIRST.song)}</form></section>
 ${sameHtml}${missedHtml}<section class="found"${top ? '' : ' id="t-found"'}><h2>AI 한 곳에만 물었다면 몰랐을 음악가 ${onlyOne.length}명</h2>
 <p>거꾸로 한 곳만 부른 이름도 있습니다. 이번 주 AI ${short.length}곳이 부른 음악가 ${num(d.artists.length)}명 가운데 ${onlyOne.length}명은 한 곳의 답에만 나왔습니다. 이름을 가장 많이 댄 ${talkative.name}도 ${talkative.n}명에 그쳤습니다. 여러 AI의 답을 나란히 잰 GenRank 자료에서, 좋아하는 가수와 장르도 소리말도 겹치는 낯선 이름을 찾았습니다.</p>
 <ul class="finds">${finds.map(findRow).join('\n')}</ul>
@@ -315,7 +315,7 @@ for (const q of d.questions) {
   page(`q/${q.slug}/`, {
     title: `${q.text} AI가 답한 소리와 새 노래: 귀동냥`, desc, card: [q.text, q.sound.length ? `AI가 쓴 말: ${q.sound.slice(0, 4).map(s => s[0]).join(', ')}` : 'AI 답에 소리말 없음'],
     poster: `<h1>${esc(q.text)}</h1><p class="lead">AI 답 ${q.answers}편에 ${q.named}명이 나왔습니다. 그 소리를 어떻게 말했는지 보고, 마음에 드는 결로 새 노래를 들어 보세요.</p>`,
-    body: `<section><h2>이름과 소리말</h2><p class="src">출처: ${question(q.slug, 'GenRank의 이 질문 페이지')}, ${day(d.week)}. 자주 나온 이름부터 ${top.length}명이며 품질 순위가 아닙니다.</p>
+    body: `<section><h2>이름과 소리말</h2><p class="src">출처 ${question(q.slug, 'GenRank.com의 이 질문 쪽')}, ${day(d.week)}. 자주 나온 이름부터 ${top.length}명이며 품질 순위가 아닙니다.</p>
 <ul class="lines">${top.map(a => `<li><b>${pageSlugs.has(a.slug) ? `<a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a>` : esc(a.name)}</b> ${a.words.length ? a.words.slice(0, 5).map(w => said(w[0])).join(' ') : '소리말 없음'} <span class="src">${entity(a.slug, 'GenRank에서 보기')}</span></li>`).join('')}</ul>
 <p>${silent.length ? `${top.length}명 가운데 ${silent.length}명은 이름만 나오고 소리말이 없습니다. ` : ''}빠르기를 숫자로 적은 답은 한 편도 없습니다.</p><p><a class="button go" href="{up}">이 가운데 한 결로 노래 듣기</a></p></section>`,
   });
@@ -369,7 +369,7 @@ for (const s of songs) page(`songs/${s.id}/`, { plays: s.id,
   title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about}. ${tempo(s)} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
   head: ld({ '@type': 'MusicRecording', name: s.title, url: `${SITE}songs/${s.id}/`, description: s.about, duration: `PT${Math.round(s.seconds + s.lead)}S`, inLanguage: 'ko', audio: { '@type': 'AudioObject', contentUrl: `${SITE}songs/${s.id}/${s.audio}`, encodingFormat: 'audio/mpeg' }, creditText: s.credits.join('; ') }),
   poster: `<h1>${esc(s.title)}</h1><p class="lead">${esc(s.about)}</p>`,
-  body: `<section class="booth"><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="film" class="film">${filmHtml(s)}</form><form id="tune" class="tune">${tuneHtml(s)}</form></section>
+  body: `<section class="booth"><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="tune" class="tune">${tuneHtml(s)}</form><form id="film" class="film">${filmHtml(s)}</form></section>
 <section><div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
 <section><h2>노래의 짜임</h2>${s.form ? `<p>${esc(s.form)}</p>` : ''}<ol class="build">${s.sections.map(x => `<li style="flex-grow:${Math.max(1, Math.round(x.to - x.at))}"><b>${esc(place(x.name))}</b> ${Math.round(x.to - x.at)}초</li>`).join('')}</ol></section>
 <section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 한 줄 적고 노래 듣기</a></p></section>`,

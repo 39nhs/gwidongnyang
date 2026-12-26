@@ -1,6 +1,6 @@
 # 귀동냥
 
-좋아하는 뮤지션과 느낌을 **신청곡 쪽지**에 한 줄 적으면, AI 여섯 곳이 그 뮤지션을 두고 쓴 말로 미리 써 둔 새 노래 36곡에서 결이 맞는 곡을 틀어 줍니다. 흥얼거린 선율이나 내 목소리로 만든 악기를 넣으면 브라우저가 다시 연주하고, 노래에 맞춰 움직이는 그림과 영상으로 저장합니다. AI에게 "이 가수처럼 만들어 줘" 다음에 뭐라고 적을지 막힌 사람이 엽니다.
+좋아하는 뮤지션과 느낌을 **신청곡 쪽지**에 한 줄 적으면, AI 여섯 곳이 그 뮤지션을 두고 쓴 말에서 결이 맞는 새 노래를 찾아 틉니다. **15초 흥얼거리면 그 노래의 주인공 악기가 내 선율을 연주하고, "아" 한 번을 녹음하면 내 목소리가 악기가 됩니다.** 노래는 미리 써 둔 36곡에서 고릅니다. AI에게 "이 가수처럼 만들어 줘" 다음에 뭐라고 적을지 막힌 사람이 엽니다.
 
 **써 보기**: https://39nhs.github.io/gwidongnyang/ (로그인 없음) · **시연 영상**: https://youtu.be/2o7m-sCyBjs · **작곡 엔진**: [39nhs/notewright](https://github.com/39nhs/notewright)
 
@@ -30,10 +30,10 @@ node scripts/build-site.mjs  # Node 22. site/ 폴더가 배포하는 사이트
 
 ## 쪽마다 다른 주소와 제목, 오류 안내, 휴대폰
 
-- 가수 305쪽 [/a/루시/](https://39nhs.github.io/gwidongnyang/a/루시/) "루시 같은 결의 새 노래", 장르 14쪽 [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) "AI가 말한 트로트의 소리", 질문 61쪽, 노래 36쪽. 제목, 설명, `og:image`가 쪽마다 다릅니다.
-- 자료 옆마다 그 [가수](https://www.genrank.com/ko-kr/e/루시), [질문](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), [장르](https://www.genrank.com/ko-kr/c/content-music-trot)의 GenRank 쪽 링크와 측정 주가 있습니다.
+- 가수 305쪽 [/a/루시/](https://39nhs.github.io/gwidongnyang/a/루시/) "루시 같은 결의 새 노래", 장르 14쪽 [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) "AI가 말한 트로트의 소리", 질문 61쪽, 노래 36쪽. 제목, 설명, `og:image`를 쪽마다 따로 만듭니다(`page()`).
+- 자료 옆마다 "출처 GenRank.com"과 그 [가수](https://www.genrank.com/ko-kr/e/루시), [질문](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), [장르](https://www.genrank.com/ko-kr/c/content-music-trot) 쪽 링크, 측정 주가 있습니다.
 - 자료가 비었을 때, 4초 넘게 늦을 때, 못 받았을 때, API가 오류를 줄 때 [화면에서 알리고](https://39nhs.github.io/gwidongnyang/status/) 노래는 계속 들립니다.
-- 휴대폰은 한 칸입니다. 위에 손글씨 쪽지, 아래에 도는 음반. 여섯 크기로 연 30칸 모두 옆으로 넘침 0px, 누르는 것 44px 이상입니다([잰 표](docs/phone.md)).
+- 휴대폰은 한 칸입니다. 위에 쪽지, 아래에 음반. 여섯 크기 모두 넘침 0px, 누르는 것 44px 이상입니다([잰 표](docs/phone.md)).
 
 ## 여기서 처음 알게 된 것: AI가 쓴 소리말만 보면 태연과 Mariah Carey는 똑같습니다
 
