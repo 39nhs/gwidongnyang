@@ -6,7 +6,8 @@ import { esc, clock, josa } from './view.js';
 import { MOODS } from './match.js';
 import { notices, noticeHtml } from './notices.js';
 export const SHAPES = { tall: ['세로', 720, 1280], square: ['정사각', 960, 960], wide: ['가로', 1280, 720] };
-const TYPES = ['video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+/* In this order. A phone may say yes to one and then have its encoder turn it down: that one leaves the list for the rest of the visit */
+let TYPES = ['video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
 /** The part worth fifteen seconds: the last time the tune comes back in full, or the middle of the song. */
 const best = s => { const all = s.sections.map((x, i) => [i, x]), tune = all.filter(([, x]) => /theme|chorus|tutti|full/i.test(x.name) && x.to - x.at > 5); return (tune.at(-1) || all[all.length >> 1])[0]; };
 const partsOf = s => s.sections.map((x, i) => `<option value="${i}"${i === best(s) ? ' selected' : ''}>${clock(x.at)} ${esc(place(x.name))}</option>`).join('');
@@ -86,13 +87,14 @@ export function film({ el, id, s, audio, pick, share }) {
   const name = () => `${s.title} 귀동냥`.replace(/[\\/:*?"<>|]/g, '');
   $('#film-png').onclick = async () => { await ready; if (!S) set(); if (busy) return; canvas.toBlob(b => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: `${name()}.png` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); note('<p role="status">그림을 저장했습니다.</p>'); }, 'image/png'); };
 
-  const type = globalThis.MediaRecorder && canvas.captureStream && TYPES.find(t => MediaRecorder.isTypeSupported(t));
-  if (!type) { $('.film-go .go').hidden = true; $('.film-cut').hidden = true; note('<p>이 브라우저는 영상 저장을 지원하지 않습니다. 그림은 저장할 수 있습니다.</p>'); }
+  const usable = () => globalThis.MediaRecorder && canvas.captureStream && TYPES.find(t => MediaRecorder.isTypeSupported(t));
+  if (!usable()) { $('.film-go .go').hidden = true; $('.film-cut').hidden = true; note('<p>이 브라우저는 영상 저장을 지원하지 않습니다. 그림은 저장할 수 있습니다.</p>'); }
   el.onsubmit = async e => {
     e.preventDefault();
     if (busy) return last?.stop('');
+    if (!usable()) return note(noticeHtml(notices.record));
     busy = true; const go = $('.film-go .go'), long = +$('#film-long').value, start = from(), controls = el.querySelectorAll('input, select, [data-shape], #film-photo, #film-off, #film-png');
-    let sound, recorder, ended, timer;
+    let sound, recorder, ended, timer, began, next = false; const type = usable();
     const stop = why => { ended ??= why; recorder?.state === 'recording' && recorder.stop(); };
     last = { stop };
     const hidden = () => document.hidden && stop('hidden'), other = () => stop('');      // the record started by hand: one song at a time
@@ -111,7 +113,7 @@ export function film({ el, id, s, audio, pick, share }) {
       const done = new Promise((yes, no) => { recorder.onstop = yes; recorder.onerror = () => no(new Error('record')); });
       go.textContent = '그만'; controls.forEach(c => { c.disabled = true; }); document.addEventListener('visibilitychange', hidden); document.addEventListener('play', other, true);
       note('<p role="status"><b>노래를 틀면서 담는 중</b> <span></span></p><div class="meter"><i></i></div>');
-      frame(start); recorder.start(1000); play.start(at, lead + start);
+      frame(start); recorder.start(1000); began = Date.now(); play.start(at, lead + start);
       const step = () => { const t = sound.currentTime - at; if (ended !== undefined || recorder.state !== 'recording') return; if (t >= long) return recorder.stop(); if (t >= 0) frame(start + t); requestAnimationFrame(step); };
       timer = setInterval(() => { const t = Math.max(0, sound.currentTime - at); report.querySelector('span').textContent = `${Math.max(0, Math.ceil(long - t))}초 남음`; report.querySelector('i').style.width = `${Math.min(100, t / long * 100)}%`; }, 250);
       step(); await done; play.stop();
@@ -125,11 +127,19 @@ export function film({ el, id, s, audio, pick, share }) {
         if (navigator.canShare?.({ files })) send.onclick = () => share(send, { files, title: s.title }, ''); else send.hidden = true;
         still();
       }
-    } catch { if (me === run) note(noticeHtml(notices.film)); }
+    } catch (x) {
+      const refused = x.message === 'record' || x.name === 'NotSupportedError';
+      if (refused) {              // turned down at once: the next kind; broke off on the way: another container
+        const family = type.split(';')[0], late = Date.now() - began > 3000;
+        TYPES = TYPES.filter(t => t !== type && !(late && t.startsWith(family))); next = me === run && ended === undefined && !!usable();
+      }
+      if (me === run && !next) note(noticeHtml(ended === 'hidden' ? notices.film : refused ? notices.record : notices.song));
+    }
     finally {
       clearInterval(timer); document.removeEventListener('visibilitychange', hidden); document.removeEventListener('play', other, true); sound?.close().catch(() => {});
       busy = false; go.textContent = '영상 만들기'; controls.forEach(c => { c.disabled = false; });
     }
+    if (next) return el.requestSubmit();
     const again = report.querySelector('.note > button, #film-note > button'); if (again) again.onclick = () => el.requestSubmit();
   };
 }

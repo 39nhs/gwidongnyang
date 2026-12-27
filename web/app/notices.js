@@ -17,6 +17,7 @@ export const notices = {
   own: { title: '소리를 악기로 만들지 못했습니다.', text: '소리가 너무 작거나 짧습니다. 마이크 가까이에서 “아” 하고 1초쯤 내거나, 한 번 세게 두드려 주세요.', retry: true },
   photo: { title: '이 사진은 읽지 못했습니다.', text: 'jpg, png, webp 사진으로 다시 골라 주세요.' },
   film: { title: '영상을 끝까지 담지 못했습니다.', text: '다른 화면으로 넘어가면 끊깁니다. 이 화면을 켜 둔 채 다시 눌러 주세요.', retry: true },
+  record: { title: '이 기기가 영상을 담지 못했습니다.', text: '그림은 “그림 저장”으로 받을 수 있습니다.' },
   play: (online, lost) => online && lost ? { title: '다시 연주하지 못했습니다.', text: '악기 소리를 다 받지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.', retry: true } : online ? { title: '다시 연주하지 못했습니다.', text: '이 기기의 메모리가 모자랄 수 있습니다. 위의 원래 연주는 그대로 들립니다.', retry: true } : { title: '인터넷이 끊겼습니다.', text: '연결한 뒤 다시 눌러 주세요.', retry: true },
 };
 export const noticeHtml = n => `<p role="status">${n.title ? `<b>${n.title}</b> ` : ''}${n.text}</p>${n.retry ? '<button type="button">다시 하기</button>' : ''}`;

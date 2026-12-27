@@ -369,7 +369,7 @@ const toSong = () => {
   if (!home) return work.scrollIntoView({ block: 'start' });
   $('#now').classList.add('got');
   const top = $('#stage').getBoundingClientRect().top;
-  if (top < 48 || top > innerHeight * .55) $('#stage').scrollIntoView({ block: 'start' });
+  if (top < 48 || top > innerHeight * .4) $('#stage').scrollIntoView({ block: 'start' });
 };
 async function send(body) {
   if (!live && ready.length) return answer(body);
@@ -451,6 +451,13 @@ function missing(el, again) {
   tell(at, notices.notes, () => { at.remove(); again(); });
 }
 let early = false;          // "말하기" pressed on the first HTML, before the song behind it was here
+/* On a phone the on-screen keyboard stays up over the answer until the line loses the focus */
+addEventListener('submit', e => {
+  const line = matchMedia('(pointer: coarse)').matches && e.target.querySelector?.('input:focus'), view = window.visualViewport; if (!line) return;
+  line.blur(); if (!view || e.target.id !== 'ask') return;
+  let calm; const settled = () => { clearTimeout(calm); calm = setTimeout(() => { view.removeEventListener('resize', settled); if (playing) toSong(); }, 150); };      // the closing keyboard cuts the scroll to the song short
+  view.addEventListener('resize', settled); setTimeout(() => view.removeEventListener('resize', settled), 1500);
+}, true);
 addEventListener('submit', e => {
   if (e.target.matches?.('.talk')) { e.preventDefault(); early ||= !e.target.onsubmit; }
   else if (e.target.matches?.('#tune, #film') && !e.target.onsubmit) { e.preventDefault(); const at = e.target.querySelector('#tune-note, #film-note'); if (at) note(at, noticeHtml(notices.wait), 'busy'); }
