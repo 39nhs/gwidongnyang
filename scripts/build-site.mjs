@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { MOODS, STARS, VAGUE, choose, named, madeFor, songFor, rare, twinGroups } from '../web/app/match.js';
-import { tempo, beats, address, category, MUSIC, pickedHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK } from '../web/app/view.js';
+import { tempo, beats, address, category, MUSIC, pickedHtml, trailHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK } from '../web/app/view.js';
 import { SETS } from './wishes.mjs';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '../web/app/notices.js';
 import { place } from '../web/app/places.js';
@@ -13,6 +13,7 @@ import { tuneHtml, base, SLOWEST, FASTEST } from '../web/app/tune.js';
 import { filmHtml } from '../web/app/film.js';
 import { openButton, GROOVE } from '../web/app/deck.js';
 import { talkHtml, ideas, PEOPLE } from '../web/app/talk.js';
+import { guessable, guessHtml } from '../web/app/guess.js';
 import { head as headOf, picture } from './head.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), web = path.join(root, 'web'), out = path.join(root, 'site');
@@ -179,7 +180,7 @@ for (const x of pages) {
   page(`a/${x.slug}/`, { plays: ownSong(a, words).id,
     title: `${a.name} 같은 결의 새 노래: 귀동냥`, desc, tool: true, card: [`${a.name}\n같은 결의\n새 노래`, words.length ? `AI가 쓴 말: ${words.slice(0, 4).join(', ')}` : 'AI 답에 소리말 없음'],
     poster: `<h1>${esc(a.name)} 같은 결의 새 노래</h1><p class="lead">${esc(desc)}</p>`,
-    body: `${tool(a)}<section aria-labelledby="w"><h2 id="w">${esc(a.name)}${josa(a.name, '이/가')} 불린 질문</h2><p>${a.new ? '저장해 둔 지난 주들에는 없다가 이번 주에 처음 나온 이름입니다.' : a.newWords ? `지난주에는 없다가 이번 주 새로 붙은 말: ${a.newWords.map(said).join(' ')}` : '이번 주에 새로 붙은 소리말은 없습니다.'}</p>
+    body: `${tool(a)}<section aria-labelledby="w"><h2 id="w">${esc(a.name)}${josa(a.name, '이/가')} 불린 질문</h2><p>${a.new ? '저장해 둔 지난 주들에는 없다가 이번 주에 처음 나온 이름입니다.' : a.newWords ? `지난주에는 없다가 이번 주 새로 붙은 말: ${a.newWords.map(said).join(' ')}` : '이번 주에 새로 붙은 소리말은 없습니다.'}</p>${trailHtml(a, pub.weeks, d.week, './')}
 <ul class="lines">${x.q.slice(0, 12).map(s => { const q = d.questions.find(q => q.slug === s); return `<li><a href="{up}q/${s}/">${esc(q.text)}</a> <span class="src">${question(s, 'GenRank에서 답 보기')}, ${day(d.week)}</span></li>`; }).join('')}</ul></section>`,
   });
 }
@@ -205,7 +206,7 @@ const inGenre = (g, text) => `<a href="${GENRANK}/c/${g.key}">${text}</a>`;
 for (const g of genres) {
   const s = genreSong(g);
   page(`c/${g.id}/`, { plays: s.id,
-    title: `AI가 말한 ${g.name}의 소리, ${day(d.week)}: 귀동냥`, desc: `${g.name} 질문 ${g.qs.length}개의 AI 답 ${g.answers}편에 ${g.who.length}명이 나왔고, ${g.silent}명은 소리 설명이 없습니다.${g.clearWords.length ? ` 자주 쓴 말은 ${g.clearWords.join(', ')}.` : ''}`,
+    title: `AI가 말한 ${g.name}의 소리, ${day(d.week)}: 귀동냥`, desc: `${g.name} 질문 ${g.qs.length}개의 AI 답 ${g.answers}편에 ${g.who.length}명이 나왔고, ${g.silent}명은 소리 설명이 없습니다.${g.clearWords.length ? ` 어떤 소리인지 알려 주는 말은 ${g.clearWords.join(', ')} 순으로 많습니다.` : ''}`,
     card: [`AI가 말한\n${g.name}의 소리`, g.clearWords.length ? g.clearWords.join(', ') : '소리말 거의 없음'],
     poster: `<h1>AI가 말한 ${g.name}의 소리</h1><p class="lead">${g.name} 질문 ${g.qs.length}개의 답 ${g.answers}편에 ${g.who.length}명이 나왔습니다. 그 가운데 ${g.silent}명(${share(g)}%)은 이름만 있고 어떤 소리인지 설명이 없습니다.</p>`,
     body: `<section><h2>이 장르에 자주 쓴 말과 어울리는 노래</h2><p>${g.words.slice(0, 8).map(([w, n]) => `${said(w)} ${n}번`).join(', ') || '소리말이 없습니다.'}</p><p><b><a href="{up}songs/${s.id}/">${esc(s.title)}</a></b> ${esc(s.about || songs.find(x => x.id === s.id).about)}</p><p class="src">출처 ${inGenre(g, `GenRank.com ${g.name} 카테고리`)}${address('c', g.key)}, ${day(d.week)}</p></section>
@@ -263,9 +264,10 @@ const rollRow = (a, m) => { const s = missedSong(a), most = Math.max(...m.list.f
 everyWeek.sort((x, y) => (y.a.slug === pair?.a.slug) - (x.a.slug === pair?.a.slug) || turns(y) - turns(x) || known.has(y.a.slug) - known.has(x.a.slug) || y.a.n - x.a.n);
 const star1 = everyWeek[0], starName = star1 && plainName(star1.a), source = a => entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`);
 const sameEvery = (steady?.same || []).map(s => byName.get(s)).filter(Boolean).sort((a, b) => /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || b.n - a.n);
+const played = guessable(pub), firstGuess = star1 && played.find(a => a.slug === star1.a.slug) || played[0], gameHtml = !firstGuess ? '' : guessHtml(firstGuess, pub, [firstGuess, ...everyWeek.slice(0, 3).map(x => x.a).filter(a => a.slug !== firstGuess.slug && played.some(p => p.slug === a.slug))]);
 const weekWords = ['', '한', '두', '세', '네'][steady?.weeks.length] || '';
-const steadyHtml = !star1 ? '' : `<p>GenRank가 AI ${short.length}곳에 똑같은 음악 질문 ${d.common}개를 물은 ${weekWords} 주의 답을 견줬습니다. ${weekWords} 주 모두 소리말을 들은 음악가 ${steady.n}명 가운데 <b>내내 같은 말을 들은 사람은 ${steady.same.length}명</b>${sameEvery.length ? `(${sameEvery.slice(0, 3).map(a => esc(plainName(a))).join(', ')}${sameEvery.length > 3 ? ' 등' : ''})` : ''}뿐입니다. 첫 주에 나온 소리말 ${steady.first}개 가운데 ${weekWords} 주 내내 다시 나온 것은 ${steady.lasted}개(${Math.round(steady.lasted / steady.first * 100)}%)였습니다. 그래서 “${esc(starName)}처럼”이라고 똑같이 적어도 주마다 다른 노래가 나옵니다.</p>
-<ul class="past trails">${everyWeek.slice(0, 3).map(({ a, list }) => `<li><b>${nameLink(a)}</b><p>${list.map(x => `${dayOf(x.week)} ${x.clear.slice(0, 3).map(said).join(' ')} → <a href="{up}songs/${x.s.id}/" data-play="${x.s.id}">${esc(x.s.title)}</a>${x.proof ? `<span class="src">“${esc(x.proof[1])}” ${esc(short[x.proof[0]])}, ${question(x.proof[2], 'GenRank에서 이 질문 보기')}</span>` : ''}`).join('')}</p><span class="src">출처 GenRank.com, ${source(a)}, ${dayOf(steady.weeks[0])}부터 ${dayOf(d.week)} 주까지</span></li>`).join('')}</ul>
+const steadyHtml = !star1 ? '' : `<p>GenRank가 AI ${short.length}곳에 똑같은 음악 질문 ${d.common}개를 물은 ${weekWords} 주의 답을 견줬습니다. ${weekWords} 주 모두 소리말을 들은 음악가 ${steady.n}명 가운데 <b>내내 같은 말을 들은 사람은 ${steady.same.length}명</b>${sameEvery.length ? `(${sameEvery.slice(0, 3).map(a => esc(plainName(a))).join(', ')}${sameEvery.length > 3 ? ' 등' : ''})` : ''}뿐입니다. 첫 주에 나온 소리말 ${steady.first}개 가운데 ${weekWords} 주 내내 다시 나온 것은 ${steady.lasted}개(${Math.round(steady.lasted / steady.first * 100)}%)였습니다. 그래서 “${esc(starName)}처럼”이라고 똑같이 적어도 그 주에 온 말에 따라 다른 노래가 나옵니다.</p>
+<ul class="past trails">${everyWeek.slice(0, 3).map(({ a, list }) => `<li><b>${nameLink(a)}</b><p>${list.map(x => `${dayOf(x.week)} ${x.clear.map(said).join(' ')} → <a href="{up}songs/${x.s.id}/" data-play="${x.s.id}">${esc(x.s.title)}</a>${x.proof ? `<span class="src">“${esc(x.proof[1])}” ${esc(short[x.proof[0]])}, ${question(x.proof[2], 'GenRank에서 이 질문 보기')}</span>` : ''}`).join('')}</p><span class="src">출처 GenRank.com, ${source(a)}, ${dayOf(steady.weeks[0])}부터 ${dayOf(d.week)} 주까지</span></li>`).join('')}</ul>
 <p class="src">AI ${short.length}곳 가운데 3곳 이상이 부른 음악가만 셌습니다. AI의 답은 물을 때마다 달라질 수 있어, 그 가수의 소리가 바뀌었다는 뜻은 아닙니다.</p>`;
 const missedHtml = top ? `<section class="roll-call" aria-labelledby="t-found"><h2 id="t-found">${esc(top.name)}${josa(top.name, '은/는')} ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 한 번도 부르지 않았습니다</h2>
 <p>이번 주 음악 질문 ${d.questions.length}개를 똑같이 물었을 때 다른 AI ${others}곳은 모두 ${esc(plainName(top.list[0]))}${josa(plainName(top.list[0]), '을/를')} 불렀습니다(합쳐서 ${total(top.list[0])}번). 이렇게 한 곳만 빼놓은 음악가가 ${missedAll}명입니다. 동그라미 하나가 AI 한 곳이고, 안의 숫자가 부른 횟수입니다. 쓰는 AI의 이름을 누르면 그 AI가 빼놓은 음악가가 나옵니다.</p>
@@ -302,16 +304,17 @@ page('', {
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
 <div class="sets">${Object.entries(SETS).map(([k, list], i) => `<p data-in="${k}"${i ? '' : ' class="on"'}>${list.map(([, w]) => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>`).join('')}</div><button type="button" class="more-try" aria-expanded="false" aria-controls="try">펼치기</button></div>
-<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">다시 오면 고치던 노래를 여기서 이어 듣고, 그 가수에게 새로 붙은 말을 봅니다.</p>
+<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">${firstGuess ? `다음 주에 AI들이 ${esc(plainName(firstGuess))}에게 할 말을 <a href="#t-guess">맞혀 보세요</a>. 월요일에 채점하고, ` : ""}고친 노래도 남겨 둡니다.</p>
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
 <div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, weeks: pub.weeks, artist: FIRST.artist, rare: rare(FIRST.artist, pub.artists)[0], models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
-<div class="by"><p class="weekly"><b>월요일마다 바뀝니다.</b> ${star1 ? `“${esc(starName)}처럼”이라고 적으면 ${star1.list.map((x, i, l) => `${i === l.length - 1 ? '이번 주' : dayOf(x.week) + ' 주'}에는 “<a href="{up}songs/${x.s.id}/" data-play="${x.s.id}">${esc(x.s.title)}</a>”`).join(', ')}${josa(star1.list.at(-1).s.title, '이/가')} 나옵니다. <a href="#t-week">왜 바뀌는지 보기</a>. 출처 GenRank.com, ${day(d.week)}, ${source(star1.a)}` : `이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”(${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)})`).join(', ')}. 출처 GenRank.com, ${day(d.week)}. <a href="#t-week">새 말과 어울리는 노래 듣기</a>`}</p><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
+<div class="by"><p class="weekly"><b>월요일마다 바뀝니다.</b> ${star1 ? `“${esc(starName)}처럼”이라고 적으면 ${star1.list.map((x, i, l) => `${i === l.length - 1 ? '이번 주' : dayOf(x.week) + ' 주'}에는 “<a href="{up}songs/${x.s.id}/" data-play="${x.s.id}">${esc(x.s.title)}</a>”`).join(', ')}${josa(star1.list.at(-1).s.title, '이/가')} 나옵니다. <a href="#t-week">왜 바뀌는지 보기</a>, <a href="#t-guess">다음 주 말 맞혀 보기</a>. 출처 GenRank.com, ${day(d.week)}, ${source(star1.a)}` : `이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”(${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)})`).join(', ')}. 출처 GenRank.com, ${day(d.week)}. <a href="#t-week">새 말과 어울리는 노래 듣기</a>`}</p><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
 <p>AI들이 쓴 소리말에는 빠르기가 없습니다. 노래를 넣으면 이 기기가 빠르기와 조를 재서 그 빈칸을 채우고, 위에서 고른 곡을 내 노래의 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
 <p class="src">노래는 음악 생성 AI 없이 LLM이 악보로 쓰고, 작곡 엔진이 녹음 악기로 연주합니다. <a href="{up}how/#server">작곡 서버</a>를 켜면 적은 말로 그 자리에서 새로 쓰고, 지금 열린 시연판은 ${models.join('와 ')}가 먼저 쓴 노래로 들려 드립니다.</p></div><form id="tune" class="tune" method="dialog">${tuneHtml(FIRST.song)}</form><form id="film" class="film" method="dialog">${filmHtml(FIRST.song)}</form></section>
 <section class="sheet" aria-labelledby="t-week"><h2 id="t-week">${star1 ? `AI가 가수에게 쓴 소리말, ${weekWords} 주 내내 남은 것은 ${Math.round(steady.lasted / steady.first * 100)}%뿐입니다` : '이번 주 AI들이 새로 한 말과 어울리는 노래'}</h2>${steadyHtml}
+${gameHtml}
 <h3>이번 주에 새로 붙은 말과 어울리는 노래</h3><p>다음 측정은 ${next}이고, 새 자료가 나오면 이 목록과 나오는 노래가 바뀝니다. 받은 노래는 이 기기에 남고, 다시 오면 그 가수에게 새로 붙은 말을 신청곡 쪽지 밑에서 알려 드립니다.</p>
-<ul class="news">${headline.filter(a => !everyWeek.slice(0, 3).some(x => x.a.slug === a.slug)).map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</span><a class="button" href="{up}songs/${weekSong(a).id}/" data-play="${weekSong(a).id}">${mini(weekSong(a).id)}<span>${esc(weekSong(a).title)}<small>${MOODS[weekSong(a).mood].replace(/ 곡$/, '')} ${STARS[weekSong(a).star]}</small></span></a></li>`).join('')}</ul>
+<ul class="news">${headline.filter(a => !everyWeek.slice(0, 3).some(x => x.a.slug === a.slug)).filter((a, i, l) => l.length < 3 || i < l.length - l.length % 3).map(a => `<li><a href="{up}a/${encodeURIComponent(a.slug)}/">${esc(a.name)}</a> ${clear(a).slice(0, 2).map(said).join(' ')} <span class="src">${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</span><a class="button" href="{up}songs/${weekSong(a).id}/" data-play="${weekSong(a).id}">${mini(weekSong(a).id)}<span>${esc(weekSong(a).title)}<small>${MOODS[weekSong(a).mood].replace(/ 곡$/, '')} ${STARS[weekSong(a).star]}</small></span></a></li>`).join('')}</ul>
 <div class="row">${calendar}</div><p class="src"><a href="{up}week/">새 말이 붙은 ${changed.length}명 모두 보기</a>. 출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}</p></section>
 ${sameHtml}${missedHtml}<section class="found"${top ? '' : ' id="t-found"'}><h2>AI 한 곳에만 물었다면 몰랐을 음악가 ${onlyOne.length}명</h2>
 <p>거꾸로 한 곳만 부른 이름도 있습니다. 이번 주 AI ${short.length}곳이 부른 음악가 ${num(d.artists.length)}명 가운데 ${onlyOne.length}명은 한 곳의 답에만 나왔습니다. 이름을 가장 많이 댄 ${talkative.name}도 ${talkative.n}명에 그쳤습니다. 여러 AI의 답을 나란히 잰 GenRank 자료에서, 좋아하는 가수와 장르도 소리말도 겹치는 낯선 이름을 찾았습니다.</p>
@@ -480,7 +483,7 @@ page('status/', {
 page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
-for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'talk.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
+for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'talk.js', 'guess.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
 fs.cpSync(path.join(web, 'instruments'), path.join(out, 'instruments'), { recursive: true });
 if (songs.length) fs.cpSync(path.join(web, 'songs'), path.join(out, 'songs'), { recursive: true });
 const built = path.join(root, 'engine-web/out/wwwroot/_framework');

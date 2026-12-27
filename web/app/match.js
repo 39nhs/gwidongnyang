@@ -71,7 +71,14 @@ export function named(text, artists) {
     const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (new RegExp(`(?:^|[\\s"“'‘(,.])${safe}(?:의|이|가)?\\s*(?:${name.length > 2 ? sign + '|같|느낌|분위기|결' : sign})`, 'i').test(text)) Object.assign(best, { at: a, long: name.length });
   }
-  return best.at;
+  return best.at || family(text, artists);
+}
+/** People write "비발디처럼" for 안토니오 비발디. Last parts that are everyday words do not stand for anyone. The one named most answers when several share it. */
+const NOT_FAMILY = /^(?:걸스|게이|데이|레전드|레코드|라이트|리라|마스|몽키|뮤직|밸리|버니|베이브|보이|북스토어|브라더스|비버|선교단|소닉|스카이|스타|스톤스|스테레오|스파이스|시가렛츠|아이들|앙상블|애플|양키|어반|어스|어게인|언더그라운드|엽전들|오렌지스|오션|울프|워십|원더|유나이티드|유스|자유|주니어|찬양|찬양팀|캐슬|컬처|클랜|키스|키즈|타이거|테이블|트윈|트윈즈|파이브|파이터스|파크|페퍼스|풍류|프로젝트|피스|하우스|힐스)$/;
+function family(text, artists) {
+  const name = stranger(text).toLowerCase();
+  if (name.length < 2 || NOT_FAMILY.test(name)) return null;
+  return artists.filter(a => spellings(a).some(s => s.includes(' ') && s.split(' ').at(-1).toLowerCase() === name)).sort((a, b) => (b.n || 0) - (a.n || 0))[0] || null;
 }
 /** Whom "…처럼" asks for when no such musician is in the answers: the word in front of it, unless it is a scene ("비처럼", "꿈처럼"). */
 const LIKE = /^(?:이|그|저|것|이것|그것|저것|전|위|예전|평소|처음|언제나|마치|비|눈|별|달|해|불|물|바람|파도|하늘|햇살|노을|안개|새|나비|꽃|나무|숲|강|산|영화|드라마|동화|만화|게임|광고|축제|파티|클럽|콘서트|라디오|천사|악마|아이|어른|사람|친구|연인|엄마|아빠|자장가|행진곡|왈츠|재즈|발라드|트로트|클래식|힙합|댄스|락|록)$/;

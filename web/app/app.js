@@ -12,6 +12,7 @@ import { film } from './film.js';
 import { none, touched, editSong, melodic } from './edit.js';
 import { deck, openButton, GROOVE } from './deck.js';
 import { talk, talkHtml } from './talk.js';
+import { guess, guessLine } from './guess.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const app = new URL('./', import.meta.url).href, base = new URL('../', app).href;
@@ -208,6 +209,7 @@ function tune(id, s, carry) {
   const mount = () => { if (stage.deck) board = deck(stage, stage.deck, bench); const f = stage.querySelector('.talk'); if (f) chat = talk(f, talker); };
   mount();
   /** The visitor's last version of this song, one press away. Notes and instruments the song does not have are left out. */
+  let bringing = false;
   const offerKept = () => {
     stage.querySelector('.kept')?.remove(); resumeHere = null;
     const saved = changes.all()[id], f = stage.querySelector('.talk'); if (!saved || !f) return;
@@ -217,14 +219,14 @@ function tune(id, s, carry) {
       const [value, shift, off, notes, hum, , fx] = saved.is, has = k => s.tracks.some(t => t.instrument === k);
       change.notes.splice(0, Infinity, ...notes.filter(n => s.tracks[n.i])); own = null; hide(mine);
       set({ value: Math.max(+bpm.min, Math.min(+bpm.max, +value || first)), shift: +shift || 0, off: off.filter(has), fx: FX[fx] ? fx : 'none' });
-      hummed = hum; shown(); el.requestSubmit();
+      hummed = hum; shown(); bringing = true; stage.querySelector('.kept').innerHTML = '<p role="status"><b>내가 고친 판</b>을 다시 연주하고 있습니다.</p>'; el.requestSubmit();
     };
     drop.onclick = () => { changes.put(id, null); offerKept(); stage.querySelector('.talk input')?.focus({ preventScroll: true }); };
   };
   const keepChange = is => {
     const [value, shift, off, notes, hum, , fx] = is = JSON.parse(is), [b, k] = JSON.parse(asWritten), bare = JSON.stringify([value, shift, off, notes, hum, null, fx]);
     if (bare === asWritten) return false;
-    const gone = notes.filter(n => n.to === null).length, about = [value !== b && `${paced(s, value / first)} BPM`, shift !== k && `조 ${+shift > 0 ? '+' : ''}${shift}`, off.length && `${off.map(i => NAMES[i] || i).join('·')} 빼기`, notes.length > gone && `옮긴 음 ${notes.length - gone}개`, gone && `지운 음 ${gone}개`, hum && '내 선율', fx !== 'none' && FX[fx][0]].filter(Boolean);
+    const gone = notes.filter(n => n.to === null).length, about = [value !== b && `${paced(s, value / first)} BPM`, shift !== k && keyKo(tuned(s, 1, +shift).key), off.length && `${off.map(i => NAMES[i] || i).join('·')} 빼기`, notes.length > gone && `옮긴 음 ${notes.length - gone}개`, gone && `지운 음 ${gone}개`, hum && '내 선율', fx !== 'none' && FX[fx][0]].filter(Boolean);
     changes.put(id, { at: Date.now(), title: s.title, about, is: JSON.parse(bare) }); return true;
   };
   offerKept(); if (resume === id && resumeHere) setTimeout(resumeHere); resume = null;
@@ -251,8 +253,8 @@ function tune(id, s, carry) {
       else if (laid) audio.currentTime = (s.lead || 0) + Math.max(0, laid.places[0].at / speed - 1.5);       // straight to the hummed tune
       const box = stage.getBoundingClientRect(); if (box.bottom < 200 || box.top > innerHeight - 200) stage.scrollIntoView({ block: 'start' });
       audio.play().catch(() => {});
-    } catch (e) { if (run === tuning) { const lost = notices.play(navigator.onLine, e.offline); talked.failed = !!talked.before; tell(report, lost, () => el.requestSubmit()); say(noticeHtml(lost)); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
-    finally { keep = false; if (performing === run) { performing = 0; go.disabled = false; } }
+    } catch (e) { if (run === tuning) { if (bringing) offerKept(); const lost = notices.play(navigator.onLine, e.offline); talked.failed = !!talked.before; tell(report, lost, () => el.requestSubmit()); say(noticeHtml(lost)); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
+    finally { keep = bringing = false; if (performing === run) { performing = 0; go.disabled = false; } }
   };
 }
 
@@ -490,7 +492,7 @@ function again(s) {
 function greet() {
   const el = $('#again'), all = changes.all(), last = (store.get('songs') || []).find(s => s.title), mine = Object.keys(all)[0]; if (!el) return;
   el.dataset.first ??= el.innerHTML;
-  el.innerHTML = [mine && `<b>내가 고친 노래</b> ${keptLink(mine, all[mine])}`, last && again(last)].filter(Boolean).map(t => `<span>${t}</span>`).join('') || el.dataset.first;
+  el.innerHTML = [mine && `<b>내가 고친 노래</b> ${keptLink(mine, all[mine])}`, last && again(last), guessLine(store.get('guess'), data?.week)].filter(Boolean).map(t => `<span>${t}</span>`).join('') || el.dataset.first;
 }
 const keptLink = (id, c) => `<a href="${base}songs/${esc(id)}/" data-play="${esc(id)}" data-resume>${esc(c.title)} 이어서 듣기</a> <span class="src">${esc(c.about.join(', '))}</span>`;
 function mineList() {
@@ -504,6 +506,10 @@ function mineList() {
   }).join('');
 }
 
+/* ---------- 다음 주 말 맞히기 ---------- */
+const game = guess({ store, changed: greet, latest: () => fetch(base + 'data/artists.json', { cache: 'no-cache' }).then(r => r.json()).then(d => d.week).catch(() => '') });
+document.addEventListener('click', e => { const l = e.target.closest('a[data-guess]'); if (l && game && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) { e.preventDefault(); game.show(l.dataset.guess); } });
+if (game && new URL(location.href).searchParams.get('guess')) game.show(new URL(location.href).searchParams.get('guess'));
 /* ---------- 시작 ---------- */
 async function start() {
   form.onsubmit = async e => {
@@ -561,7 +567,7 @@ async function start() {
     } catch { clearTimeout(slow); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
-    greet();
+    game?.arrived(data); greet();
   };
   greet(); example(); await load(); loaded();
 }
