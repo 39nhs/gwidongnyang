@@ -9,28 +9,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "work" / "raw"
 
-# word shown on the site -> what counts as that word
+# word shown on the site -> what counts as that word. Left out: look-alikes ("아마피아노" is a genre, "국악 베이스의" a background, 제로베이스원 a group) and song titles ("거문고야", "네 박자")
 SOUND = {
  "소리 재료": {
   "바이올린": r"바이올린|violin", "기타": r"(?<![가-힣])기타(?=[가-힣]{0,3}[ ,.리사연톤])(?! (?:등|국내|밴드|음악|추천|아티스트|가수))|일렉트릭 기타|통기타|guitar",
-  "베이스": r"베이스(?!볼)|\bbass\b", "드럼": r"드럼|\bdrum", "피아노": r"피아노|piano", "건반": r"건반|키보드|오르간",
-  "신스": r"신스|신디사이저|synth", "브라스": r"브라스|트럼펫|색소폰|관악", "현악": r"현악|스트링|첼로|오케스트라", "국악기": r"국악기|거문고|가야금|해금|대금|판소리",
+  "베이스": r"(?<!제로)(?<!국악 )(?<!힙합 )베이스(?!볼)|\bbass\b", "드럼": r"드럼|\bdrum", "피아노": r"(?<!아마)(?<!아맘)(?<!아말)피아노|\bpiano", "건반": r"건반|키보드|오르간",
+  "신스": r"신스|신디사이저|synth", "브라스": r"브라스|트럼펫|색소폰|관악", "현악": r"현악|스트링|첼로|오케스트라", "국악기": r"국악기|거문고(?!야)|가야금|해금|대금|판소리",
   "샘플": r"샘플링|샘플을", "808": r"\b808\b"},
  "목소리": {
-  "허스키": r"허스키", "미성": r"미성", "고음": r"고음", "저음": r"저음", "가성": r"가성|팔세토|falsetto", "음색": r"음색|보이스|목소리",
-  "가창력": r"가창력|성량", "화음": r"화음|하모니", "오토튠": r"오토튠|auto-?tune", "랩": r"래핑|랩 스타일|플로우|딜리버리"},
+  "허스키": r"허스키", "미성": r"미성", "고음": r"고음", "저음": r"저음", "가성": r"가성|팔세토|falsetto", "음색": r"음색|(?<!킬링 )보이스|목소리(?! 들리니)",
+  "가창력": r"가창력|성량", "화음": r"화음|하모니", "오토튠": r"오토튠|auto-?tune", "랩": r"래핑|(?<!트)랩 스타일|플로우|딜리버리"},
  "움직임": {
-  "빠르기": r"템포|\bbpm\b|빠르기", "그루브": r"그루브|groov", "리듬": r"리듬|비트감|박자|엇박", "리프": r"리프|\briff", "멜로디": r"멜로디|선율|훅이|훅을"},
+  "빠르기": r"템포|\bbpm\b|빠르기", "그루브": r"그루브|groov", "리듬": r"리듬|비트감|(?<!네 )박자|엇박", "리프": r"리프|\briff", "멜로디": r"멜로디|선율|훅이|훅을"},
  "질감": {
   "청량": r"청량|시원한", "몽환": r"몽환|드리미|dreamy", "사이키델릭": r"사이키델릭|싸이키|싸이델릭|psychedel", "빈티지": r"빈티지|레트로|복고", "거친 소리": r"거친|날것|거칠|로파이|lo-?fi|디스토션",
   "어쿠스틱": r"어쿠스틱|acoustic", "따뜻함": r"따뜻|포근", "강렬함": r"강렬|파워풀|폭발적인? (?:가창|보컬|사운드|고음|에너지|연주|라이브)|폭발력", "서정": r"서정|애절", "경쾌함": r"경쾌|업템포", "웅장함": r"웅장|장대", "미니멀": r"미니멀"},
 }
 RX = {w: re.compile(p, re.I) for g in SOUND.values() for w, p in g.items()}
 GROUP = {w: g for g, ws in SOUND.items() for w in ws}
+VAGUE = {"음색", "멜로디", "리듬", "빠르기", "가창력"}          # name a part of the sound without saying what it is like (the same five as in match.js)
 # A number or a name a player could act on: what a brief for a song needs.
 EXACT = re.compile(r"\d{2,3}\s?bpm|분당 \d+|(?:[A-G][#♭b]?|[가-사]) ?(?:장조|단조|메이저 키|마이너 키)|\d/\d ?박|코드 진행|[IVi]+[-–][IVi]+", re.I)
 CLEAN = re.compile(r"\*\*|__|`|<[^>]+>|\[강조 표시 (?:시작|끝)\]|\(\[[^\]]*\]\([^)]*\)\)|\[\d+(?:, ?\d+)*\]")
+OTHER = re.compile(r"인물|래퍼|.*아티스트|나이지리아|남아공|남아프리카공화국|세네갈|베냉|말리|가나|케냐|미국|영국|인도|파키스탄|브라질|멕시코|콜롬비아|쿠바|푸에르토리코|아르헨티나|스페인|프랑스|독일|일본|한국|캐나다|호주|스웨덴")
 LINK = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+LABEL = re.compile(r"(?:주요 |핵심 |음악적 )?(?:특징|추천|이유|포인트|매력|강점|장점|업적|의의|설명|평가|영향|스타일|음색|보컬|사운드|장르|국적|대표|주목|분위기|소개)[^:：]{0,14}[:：]")
 BULLET = re.compile(r"^\s*(?:[-*•|]|\d+[.)])\s*")
 
 
@@ -50,26 +53,45 @@ def aliases(text, name):
     return {a for a in found if len(a) > 1 and not re.search(r"그룹|가수|밴드|멤버|출신|보컬|피처링", a)} | {name}
 
 
+def also(names, spelled):
+    """The spelling in the other script a visitor may type ("IU" for 아이유, "브루노 마스" for Bruno Mars): the one the answers write most often.
+    A spelling that belongs to several musicians, or is another musician's own name, is left out."""
+    plain = lambda n: re.sub(r"\s*\([^)]*\)", "", n).strip()
+    hangul, latin = re.compile(r"[가-힣][가-힣0-9 .]{1,15}"), re.compile(r"[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 .&'’-]{1,27}")
+    own, pick, most = {plain(n).lower() for n in names.values()}, {}, {}
+    for i in names:                                          # "BTS" stands next to 방탄소년단 far more often than next to one member
+        for k, c in spelled[i].items():
+            most[k.lower()] = max(most.get(k.lower(), (0, i)), (c, i))
+    for i, n in names.items():
+        korean = re.search(r"[가-힣]", plain(n))
+        fits = [(k, c) for k, c in spelled[i].items() if (latin if korean else hangul).fullmatch(k) and k.lower() not in own and (korean or c > 1 and re.search(r"[가-힣]", k)) and most[k.lower()][1] == i and not OTHER.fullmatch(k) and ("&" not in k or "&" in n)]
+        if fits:
+            pick[i] = max(fits, key=lambda kc: kc[1])[0]
+    return pick
+
+
 def mentions(text, names):
     """Is the musician in this text under any spelling ("존 레전드", "John Legend")? Checked in the answers themselves, because one person can have two entries."""
     return any(n in text and re.search(rf"(?<![가-힣a-z0-9]){re.escape(n)}" + ("" if len(n) > 2 else r"(?![가-힣]{2})"), text) for n in {a.lower() for a in names})
 
 
 def blocks(text, names):
-    """(artist id, sentence) pairs; names maps every spelling to its artist: sentences about exactly one artist, and the bullets under a heading that names one."""
-    current = None
+    """(artist id, sentence) pairs; names maps every spelling to its artist: sentences about exactly one artist, and the lines that belong to the line that names one.
+    A line belongs when it stands under a heading, stands further in than the name, or starts with a label ("특징:"). The next item of the same list is about someone else, even when that name is not in GenRank's index."""
+    current, inside = None, 0
     for raw in text.splitlines():
         line = tidy(raw)
         if not line:
             continue
         heading = raw.lstrip().startswith("#") or (len(line) < 45 and not re.search(r"[.!?다요]$", line))
+        depth = len(raw) - len(raw.lstrip())
         if re.search(r"https?://|^출처|^\[?\d+\]? ?\[", line):
             continue
         spelled = [a for a in names if a in line]
         spelled = [a for a in spelled if not any(a != b and a in b for b in spelled)]
         here = list(dict.fromkeys(names[a] for a in spelled))
         if len(here) == 1:
-            current = here[0]
+            current, inside = here[0], -1 if heading and not BULLET.match(raw) else depth
             yield current, line
         elif len(here) > 1:
             current = None
@@ -79,7 +101,7 @@ def blocks(text, names):
                     yield one[0], sentence
         elif heading:
             current = None
-        elif current and (BULLET.match(raw) or raw[:1] in " \t"):
+        elif current and (BULLET.match(raw) or raw[:1] in " \t") and not raw.lstrip().startswith("|") and (depth > inside or LABEL.match(line)):
             yield current, line
 
 
@@ -108,7 +130,7 @@ def derive(week):
     artists, questions, totals = {}, [], Counter()
     said = defaultdict(lambda: defaultdict(set))
     quotes = defaultdict(dict)
-    texts, spelled = defaultdict(list), defaultdict(set)
+    texts, spelled, spellings = defaultdict(list), defaultdict(set), defaultdict(Counter)
     for r in results:
         q = {"slug": r["question"]["slug"], "text": r["question"]["text"], "cat": (r["question"].get("categories") or [""])[0], "named": Counter(), "sound": Counter(), "answers": 0}
         for a in r["responses"]:
@@ -130,6 +152,7 @@ def derive(week):
                 q["named"][e["id"]] += 1
                 known = aliases(text, e["name"])
                 spelled[e["id"]] |= known
+                spellings[e["slug"]].update(known)
                 by_name.update({a: e["id"] for a in known})
             for who, sentence in blocks(text, by_name):
                 totals["sentences"] += 1
@@ -159,7 +182,7 @@ def derive(week):
                 picked.append({"by": m, "text": text, "q": slug, "w": [k for k, rx in RX.items() if rx.search(text)]})
         slugs = sorted({s for by in x["by"].values() for s in by})
         out.append({"slug": x["slug"], "name": x["name"], "by": [len(x["by"].get(m, ())) for m in range(len(order))], "q": slugs,
-                    "words": [[w, sorted(by)] for w, by in words[:10]], "quotes": picked})
+                    "words": [[w, sorted(by)] for w, by in words[:10]], "quotes": picked, "every": quotes[i]})
         if len(x["by"]) == 1:
             m = next(iter(x["by"]))
             if not any(mentions(corpus[o], spelled[i]) for o in corpus if o != m):
@@ -175,8 +198,15 @@ def derive(week):
     totals["noSound"] = sum(not a["words"] for a in out)
     totals["allNoSound"] = sum(all(a["by"]) and not a["words"] for a in out)
     data = {"week": week, "models": [{"id": m["model_id"], "name": m["name"]} for m in models], "groups": {g: list(w) for g, w in SOUND.items()},
-            "totals": dict(totals), "questions": questions, "artists": out}
+            "totals": dict(totals), "questions": questions, "artists": out, "spellings": spellings}
     return data
+
+
+def proof(artist):
+    """The one excerpt that holds the most of the three clear words shown for that week: [who, text, question, the words in it]."""
+    clear = [w for w, _ in artist["words"] if w not in VAGUE][:3]
+    best = max(({"in": [k for k in clear if RX[k].search(artist["every"][w][1])], "q": artist["every"][w]} for w in clear), key=lambda x: len(x["in"]), default=None)
+    return best and [*best["q"], best["in"]]
 
 
 def main():
@@ -219,6 +249,17 @@ def main():
     for s in often:
         if any(i[s]["words"] for i in index[:-1]):
             index[-1][s]["trail"] = [words(i[s]) for i in index[:-1]]
+            index[-1][s]["proof"] = [proof(i[s]) for i in index[:-1]]
+    counted = defaultdict(Counter)
+    for d in every:
+        for s, c in d.pop("spellings").items():
+            counted[s].update(c)
+    names = {a["slug"]: a["name"] for a in data["artists"]}
+    aka = also(names, counted)
+    for a in data["artists"]:
+        a.pop("every")
+        if a["slug"] in aka:
+            a["aka"] = aka[a["slug"]]
     now = {a["slug"] for a in data["artists"]}
     data["gone"] = [a["name"] for a in sorted(last.values(), key=lambda a: -sum(a["by"])) if a["slug"] not in now][:12]
     (ROOT / "data").mkdir(exist_ok=True)

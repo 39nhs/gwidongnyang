@@ -10,11 +10,13 @@ export const notices = {
   api: (code, week) => ({ title: 'GenRank.com에서 새 자료를 받지 못했습니다.', text: `${{ 401: 'API 키가 거절되어', 429: '하루 호출 수를 다 써서', empty: '끝난 측정이 없어' }[code] || (code === 'network' ? 'API가 제때 답하지 않아' : `API가 오류(${code})를 돌려주어`)} ${day(week)} 자료로 보여 드립니다. 노래와 단추는 그대로 쓸 수 있고, 다음 월요일에 다시 받습니다.` }),
   error: { title: '가수 자료를 받지 못했습니다.', text: '노래는 그대로 들을 수 있습니다. AI들이 쓴 말만 빠집니다.', retry: true },       // with a "다시 하기" button
   song: { title: '노래를 받지 못했습니다.', text: '인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.', retry: true },
+  notes: { title: '이 노래의 음표를 받지 못했습니다.', text: '듣는 것은 됩니다. 바꾸려면 인터넷을 확인하고 다시 눌러 주세요.', retry: true },
+  wait: { text: '노래의 음표를 받고 있습니다. 잠시 뒤 다시 눌러 주세요.' },
   blank: { title: '아직 비어 있습니다.', text: '어떤 노래를 원하는지 적거나 레퍼런스를 하나 넣어 주세요.' },
   hum: { title: '선율을 읽지 못했습니다.', text: '조용한 곳에서 마이크 가까이, “따따따”처럼 음마다 끊어 불러 주세요.', retry: true },
   own: { title: '소리를 악기로 만들지 못했습니다.', text: '소리가 너무 작거나 짧습니다. 마이크 가까이에서 “아” 하고 1초쯤 내거나, 한 번 세게 두드려 주세요.', retry: true },
   photo: { title: '이 사진은 읽지 못했습니다.', text: 'jpg, png, webp 사진으로 다시 골라 주세요.' },
   film: { title: '영상을 끝까지 담지 못했습니다.', text: '다른 화면으로 넘어가면 끊깁니다. 이 화면을 켜 둔 채 다시 눌러 주세요.', retry: true },
-  play: online => online ? { title: '다시 연주하지 못했습니다.', text: '이 기기의 메모리가 모자랄 수 있습니다. 위의 원래 연주는 그대로 들립니다.', retry: true } : { title: '인터넷이 끊겼습니다.', text: '연결한 뒤 다시 눌러 주세요.', retry: true },
+  play: (online, lost) => online && lost ? { title: '다시 연주하지 못했습니다.', text: '악기 소리를 다 받지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.', retry: true } : online ? { title: '다시 연주하지 못했습니다.', text: '이 기기의 메모리가 모자랄 수 있습니다. 위의 원래 연주는 그대로 들립니다.', retry: true } : { title: '인터넷이 끊겼습니다.', text: '연결한 뒤 다시 눌러 주세요.', retry: true },
 };
 export const noticeHtml = n => `<p role="status">${n.title ? `<b>${n.title}</b> ` : ''}${n.text}</p>${n.retry ? '<button type="button">다시 하기</button>' : ''}`;

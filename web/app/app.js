@@ -1,6 +1,6 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, madeFor, songFor, rare, MOODS, STARS } from './match.js';
+import { choose, named, stranger, madeFor, songFor, rare, MOODS, STARS } from './match.js';
 import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
@@ -34,7 +34,7 @@ let volume = 1;       // kept from song to song
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { src: s.src, preload: 'metadata' });
   const used = [...new Set(s.tracks.map(t => t.instrument))], lead = s.lead || 0;       // the spoken credit and the pause in front of the song
-  where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds)}</span></p>
+  where.innerHTML = `<h3>${esc(s.title)}</h3><p class="facts"><span>${tempo(s)} BPM</span><span>${esc(keyKo(s.key))}</span><span>${beats(s)}</span><span>${clock(s.seconds + lead)}</span></p>
 <div class="disc"><canvas role="img" aria-label="이 노래의 음표로 그린 음반. 누르면 그 자리부터 들립니다"></canvas>${ARM}<button type="button" class="spin" aria-label="듣기"></button></div><div class="told"><p class="part"></p><div class="playbar"><output>0:00</output><input type="range" class="seek" min="0" step="1" value="0" aria-label="들을 자리"><output></output><input type="range" class="loud" min="0" max="1" step=".05" value="1" aria-label="소리 크기"></div><div class="deck">${s.fixed ? '' : openButton}</div>${s.fixed ? '' : talkHtml()}<ul class="keys">${used.map(i => `<li><i style="background:${COLORS[i]}"></i>${NAMES[i] || esc(i)}</li>`).join('')}</ul><p class="groove">${GROOVE}</p>${s.greeting ? `<p class="greeting"><b>노래 앞에서 합성 목소리(VOICEVOX 시코쿠 메탄)가 밝히는 말</b> ${esc(s.greeting)}</p>` : ''}</div>`;
   where.append(audio);
   const disc = where.querySelector('.disc'), canvas = disc.querySelector('canvas'), arm = disc.querySelector('.arm'), spin = disc.querySelector('.spin'), part = where.querySelector('.part');
@@ -56,11 +56,11 @@ export function player(where, s) {
     where.deck.moving?.();
     cancelAnimationFrame(frame); if (!audio.paused && audio.isConnected) frame = requestAnimationFrame(move);       // one loop, however often it is started
   };
-  spin.onclick = e => { e.stopPropagation(); audio.paused ? audio.play() : audio.pause(); };
+  spin.onclick = e => { e.stopPropagation(); audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
   disc.onclick = e => {
     const box = disc.getBoundingClientRect(), x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2, turn = (Math.atan2(x, -y) / 2 / Math.PI + 1 + (still ? 0 : spent())) % 1;
     if (Math.hypot(x, y) > box.width / 2) return;
-    audio.currentTime = lead + turn * s.seconds; audio.play();
+    audio.currentTime = lead + turn * s.seconds; audio.play().catch(() => {});
   };
   where.deck = { audio, disc, now: () => spent() * s.seconds, go: t => { audio.currentTime = lead + t; }, moving: null };
   audio.onplay = () => { $$('audio').forEach(a => a !== audio && a.pause()); move(); };
@@ -94,6 +94,7 @@ async function tone(id, s, i, key) {
     src.connect(gain).connect(box.destination); src.start(); src.stop(box.currentTime + 1);
   } catch { /* no sound device, or offline: the note still moves */ }
 }
+let unheard = null;        // takes the measured tempo and key off the dials again
 let gathered = null;       // the artists' words, on a song's own page
 let tuning = 0, made = [], hummed = null, own = null, effect = 'none';       // the visitor's tune, sound and effect go into whichever song is on
 /** The dials under the player start from the song itself, or from what was heard in the visitor's own song. */
@@ -101,12 +102,16 @@ function tune(id, s, carry) {
   const el = $('#tune'); if (!el) return;
   const stage = $('#player') || el.previousElementSibling; ++tuning;
   el.hidden = false; el.innerHTML = tuneHtml(s); picture(id, s);
+  if (recorder?.state === 'recording' && !recorder.by.isConnected) recorder.stop();      // its button went with the last song: the microphone goes off too
   const bpm = $('#tune-bpm'), key = $('#tune-key'), report = $('#tune-note'), first = pulse(s), lead = leadOf(s), change = none(), view = { open: !!carry?.open, i: lead, pick: null };
   const now = () => { $('#tune-now').textContent = `${paced(s, bpm.value / first)} BPM`; };
   if (heard?.ok) {
     const fit = fitTo(heard, s);
+    const why = $('#tune-why'), was = why.innerHTML;
     bpm.value = Math.round(first * fit.speed); key.value = fit.shift; now();
-    $('#tune-why').innerHTML = whyHtml(heard, s, fit, artist); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주';
+    const set = [bpm.value, key.value];
+    unheard = () => { if (!why.isConnected) return; why.innerHTML = was; if (!played.laid && played.speed === 1 && !played.shift && set[0] === bpm.value && set[1] === key.value) { bpm.value = first; key.value = 0; now(); } shown(); board?.fresh(); };
+    why.innerHTML = whyHtml(heard, s, fit, artist); $('#tune-go').textContent = '내 노래에 맞춰 다시 연주';
   }
   bpm.oninput = () => { now(); board?.fresh(); }; key.onchange = () => board?.fresh();
   const words = $('#hum-note'), sing = notes => { hummed = notes; heardAgain(); shown(); el.requestSubmit(); };
@@ -119,9 +124,9 @@ function tune(id, s, carry) {
     if (stay) { audio.currentTime = (s.lead || 0) + Math.max(0, from - 1); audio.play().catch(() => {}); }
   };
   const shown = () => {
-    if (!hummed) return hide(words);
+    if (!hummed) { $('#tune-go').textContent = heard?.ok ? '내 노래에 맞춰 다시 연주' : '이대로 다시 연주'; return hide(words); }
     note(words, `<p role="status"><b>읽은 음 ${hummed.length}개</b> ${sung(hummed).join(' ')}</p><button type="button" class="plain">선율 빼기</button>`, 'busy');
-    words.querySelector('button').onclick = () => { hummed = null; hide(words); undo(); };
+    words.querySelector('button').onclick = () => { hummed = null; shown(); undo(); };
     $('#tune-go').textContent = heard?.ok ? '내 선율과 내 노래에 맞춰 다시 연주' : '내 선율로 다시 연주';
   };
   const hear = async (blob, again) => {
@@ -157,7 +162,7 @@ function tune(id, s, carry) {
   owned();
   /* 수정하기: the record on top opens into the same song's notes (deck.js); the dials below and the ones there are the same dials */
   const sign = () => JSON.stringify([bpm.value, key.value, [...change.off], change.notes, hummed, own && 1, effect]), dial = (el, to) => { el.value = to; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); };
-  let board = null, played = { speed: 1, shift: 0, laid: null }, last = JSON.stringify([String(first), '0', [], [], null, null, 'none']), told = null, keep = false, chat = null, talked = carry?.talked || {}, performing = 0;
+  let board = null, played = { speed: 1, shift: 0, laid: null }, asWritten = JSON.stringify([String(first), '0', [], [], null, null, 'none']), last = asWritten, told = null, keep = false, chat = null, talked = carry?.talked || {}, performing = 0;
   const say = html => { told = html; if (html) chat?.busy(html); const el = stage.querySelector('.deck-note'); if (el && view.open) el.innerHTML = html || ''; };
   const speedNow = () => +bpm.value === first ? 1 : bpm.value / first;
   const bench = {
@@ -186,6 +191,7 @@ function tune(id, s, carry) {
   };
   const talker = {
     s, state: talked, people, not: artist?.name || s.reference, back: () => { talked = { mine: true, asked: { line: '', steps: ['원래 연주로'] } }; plainSong(true); }, hum: bench.hum,
+    plain: () => sign() === asWritten && last === asWritten,
     edited: () => change.notes.length > 0 || !!hummed || !!own,       // work of the visitor's own that going back would throw away
     now: () => ({ value: +bpm.value, min: +bpm.min, max: +bpm.max, first, shift: +key.value, off: change.off, fx: effect, sung: hummed ? s.tracks[lead].instrument : null }),
     other: k => { const star = { cellos: 'cello', 'guitar-clean': 'guitar', 'guitar-steel': 'guitar' }[k] || k, song = STARS[star] && songFor(s.case?.mood, star, ready); return song && song.star === star && song.id !== id ? { id: song.id, title: song.title, star: STARS[star], href: `${base}songs/${song.id}/` } : null; },
@@ -215,12 +221,12 @@ function tune(id, s, carry) {
       const audio = player(stage, { ...t, src: made[0] }); picture(id, t); mount();
       if (was) stage.querySelector(was.id ? `#${was.id}` : spoken ? '.talk-say button' : '.spin')?.focus({ preventScroll: true });       // the pressed button was drawn anew
       report.querySelector('[data-back]').onclick = plainSong;
-      for (const b of report.querySelectorAll('[data-at]')) b.onclick = () => { audio.currentTime = (s.lead || 0) + +b.dataset.at; audio.play(); };
+      for (const b of report.querySelectorAll('[data-at]')) b.onclick = () => { audio.currentTime = (s.lead || 0) + +b.dataset.at; audio.play().catch(() => {}); };
       if (stay) audio.currentTime = (s.lead || 0) + Math.max(0, from / speed - 1);       // changed at the record: on from where the needle was
       else if (laid) audio.currentTime = (s.lead || 0) + Math.max(0, laid.places[0].at / speed - 1.5);       // straight to the hummed tune
       const box = stage.getBoundingClientRect(); if (box.bottom < 200 || box.top > innerHeight - 200) stage.scrollIntoView({ block: 'start' });
       audio.play().catch(() => {});
-    } catch { if (run === tuning) { talked.failed = !!talked.before; tell(report, notices.play(navigator.onLine), () => el.requestSubmit()); say(noticeHtml(notices.play(navigator.onLine))); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
+    } catch (e) { if (run === tuning) { const lost = notices.play(navigator.onLine, e.offline); talked.failed = !!talked.before; tell(report, lost, () => el.requestSubmit()); say(noticeHtml(lost)); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
     finally { keep = false; if (performing === run) { performing = 0; go.disabled = false; } }
   };
 }
@@ -271,7 +277,7 @@ function showHeard(what = '레퍼런스') {
   el.hidden = !heard;
   if (!heard) return;
   el.innerHTML = `<p><b>${esc(what)}에서 잰 값</b> <button type="button" class="plain">빼기</button></p><dl><div><dt>빠르기</dt><dd>${Math.round(heard.bpm)} BPM${heard.bpmSure < .2 ? '<small>확신 낮음</small>' : ''}</dd></div><div><dt>조</dt><dd>${esc(keyKo(heard.key))}${heard.keySure < .1 ? '<small>확신 낮음</small>' : ''}</dd></div><div><dt>박자</dt><dd>${heard.meter}박</dd></div><div><dt>크기</dt><dd>${shape(heard.energy)}</dd></div></dl>`;
-  el.querySelector('button').onclick = () => { heard = null; showHeard(); draft(); };
+  el.querySelector('button').onclick = () => { heard = null; showHeard(); draft(); unheard?.(); unheard = null; };
 }
 let recorder;
 /** Records up to so many seconds; the same button stops it. */
@@ -279,11 +285,11 @@ async function record(button, seconds, say, at, done) {
   if (recorder?.state === 'recording') return recorder.stop();
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) {
-    return sorry(at, e.name === 'NotAllowedError' ? '마이크가 꺼져 있습니다.' : '쓸 수 있는 마이크가 없습니다.', '브라우저 설정에서 마이크를 켜거나, 노래 파일이나 곡 이름을 넣어 주세요.');
+    return sorry(at, e.name === 'NotAllowedError' ? '마이크가 꺼져 있습니다.' : '쓸 수 있는 마이크가 없습니다.', button.id === 'listen' ? '브라우저 설정에서 마이크를 켜거나, 노래 파일이나 곡 이름을 넣어 주세요.' : '브라우저 설정에서 마이크를 켜거나, 옆의 단추로 소리 파일을 넣어 주세요.');
   }
   $$('audio').forEach(a => a.pause());
   const parts = [], was = button.textContent;
-  recorder = new MediaRecorder(stream);
+  recorder = new MediaRecorder(stream); recorder.by = button;
   recorder.ondataavailable = e => parts.push(e.data);
   let left = seconds;
   const tick = () => { note(at, `<p role="status"><b>${say(left)}</b></p><div class="meter"><i style="width:${(seconds - left) / seconds * 100}%"></i></div>`, 'busy'); if (left-- <= 0) recorder.stop(); };
@@ -298,7 +304,7 @@ function listen() {
 
 /* ---------- 주문 ---------- */
 /** What is being asked for: the pressed buttons, or the line, or the example the page shows. */
-let pressed = '';
+let pressed = '', pending = null;      // pending: a button pressed before the list of songs was here
 const order = () => orderText({ wish: pressed || $('#wish').value.trim() || (heard ? '' : $('#wish').dataset.example || ''), reference: $('#reference').value.trim(), heard, artist, week: data?.week });
 /** The order sheet further down the page follows the same words. */
 function writeOrder() { if ($('#order')) $('#order').textContent = order(); }
@@ -316,7 +322,7 @@ const draft = () => { pressed = ''; writeOrder(); if (!form.dataset.artist) stor
 function setReference(name) {
   const plain = s => s.toLowerCase().replace(/\s*\([^)]*\)/g, '').trim(), want = plain(name);
   const parts = [want, ...name.split(/\s[-–—:/]\s|의 |,/).map(plain)];
-  const hit = want && data?.artists.find(a => parts.includes(plain(a.name)) || a.name.toLowerCase() === want);
+  const hit = want && data?.artists.find(a => parts.includes(plain(a.name)) || a.name.toLowerCase() === want || a.aka?.toLowerCase() === want);
   artist = hit || (want && !/\s[-–—:/]\s|의 /.test(name) ? { name: name.trim() } : null);
   if (data && $('#said')) $('#said').innerHTML = saidHtml(artist, data, !!form.dataset.artist);
   draft();
@@ -378,7 +384,7 @@ async function follow(id) {
 function answer(body) {
   pressed = '';
   const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made: madeFor(artist, ready) });
-  offer(choice.mood.key, choice.star.key, { choice }, body);
+  offer(choice.mood.key, choice.star.key, { choice, lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
 }
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
@@ -406,13 +412,22 @@ function swaps(s) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mood], [data-star]');
-  if (!b || !ready.length) return;
+  if (!b) return;
+  if (!ready.length) { pending = b; return; }
   const { mood, star } = { ...on, ...b.dataset };
   pressed = `${MOODS[mood]}, 주인공 악기는 ${STARS[star]}.`;
   offer(mood, star, { why: `<p>누른 단추: <b>${MOODS[mood]}</b>, <b>${STARS[star]}</b></p>` });
 });
+/** The song's notes did not arrive: the plain player still plays, and the rest can be asked for again. */
+function missing(el, again) {
+  let at = el.querySelector('.note'); if (!at) { at = document.createElement('div'); el.append(at); }
+  tell(at, notices.notes, () => { at.remove(); again(); });
+}
 let early = false;          // "말하기" pressed on the first HTML, before the song behind it was here
-addEventListener('submit', e => { if (!e.target.matches?.('.talk')) return; e.preventDefault(); early ||= !e.target.onsubmit; }, true);
+addEventListener('submit', e => {
+  if (e.target.matches?.('.talk')) { e.preventDefault(); early ||= !e.target.onsubmit; }
+  else if (e.target.matches?.('#tune, #film') && !e.target.onsubmit) { e.preventDefault(); const at = e.target.querySelector('#tune-note, #film-note'); if (at) note(at, noticeHtml(notices.wait), 'busy'); }
+}, true);
 /** The example in the first HTML becomes a real player before anyone orders. It does not start by itself. */
 async function example() {
   const s = home && ready.find(x => x.id === work.dataset.example), idle = () => !live && !playing && !$('#now').classList.contains('got');
@@ -421,7 +436,7 @@ async function example() {
   try {
     const song = await (await fetch(`${base}songs/${s.id}/song.json`)).json();
     if (idle()) { const typed = $('#talk')?.value; player($('#player'), { ...song, src: `${base}songs/${s.id}/${song.audio}` }); tune(s.id, song, { talked: { typed } }); if (early && typed) $('.talk').requestSubmit(); }
-  } catch { /* the plain player from the first HTML stays */ }
+  } catch { if (idle()) missing($('#player'), example); }      // the plain player from the first HTML stays
 }
 let playing, loaded;
 const arrived = new Promise(done => { loaded = done; });      // the artists' words are here, or are not coming
@@ -449,7 +464,6 @@ function again(s) {
 function mineList() {
   const all = (store.get('songs') || []).filter(s => s.title), el = $('#mine');
   el.hidden = !all.length;
-  if ($('#again') && all[0]) { $('#again').hidden = false; $('#again').innerHTML = again(all[0]); }
   el.innerHTML = `<h2>내가 받은 노래</h2><ul class="lines" id="mine-list"></ul>`;
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
@@ -494,7 +508,7 @@ async function start() {
   if (saved) { $('#wish').value = saved.wish || ''; $('#reference').value = saved.reference || ''; heard = saved.heard; showHeard(); }
   const first = home && ready.find(x => x.id === work.dataset.example);
   if (first) swaps(first);                         // the buttons know which song is on before the artist data arrives
-  open();
+  open(); if (pending && ready.length) pending.click(); pending = null;
   if (home) buttons();
   const load = async () => {
     hide($('#data-note'));
@@ -514,6 +528,8 @@ async function start() {
     } catch { clearTimeout(slow); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
+    const last = (store.get('songs') || []).find(s => s.title);
+    if ($('#again') && last) { $('#again').hidden = false; $('#again').innerHTML = again(last); }
   };
   example(); await load(); loaded();
 }
@@ -551,4 +567,8 @@ function buttons() {
 }
 if (form) start();
 /* 만든 노래: 만들어 둔 음표 그림과 소리 */
-for (const el of $$('[data-song]')) fetch(`${base}songs/${el.dataset.song}/song.json`).then(r => r.ok ? r.json() : Promise.reject()).then(s => { player(el, { ...s, src: `${base}songs/${el.dataset.song}/${s.audio}` }); tune(el.dataset.song, s); }).catch(() => {});
+for (const el of $$('[data-song]')) (function load() {
+  fetch(`${base}songs/${el.dataset.song}/song.json`).then(r => r.ok ? r.json() : Promise.reject())
+    .then(s => { const typed = el.querySelector('#talk')?.value; player(el, { ...s, src: `${base}songs/${el.dataset.song}/${s.audio}` }); tune(el.dataset.song, s, { talked: { typed } }); if (early && typed) el.querySelector('.talk').requestSubmit(); })
+    .catch(() => missing(el, load));
+})();

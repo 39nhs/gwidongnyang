@@ -51,8 +51,12 @@ let turn = 0, stop = null;       // one performance at a time: a newer request r
  *  The spoken credit at the front of the finished song (who wrote it, which CC BY instruments) goes in front of this one too. */
 export async function perform({ base, app, id, song, lead, speed, shift, hum, own, fx, change, only, onStep }) {
   const my = ++turn, late = () => { if (my !== turn) throw new Error('replaced'); }; stop?.(); stop = null;
-  const get = async (path, as) => { const r = await fetch(base + path); late(); if (!r.ok) throw new Error(`${path} (${r.status})`); return r[as](); };
-  onStep('악보와 녹음 악기를 받는 중', .02);
+  let dead = false; const step = (...a) => { if (!dead) onStep(...a); };                 // one file failed: the others still arriving must not write over the notice
+  const get = async (path, as) => {
+    try { const r = await fetch(base + path); if (!r.ok) throw new Error(`${path} (${r.status})`); const body = await r[as](); late(); return body; }
+    catch (e) { dead = true; if (e.message !== 'replaced') e.offline = true; throw e; }
+  };
+  step('악보와 녹음 악기를 받는 중', .02);
   let [score, mid] = await Promise.all([get(`songs/${id}/play.json`, 'json'), get(`songs/${id}/song.mid`, 'arrayBuffer')]), ears = new OfflineAudioContext(1, 1, 44100);
   const laid = hum && lay(hum, score, song, mid);
   if (hum && !laid) throw new Error('no place');
@@ -62,13 +66,14 @@ export async function perform({ base, app, id, song, lead, speed, shift, hum, ow
   if (only) score = cutScore(score, ...only);                                                                        // a few bars, to hear a change at once
   const wanted = new Set(score.parts.flatMap((p, i) => p.notes.length || mine0.has(i) ? p.zones.map(z => z[0]) : []));
   const spoken = !only && lead && get(`songs/${id}/song.mp3`, 'arrayBuffer').then(b => ears.decodeAudioData(b)).then(a => [0, a.numberOfChannels - 1].map(c => a.getChannelData(c).slice(0, Math.round(lead * 44100))));
+  if (spoken) spoken.catch(() => {});                                                       // reported where it is awaited, below
   let got = 0;
   const sounds = await Promise.all(score.sounds.map(async (f, k) => {
     if (!wanted.has(k)) return new Float32Array(1);
     const wave = await ears.decodeAudioData(await get(`instruments/${f}`, 'arrayBuffer')), one = wave.getChannelData(0).slice();
     for (let c = 1; c < wave.numberOfChannels; c++) { const more = wave.getChannelData(c); for (let i = 0; i < one.length; i++) one[i] += more[i]; }
     if (wave.numberOfChannels > 1) for (let i = 0; i < one.length; i++) one[i] /= wave.numberOfChannels;
-    onStep('악보와 녹음 악기를 받는 중', .3 * ++got / wanted.size);
+    step('악보와 녹음 악기를 받는 중', .3 * ++got / wanted.size);
     return one;
   }));
   const intro = spoken ? await spoken : [new Float32Array(0), new Float32Array(0)];

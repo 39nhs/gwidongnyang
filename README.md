@@ -37,19 +37,21 @@ node scripts/build-site.mjs  # Node 22. site/ 폴더가 배포하는 사이트
 
 ## 여기서 처음 알게 된 것: AI가 말하는 태연의 소리는 매주 바뀝니다
 
-AI 여섯 곳에 똑같은 음악 질문 61개를 물은 세 주의 답을 견줬습니다. 세 주 모두 소리말을 들은 음악가 114명 가운데 **내내 같은 말을 들은 사람은 6명**(에픽하이, 황병기, 안숙선, 로버트 존슨, The Rolling Stones, Nusrat Fateh Ali Khan)뿐이고, 나온 말의 47%는 다음 주에 사라졌습니다. 그래서 같은 이름을 적어도 주마다 다른 노래가 나옵니다.
+GenRank가 AI 여섯 곳에 똑같은 음악 질문 61개를 물은 세 주의 답을 견줬습니다. 세 주 모두 소리말을 들은 음악가 111명 가운데 **내내 같은 말을 들은 사람은 9명**(빈지노, 에픽하이, 황병기, 안숙선, 마일스 데이비스, 로버트 존슨, 자키르 후세인, The Rolling Stones, Nusrat Fateh Ali Khan)뿐이고, 나온 말의 45%는 다음 주에 사라졌습니다. 그래서 같은 이름을 적어도 주마다 다른 노래가 나옵니다.
 
 | 똑같이 적은 말 | 12월 6일 주 | 12월 13일 주 | 12월 20일 주 |
 |---|---|---|---|
 | "[태연](https://www.genrank.com/ko-kr/e/태연)처럼" | 고음, 청량 → 토요일 아침 장바구니 | 서정, 고음, 강렬함 → 유리문 안쪽 | 강렬함 → 천둥새가 건너는 밤 |
-| "[송가인](https://www.genrank.com/ko-kr/e/송가인)처럼" | 강렬함 → 지붕 위의 발소리 | 국악기, 청량 → 빨랫줄 아래 춤판 | 강렬함, 베이스, 고음 → 웅덩이마다 하늘 |
 | "[박정현](https://www.genrank.com/ko-kr/e/박정현)처럼" | 고음, 강렬함 → 천둥새가 건너는 밤 | 그루브 → 냉장고 불빛 | 고음, 청량 → 토요일 아침 장바구니 |
+| "[에일리](https://www.genrank.com/ko-kr/e/에일리)처럼" | 고음, 강렬함, 허스키 → 유리문 안쪽 | 고음, 청량 → 토요일 아침 장바구니 | 고음, 강렬함 → 천둥새가 건너는 밤 |
 
-한 AI에 한 번 물어서는 알 수 없고, 여러 AI의 답을 매주 같은 질문으로 쌓은 GenRank 자료가 있어야 셀 수 있습니다([derive.py](scripts/derive.py)의 `steady`). AI 세 곳 이상이 부른 음악가만 셌습니다. AI의 답은 물을 때마다 달라질 수 있어, 그 가수의 소리가 바뀌었다는 뜻은 아닙니다. 모두가 매주 다른 노래로 가지는 않습니다: 세 주 모두 또렷한 말을 들은 89명 가운데 42명의 노래가 바뀌었습니다.
+주마다 그 말이 나온 AI의 문장과 질문 링크는 첫 화면의 "매주 바뀌는 소리"에 함께 있습니다.
+
+한 AI에 한 번 물어서는 알 수 없고, 여러 AI의 답을 매주 같은 질문으로 쌓은 GenRank 자료가 있어야 셀 수 있습니다([derive.py](scripts/derive.py)의 `steady`). AI 세 곳 이상이 부른 음악가만 셌습니다. AI의 답은 물을 때마다 달라질 수 있어, 그 가수의 소리가 바뀌었다는 뜻은 아닙니다. 모두가 매주 다른 노래로 가지는 않습니다: 세 주 모두 또렷한 말을 들은 78명 가운데 33명의 노래가 바뀌었습니다.
 
 ### 이번 주에는 태연과 Mariah Carey가 똑같습니다
 
-2026년 12월 20일 주의 답 366편에서 소리를 설명한 낱말만 모으면, [태연](https://www.genrank.com/ko-kr/e/태연)과 [Mariah Carey](https://www.genrank.com/ko-kr/e/Mariah%20Carey)는 둘 다 "가창력, 강렬함"입니다. 원문도 "폭발적인 가창력"으로 같습니다. 소리말을 두 가지 이상 들은 음악가 173명 가운데 **68명에게 낱말까지 똑같은 다른 음악가가 있습니다**([26묶음 모두 보기](https://39nhs.github.io/gwidongnyang/same/)).
+2026년 12월 20일 주의 답 366편에서 소리를 설명한 낱말만 모으면, [태연](https://www.genrank.com/ko-kr/e/태연)과 [Mariah Carey](https://www.genrank.com/ko-kr/e/mariah-carey-2)는 둘 다 "가창력, 강렬함"입니다. 원문도 "폭발적인 가창력"으로 같습니다. 소리말을 두 가지 이상 들은 음악가 167명 가운데 **63명에게 낱말까지 똑같은 다른 음악가가 있습니다**([23묶음 모두 보기](https://39nhs.github.io/gwidongnyang/same/)).
 
 | 이 둘이 | 똑같이 들은 말 |
 |---|---|
@@ -148,7 +150,7 @@ g.arc(c, c, r, at(a), Math.max(at(a) + unit * 1.3 / r, at(b) - .004)); g.stroke(
 | 태연을 좋아하면 | [벤](https://www.genrank.com/ko-kr/e/벤) | 강렬함 | "벤: 폭발적인 고음과 애절한 감성으로 《또 오해영》의 '꿈처럼', 《호텔 델루나》의 '내 목소리 들리니' 등을 불렀습니다." ([질문](https://www.genrank.com/ko-kr/q/music-ballad-best-general-3)) | Gemini 3.5 Flash-Lite |
 | 데이식스를 좋아하면 | [킥플립](https://www.genrank.com/ko-kr/e/킥플립) | 청량 | "킥플립은 JYP 엔터테인먼트의 신인 보이그룹으로, 활기차고 청량한 소년 콘셉트를 가지고 있습니다." ([질문](https://www.genrank.com/ko-kr/q/music-kpop-best-general-6)) | Naver AI Briefing |
 
-세는 방법: 답 366편의 원문에서 한글과 영문 표기를 모두 찾아, 다른 AI의 답에 한 번이라도 나온 이름은 뺐습니다([derive.py](scripts/derive.py)의 `mentions()`). GenRank의 이름표로는 445명이 한 곳에만 있지만, 그중 57명은 다른 AI의 글에도 이름이 나와서 뺐습니다. 답에 적히지 않은 표기까지는 찾지 못합니다. 인기나 품질 순위가 아닙니다. [소리말이 붙은 77명 보기](https://39nhs.github.io/gwidongnyang/only/)
+세는 방법: 답 366편의 원문에서 한글과 영문 표기를 모두 찾아, 다른 AI의 답에 한 번이라도 나온 이름은 뺐습니다([derive.py](scripts/derive.py)의 `mentions()`). GenRank의 이름표로는 445명이 한 곳에만 있지만, 그중 57명은 다른 AI의 글에도 이름이 나와서 뺐습니다. 답에 적히지 않은 표기까지는 찾지 못합니다. 인기나 품질 순위가 아닙니다. [소리말이 붙은 75명 보기](https://39nhs.github.io/gwidongnyang/only/)
 
 같은 주에 가장 많이 불린 방탄소년단은 46번 나왔지만 소리를 설명한 말은 0번이었고, 4주치 답 1,580편에 "BPM"은 0번이었습니다. 그래서 귀동냥은 이름으로 짐작하지 않고 노래의 소리를 직접 잽니다([AI가 빠뜨린 것](https://39nhs.github.io/gwidongnyang/missing/)).
 
@@ -165,17 +167,17 @@ AI의 음악 추천 답 1,580편에 "BPM"은 0번 나옵니다. 그래서 말은
 
 ## 월요일마다 다시 올 이유
 
-첫 화면의 "이번 주에 새로 붙은 말과 어울리는 노래"는 지난주에 없던 말만 모읍니다. 12월 20일 주에 새 말이 붙은 125명 가운데 74명은 그 앞주 목록에 없던 이름입니다. 지난 주들의 목록은 [이번 주](https://39nhs.github.io/gwidongnyang/week/) 쪽에 함께 있습니다.
+첫 화면의 "이번 주에 새로 붙은 말과 어울리는 노래"는 지난주에 없던 말만 모읍니다. 12월 20일 주에 새 말이 붙은 118명 가운데 71명은 그 앞주 목록에 없던 이름입니다. 지난 주들의 목록은 [이번 주](https://39nhs.github.io/gwidongnyang/week/) 쪽에 함께 있습니다.
 
 | 주 | 새 말이 붙은 음악가 | 목록 맨 위 |
 |---|---|---|
-| 12월 20일 | 125명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “웅장함”, [스트레이 키즈](https://www.genrank.com/ko-kr/e/스트레이%20키즈) “강렬함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “강렬함” |
-| 12월 13일 | 131명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “따뜻함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “국악기”, [리센느](https://www.genrank.com/ko-kr/e/리센느) “몽환” |
-| 12월 6일 | 117명 | [빈지노](https://www.genrank.com/ko-kr/e/빈지노) “거친 소리”, [성시경](https://www.genrank.com/ko-kr/e/성시경) “서정”, [태연](https://www.genrank.com/ko-kr/e/태연) “청량” |
+| 12월 20일 | 118명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “웅장함”, [스트레이 키즈](https://www.genrank.com/ko-kr/e/스트레이-키즈) “강렬함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “강렬함” |
+| 12월 13일 | 127명 | [임영웅](https://www.genrank.com/ko-kr/e/임영웅) “따뜻함”, [송가인](https://www.genrank.com/ko-kr/e/송가인) “청량”, [리센느](https://www.genrank.com/ko-kr/e/리센느) “몽환” |
+| 12월 6일 | 112명 | [성시경](https://www.genrank.com/ko-kr/e/성시경) “서정”, [태연](https://www.genrank.com/ko-kr/e/태연) “청량”, [이센스](https://www.genrank.com/ko-kr/e/이센스) “거친 소리” |
 
 - 가수를 적으면 결과 옆에 그 가수가 지난 세 주 동안 들은 말이 주별로 나옵니다.
 - 받은 노래는 방문자의 기기에 남습니다. 다시 오면 그 노래와, 그 뮤지션에게 새로 붙은 말을 첫 화면에서 알려 줍니다. "월요일 알림을 달력에 넣기"도 있습니다.
-- **갱신은 GitHub에서 돕니다.** [site.yml](.github/workflows/site.yml)의 `schedule: [{ cron: "30 1 * * 1" }]`이 월요일 오전 10시 30분(한국 시간)에 API를 부르고, 자료를 저장하고, 모든 쪽을 다시 만들어 배포합니다. 같은 작업을 12월 23일에 손으로 한 번 돌려 API 호출부터 배포까지 성공했습니다([그 실행 기록](https://github.com/39nhs/gwidongnyang/actions/runs/51137160430)). 예약된 첫 실행은 12월 28일입니다.
+- **갱신은 GitHub에서 돕니다.** [site.yml](.github/workflows/site.yml)의 `schedule: [{ cron: "30 1 * * 1" }]`이 월요일 오전 10시 30분(한국 시간)에 API를 부르고, 자료를 저장하고, 모든 쪽을 다시 만들어 배포합니다. 같은 작업을 12월 23일에 손으로 한 번 돌려 API 호출부터 배포까지 성공했습니다([그 실행 기록](https://github.com/39nhs/gwidongnyang/actions/runs/51137160430)). 이미 받아 둔 주와 자료가 같아 그때는 새 커밋이 남지 않았습니다. 예약된 첫 실행은 12월 28일입니다.
 
 ## 자료 옆마다 달린 GenRank 링크와 따로 열리는 주소
 
@@ -188,7 +190,7 @@ AI의 음악 추천 답 1,580편에 "BPM"은 0번 나옵니다. 그래서 말은
 | [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) | [카테고리 content-music-trot](https://www.genrank.com/ko-kr/c/content-music-trot) | AI가 말한 트로트의 소리, 2026년 12월 20일 주: 귀동냥 | og/c-trot.png |
 | [/q/music-rock-best-general-2/](https://39nhs.github.io/gwidongnyang/q/music-rock-best-general-2/) | [질문 music-rock-best-general-2](https://www.genrank.com/ko-kr/q/music-rock-best-general-2) | 요즘 뜨는 국내 밴드 추천해 줘 AI가 답한 소리와 새 노래: 귀동냥 | og/q-music-rock-best-general-2.png |
 | [/week/](https://39nhs.github.io/gwidongnyang/week/) | 이름마다 브랜드 쪽 | 이번 주 AI가 새로 한 말, 2026년 12월 20일 주: 귀동냥 | og/week.png |
-| [/same/](https://39nhs.github.io/gwidongnyang/same/) | 이름마다 브랜드 쪽 | AI가 똑같은 말로 설명한 음악가 68명, 2026년 12월 20일 주: 귀동냥 | og/same.png |
+| [/same/](https://39nhs.github.io/gwidongnyang/same/) | 이름마다 브랜드 쪽 | AI가 똑같은 말로 설명한 음악가 63명, 2026년 12월 20일 주: 귀동냥 | og/same.png |
 | [/only/](https://39nhs.github.io/gwidongnyang/only/) | 이름마다 브랜드 쪽 | AI 한 곳만 부른 음악가 388명, 2026년 12월 20일 주: 귀동냥 | og/only.png |
 | [/missing/](https://39nhs.github.io/gwidongnyang/missing/) | [카테고리 content-music](https://www.genrank.com/ko-kr/c/content-music) | AI 음악 추천 답 1,580편에 BPM은 0번: 귀동냥 | og/missing.png |
 
@@ -212,7 +214,7 @@ for (const g of genres) page(`c/${g.id}/`, …);  for (const q of d.questions) p
 | 자료를 못 받았을 때 | 가수 자료를 받지 못했습니다. 노래는 그대로 들을 수 있습니다. | "다시 하기" 단추 | [?state=error](https://39nhs.github.io/gwidongnyang/?state=error) |
 | GenRank API가 401, 429, 503을 주거나 끊길 때 | GenRank.com에서 새 자료를 받지 못했습니다. API가 오류(503)를 돌려주어 지난 주 자료로 보여 드립니다. | 노래와 단추 그대로 쓰기 | [?state=api](https://39nhs.github.io/gwidongnyang/?state=api) |
 | 자료가 14일을 넘겼을 때 | AI 답 자료가 N일 전 것입니다. 잰 주를 함께 적습니다. | 그대로 쓰기 | [?state=old](https://39nhs.github.io/gwidongnyang/?state=old) |
-| AI 답에 없는 가수를 적었을 때 | 음악 추천 질문의 AI 답에 나오지 않았습니다. | 노래 파일로 재기 | "없는가수처럼"이라고 적기 |
+| AI 답에 없는 가수를 적었을 때 | “없는가수”는 이번 주 음악 추천 질문의 AI 답에 나오지 않았습니다. 이름은 빼고 나머지 말로 골랐습니다. | 노래 파일로 재기 | "없는가수처럼"이라고 적기 |
 | 흥얼거린 소리나 녹음에서 음을 찾지 못했을 때 | 무엇이 모자랐는지와 다시 부르는 요령 | "다시 하기" 단추 | 조용히 "흥얼거리기" 누르기 |
 
 API를 부르는 쪽([fetch-genrank.mjs](scripts/fetch-genrank.mjs))은 답을 60초까지 기다리고, 끊김과 5xx, 잠깐의 429는 네 번까지 부릅니다. 그래도 안 되거나 질문 목록이 비어 있으면 지난 주 자료를 덮어쓰지 않고 `data/status.json`에 까닭을 남깁니다. 503, 401, 429, 끊김, 빈 목록, 오락가락하는 응답, 지난 주만 실패하는 경우를 가짜 응답으로 시험했습니다.

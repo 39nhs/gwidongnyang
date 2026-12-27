@@ -26,7 +26,7 @@ const GENRE = {
   kpop: ['K팝', 'bright'], pop: ['팝', 'bright', 'piano'], ballad: ['발라드', 'lonely', 'piano'], trot: ['트로트', 'lonely', 'violin'], rock: ['록', 'fierce', 'guitar'], hiphop: ['힙합', 'groove', 'guitar'], jazz: ['재즈', 'groove', 'piano'],
   classical: ['클래식', 'calm', 'piano'], electronic: ['전자 음악', 'dreamy', 'flute'], country: ['컨트리', 'bright', 'guitar'], latin: ['라틴 음악', 'groove', 'flute'], african: ['아프리카 음악', 'groove', 'flute'], indian: ['인도 음악', 'dreamy', 'flute'], world: ['국악과 월드 뮤직', 'dreamy', 'harp'],
 };
-const NOT = /^[가-힣]{0,3}\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
+const NOT = /^[가-힣]{0,3}\s*(?:거|것|건)?\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
 function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = null, made = null }) {
@@ -60,16 +60,23 @@ export function choose(order) {
 export const madeFor = (artist, ready) => artist && ready.find(s => s.reference === artist.name) || null;
 /** The finished song for a choice: that very pair, or the same mood when the pair is not there. */
 export const songFor = (mood, star, ready) => ready.find(s => s.mood === mood && s.star === star) || ready.find(s => s.mood === mood) || ready[0];
+/** Every way to write the name: as GenRank lists it and in the other script, as the answers write it ("아이유", "IU"). */
+export const spellings = a => [a.name.replace(/\s*\([^)]*\)/g, '').trim(), ...(a.aka ? [a.aka] : [])];
 /** The artist named inside a sentence ("루시 노래 참고해서 …"), or none. Two-letter names are also everyday words, so those need a clearer sign after them. */
 export function named(text, artists) {
   const sign = '처럼|노래|음악|발라드|연주|스타일|풍|레퍼런스|참고|곡', best = { at: null, long: 0 };
-  for (const a of artists) {
-    const name = a.name.replace(/\s*\([^)]*\)/g, '').trim();
+  for (const a of artists) for (const name of spellings(a)) {
     if (name.length < 2 || name.length <= best.long || !text.toLowerCase().includes(name.toLowerCase())) continue;
     const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (new RegExp(`(?:^|[\\s"“'‘(,.])${safe}(?:의|이|가)?\\s*(?:${name.length > 2 ? sign + '|같|느낌|분위기|결' : sign})`, 'i').test(text)) Object.assign(best, { at: a, long: name.length });
   }
   return best.at;
+}
+/** Whom "…처럼" asks for when no such musician is in the answers: the word in front of it, unless it is a scene ("비처럼", "꿈처럼"). */
+const LIKE = /^(?:이|그|저|것|이것|그것|저것|전|위|예전|평소|처음|언제나|마치|비|눈|별|달|해|불|물|바람|파도|하늘|햇살|노을|안개|새|나비|꽃|나무|숲|강|산|영화|드라마|동화|만화|게임|광고|축제|파티|클럽|콘서트|라디오|천사|악마|아이|어른|사람|친구|연인|엄마|아빠|자장가|행진곡|왈츠|재즈|발라드|트로트|클래식|힙합|댄스|락|록)$/;
+export function stranger(text) {
+  const m = text.match(/(?:^|[\s"“'‘(,.])([가-힣A-Za-zÀ-ÿ0-9.&'’-]{2,20})["”'’]?\s*처럼/), name = m?.[1];
+  return !name || LIKE.test(name) || /(?:[은는한던을를의에서]|것|때|날|밤|시절)$/.test(name) || [WISH, SCENE].some(list => Object.values(list).some(rx => new RegExp(rx, 'i').test(name))) ? '' : name;
 }
 /** Words that name a part of the sound without saying what it is like. */
 export const VAGUE = new Set(['음색', '멜로디', '리듬', '빠르기', '가창력']);
