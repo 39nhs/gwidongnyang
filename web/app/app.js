@@ -23,6 +23,10 @@ const store = {
 const RATE = 44100;
 let data, artist = null, heard = null, ready = [], live = false;
 
+/* 고친 판: what the visitor changed on each song, on this device only. A recorded sound is never kept, only the notes read from a tune. */
+const changes = { all: () => store.get('changes') || {}, put: (id, c) => { const all = changes.all(); delete all[id]; if (c) all[id] = c; store.set('changes', Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 20))); if ($('#mine')) mineList(); greet(); } };
+let resume = null, resumeHere = null;       // the song whose changes are asked for, and how to bring them back on the one that is on
+
 /* ---------- 알림 ---------- */
 function note(el, html, kind = '') { el.className = 'note ' + kind; el.innerHTML = html; el.hidden = false; }
 const tell = (el, n, retry) => { note(el, noticeHtml(n), n.title ? '' : 'busy'); if (n.retry) el.querySelector('button').onclick = retry; };
@@ -203,6 +207,27 @@ function tune(id, s, carry) {
   };
   const mount = () => { if (stage.deck) board = deck(stage, stage.deck, bench); const f = stage.querySelector('.talk'); if (f) chat = talk(f, talker); };
   mount();
+  /** The visitor's last version of this song, one press away. Notes and instruments the song does not have are left out. */
+  const offerKept = () => {
+    stage.querySelector('.kept')?.remove(); resumeHere = null;
+    const saved = changes.all()[id], f = stage.querySelector('.talk'); if (!saved || !f) return;
+    f.insertAdjacentHTML('beforebegin', `<div class="kept"><p><b>내가 고친 판</b> ${esc(saved.about.join(', '))}</p><div class="row"><button type="button">이어서 듣기</button><button type="button">지우기</button></div></div>`);
+    const [go, drop] = stage.querySelectorAll('.kept button');
+    go.onclick = resumeHere = () => {
+      const [value, shift, off, notes, hum, , fx] = saved.is, has = k => s.tracks.some(t => t.instrument === k);
+      change.notes.splice(0, Infinity, ...notes.filter(n => s.tracks[n.i])); own = null; hide(mine);
+      set({ value: Math.max(+bpm.min, Math.min(+bpm.max, +value || first)), shift: +shift || 0, off: off.filter(has), fx: FX[fx] ? fx : 'none' });
+      hummed = hum; shown(); el.requestSubmit();
+    };
+    drop.onclick = () => { changes.put(id, null); offerKept(); stage.querySelector('.talk input')?.focus({ preventScroll: true }); };
+  };
+  const keepChange = is => {
+    const [value, shift, off, notes, hum, , fx] = is = JSON.parse(is), [b, k] = JSON.parse(asWritten), bare = JSON.stringify([value, shift, off, notes, hum, null, fx]);
+    if (bare === asWritten) return false;
+    const gone = notes.filter(n => n.to === null).length, about = [value !== b && `${paced(s, value / first)} BPM`, shift !== k && `조 ${+shift > 0 ? '+' : ''}${shift}`, off.length && `${off.map(i => NAMES[i] || i).join('·')} 빼기`, notes.length > gone && `옮긴 음 ${notes.length - gone}개`, gone && `지운 음 ${gone}개`, hum && '내 선율', fx !== 'none' && FX[fx][0]].filter(Boolean);
+    changes.put(id, { at: Date.now(), title: s.title, about, is: JSON.parse(bare) }); return true;
+  };
+  offerKept(); if (resume === id && resumeHere) setTimeout(resumeHere); resume = null;
   el.onsubmit = async e => {
     e.preventDefault();
     const spoken = talked.mine || talked.failed, from = stage.deck ? stage.deck.now() * played.speed : 0, stay = keep || spoken, asked = sign(), speed = speedNow(), shift = +key.value, go = $('#tune-go'), start = Date.now(), run = performing = ++tuning;
@@ -213,9 +238,9 @@ function tune(id, s, carry) {
       if (run !== tuning) return;                         // another song was chosen meanwhile
       made.forEach(URL.revokeObjectURL); made = [song.wav, song.mid].map(b => URL.createObjectURL(b));
       const { laid } = song, t = tuned(editSong(laid ? withSong(s, laid) : s, s, lead, change), speed, shift);
-      played = { speed, shift, laid }; last = asked;
+      played = { speed, shift, laid }; last = asked; const kept = keepChange(asked); resumeHere = null;
       const name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
-      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
+      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}${kept ? `<p>고친 내용은 이 기기에 남아, 다른 노래를 듣거나 다음에 다시 와도 이어서 고칠 수 있습니다.${own ? ' 녹음한 소리는 남기지 않습니다.' : ''}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button></div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
       told = `<p role="status"><b>고친 대로 연주합니다.</b></p>${report.querySelector('.row').outerHTML}`; talked.before = null; talked.failed = false; if (talked.asked) talked.done = report.querySelector('.row').outerHTML;
       const was = stage.contains(document.activeElement) && document.activeElement;
       const audio = player(stage, { ...t, src: made[0] }); picture(id, t); mount();
@@ -383,8 +408,8 @@ async function follow(id) {
 /* ---------- 쓴 노래 ---------- */
 function answer(body) {
   pressed = '';
-  const choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made: madeFor(artist, ready) });
-  offer(choice.mood.key, choice.star.key, { choice, lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
+  const made = madeFor(artist, ready, body.wish), choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
+  offer(choice.mood.key, choice.star.key, { choice, own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
 }
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
@@ -461,13 +486,21 @@ function again(s) {
   const fresh = !a?.slug ? [] : later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : a.newWords || [];
   return `<b>지난번에 받은 노래</b> <a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}에게 이번 주 새로 붙은 말: ${fresh.length ? fresh.map(said).join(' ') : '없음'} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}` : ''}`;
 }
+/** The line under the slip: what this device remembers. A first visit keeps the sentence the page came with. */
+function greet() {
+  const el = $('#again'), all = changes.all(), last = (store.get('songs') || []).find(s => s.title), mine = Object.keys(all)[0]; if (!el) return;
+  el.dataset.first ??= el.innerHTML;
+  el.innerHTML = [mine && `<b>내가 고친 노래</b> ${keptLink(mine, all[mine])}`, last && again(last)].filter(Boolean).map(t => `<span>${t}</span>`).join('') || el.dataset.first;
+}
+const keptLink = (id, c) => `<a href="${base}songs/${esc(id)}/" data-play="${esc(id)}" data-resume>${esc(c.title)} 이어서 듣기</a> <span class="src">${esc(c.about.join(', '))}</span>`;
 function mineList() {
-  const all = (store.get('songs') || []).filter(s => s.title), el = $('#mine');
+  const songs = (store.get('songs') || []).filter(s => s.title), edits = changes.all(), el = $('#mine');
+  const all = [...songs, ...Object.entries(edits).filter(([id]) => !songs.some(s => s.id === id)).map(([id, c]) => ({ id, title: c.title, at: c.at }))].sort((a, b) => b.at - a.at);
   el.hidden = !all.length;
   el.innerHTML = `<h2>내가 받은 노래</h2><ul class="lines" id="mine-list"></ul>`;
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
-    return `<li><a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</p>` : ''}</li>`;
+    return `<li><a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${edits[s.id] ? `<p>내가 고친 판: ${keptLink(s.id, edits[s.id])}</p>` : ''}${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</p>` : ''}</li>`;
   }).join('');
 }
 
@@ -499,7 +532,7 @@ async function start() {
   const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, {}); else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
   addEventListener('hashchange', open);
   // a song's link is its own page; here it plays on the record instead
-  addEventListener('click', e => { const a = e.target.closest?.('a[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (location.hash === '#' + a.dataset.play) open(); else location.hash = a.dataset.play; });
+  addEventListener('click', e => { const a = e.target.closest?.('a[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const id = a.dataset.play; if ('resume' in a.dataset) { if (playing === id && resumeHere) { toSong(); return resumeHere(); } resume = id; } if (location.hash === '#' + id) open(); else location.hash = id; });
   const studio = document.body.dataset.api || !location.hostname.endsWith('.github.io');      // the public pages have no studio to ask
   [live, ready] = await Promise.all([state === 'closed' || !studio ? false : call('hello').then(() => true, () => false), fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).catch(() => [])]);
   if ($('#ready')) $('#ready').hidden = live || !ready.length;
@@ -528,10 +561,9 @@ async function start() {
     } catch { clearTimeout(slow); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
-    const last = (store.get('songs') || []).find(s => s.title);
-    if ($('#again') && last) { $('#again').hidden = false; $('#again').innerHTML = again(last); }
+    greet();
   };
-  example(); await load(); loaded();
+  greet(); example(); await load(); loaded();
 }
 /* ---------- 첫 화면의 단추 ---------- */
 function buttons() {

@@ -42,7 +42,7 @@ export function tuneHtml(s) {
 <section aria-labelledby="b-pace"><h3 id="b-pace">빠르기와 조</h3><p id="tune-why">MP3를 늘이지 않고 음표를 다시 연주해서, 느리게 해도 소리가 뭉개지지 않습니다.</p>
 <label for="tune-bpm">빠르기 <output id="tune-now">${paced(s, 1)} BPM</output><input id="tune-bpm" type="range" min="${Math.ceil(bpm * SLOWEST)}" max="${Math.floor(bpm * FASTEST)}" value="${bpm}"></label>
 <label for="tune-key">조<select id="tune-key">${[...Array(12)].map((_, i) => i - 5).map(i => `<option value="${i}"${i ? '' : ' selected'}>${keyKo(moved(s.key, i))}${i ? '' : ' (원래 조)'}</option>`).join('')}</select></label></section></div>
-<div class="row bench-go"><button type="submit" id="tune-go" class="go">이대로 다시 연주</button><p class="src">녹음한 소리와 목소리는 저장하지도 보내지도 않습니다.</p></div><div id="tune-note" hidden></div>`;
+<div class="row bench-go"><button type="submit" id="tune-go" class="go">이대로 다시 연주</button><p class="src">녹음한 소리와 목소리는 저장하지도 보내지도 않습니다. 거기서 읽은 음과 고친 내용만 이 기기에 남습니다.</p></div><div id="tune-note" hidden></div>`;
 }
 
 let turn = 0, stop = null;       // one performance at a time: a newer request replaces the one still being fetched or played

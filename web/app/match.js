@@ -25,6 +25,7 @@ const SAID = {
 const GENRE = {
   kpop: ['K팝', 'bright'], pop: ['팝', 'bright', 'piano'], ballad: ['발라드', 'lonely', 'piano'], trot: ['트로트', 'lonely', 'violin'], rock: ['록', 'fierce', 'guitar'], hiphop: ['힙합', 'groove', 'guitar'], jazz: ['재즈', 'groove', 'piano'],
   classical: ['클래식', 'calm', 'piano'], electronic: ['전자 음악', 'dreamy', 'flute'], country: ['컨트리', 'bright', 'guitar'], latin: ['라틴 음악', 'groove', 'flute'], african: ['아프리카 음악', 'groove', 'flute'], indian: ['인도 음악', 'dreamy', 'flute'], world: ['국악과 월드 뮤직', 'dreamy', 'harp'],
+  indie: ['인디', 'dreamy', 'guitar'], rnb: ['알앤비', 'groove', 'piano'], ost: ['OST', 'lonely', 'piano'], jpop: ['J팝', 'bright', 'guitar'], ccm: ['CCM', 'calm', 'piano'],
 };
 const NOT = /^[가-힣]{0,3}\s*(?:거|것|건)?\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
@@ -56,8 +57,8 @@ export function choose(order) {
   const star = pick(Object.keys(STARS), order, order.made?.mood === mood.key ? order.made.star : { calm: 'piano', lonely: 'cello', dreamy: 'harp', groove: 'guitar', bright: 'violin', fierce: 'guitar' }[mood.key]);
   return { mood, star };
 }
-/** The finished song that was ordered with this artist, or none. */
-export const madeFor = (artist, ready) => artist && ready.find(s => s.reference === artist.name) || null;
+/** The finished song that was ordered with this artist, or none. Whom the AIs name changes every week, so without an artist the sentence is read for the names the songs were ordered with. */
+export const madeFor = (artist, ready, wish = '') => { const name = (artist || wish && named(wish, ready.filter(s => s.reference).map(s => ({ name: s.reference }))))?.name; return name && ready.find(s => s.reference === name) || null; };
 /** The finished song for a choice: that very pair, or the same mood when the pair is not there. */
 export const songFor = (mood, star, ready) => ready.find(s => s.mood === mood && s.star === star) || ready.find(s => s.mood === mood) || ready[0];
 /** Every way to write the name: as GenRank lists it and in the other script, as the answers write it ("아이유", "IU"). */

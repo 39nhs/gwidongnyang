@@ -17,9 +17,9 @@ if (process.argv[1]?.endsWith('wishes.mjs')) {
   const ready = fs.readdirSync(new URL('../web/songs/', import.meta.url)).map(id => ({ id, ...read(`web/songs/${id}/song.json`) })).filter(s => s.case).map(s => ({ ...s, ...s.case })), seen = new Set, all = Object.values(SETS).flat();
   let bad = 0;
   for (const [id, wish] of all) {
-    const artist = named(wish, artists), c = choose({ wish, words: (artist?.words || []).map(w => w[0]), made: madeFor(artist, ready) }), got = songFor(c.mood.key, c.star.key, ready).id;
+    const artist = named(wish, artists), made = madeFor(artist, ready, wish), c = choose({ wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, made }), got = songFor(c.mood.key, c.star.key, ready).id;
     seen.add(got);
-    if (got !== id || (wish.includes('처럼') && !artist && !/^(보스전|물속)/.test(wish))) { bad++; console.log('BAD', wish, '|', artist?.name, '|', id, '→', got, JSON.stringify([c.mood, c.star])); }
+    if (got !== id || (wish.includes('처럼') && !artist && !made && !/^(보스전|물속)/.test(wish))) { bad++; console.log('BAD', wish, '|', artist?.name, '|', id, '→', got, JSON.stringify([c.mood, c.star])); }
   }
   console.log(`${all.length} sentences, ${new Set(all.map(w => w[1])).size} different, ${seen.size} songs, bad ${bad}`);
   process.exitCode = bad ? 1 : 0;

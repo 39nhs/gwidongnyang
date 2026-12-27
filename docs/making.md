@@ -34,8 +34,8 @@ Claude는 `ANTHROPIC_API_KEY`나 로그인된 `claude` 명령으로 부릅니다
 
 첫 화면의 노래 상자를 예로 들면 이렇습니다.
 
-1. `GET /questions/results`의 AI 답 366편(2026-12-20 주)을 [fetch-genrank.mjs](../scripts/fetch-genrank.mjs)가 받습니다.
-2. [derive.py](../scripts/derive.py)가 답에서 루시를 다룬 문장만 골라 소리말을 셉니다. 결과는 [derived.json](../data/derived.json)의 `루시.words`: 바이올린, 청량, 멜로디, 따뜻함, 서정.
+1. `GET /questions/results`의 AI 답 605편(2026-12-27 주)을 [fetch-genrank.mjs](../scripts/fetch-genrank.mjs)가 받습니다.
+2. [derive.py](../scripts/derive.py)가 답에서 루시를 다룬 문장만 골라 소리말을 셉니다. 결과는 [derived.json](../data/derived.json)의 `루시.words`: 바이올린, 청량.
 3. [match.js](../web/app/match.js)의 `choose()`가 "청량 → 신나는 곡", "바이올린 → 바이올린"으로 읽어 "웅덩이마다 하늘"을 고릅니다. 적은 말("자전거")과 레퍼런스에서 잰 값도 함께 봅니다.
 4. [view.js](../web/app/view.js)의 `pickedHtml()`이 고른 이유와 GenRank 루시 쪽 링크, 측정 주를 결과 옆에 적습니다.
 
