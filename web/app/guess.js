@@ -76,7 +76,7 @@ export const recordHtml = done => {
 export function guessHtml(a, data, names, now) {
   const back = again(data);
   return `<div class="guess" id="guess"><h3 id="t-guess">${headHtml(a)}</h3>
-<p>세 개까지 고르면 이 기기에 남고, <span id="guess-when">${when(data.week, now)}</span> 몇 개를 맞혔는지 첫 화면에서 알려 드립니다.${back ? ` 지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번).` : ''}</p>
+<p>세 개까지 고르면 이 기기에 남고, <span id="guess-when">${when(data.week, now)}</span> 몇 개를 맞혔는지 첫 화면에서 알려 드립니다.${back ? ` “음색”처럼 어떤 소리인지 알 수 없는 말을 빼면, 지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번).` : ''}</p>
 <label for="guess-who">가수</label><select id="guess-who">${names.map(x => `<option value="${esc(x.slug)}"${x.slug === a.slug ? ' selected' : ''}>${esc(plain(x.name))}</option>`).join('')}</select>
 <p class="trail" id="guess-hint">${hintHtml(a, data)}</p>
 <div class="cases" id="guess-words" role="group" aria-label="다음 주에 올 것 같은 말, 세 개까지">${wordsHtml(a, data)}</div>

@@ -178,6 +178,8 @@ def derive(week, only=None):
                     new = (m, excerpt(sentence, w), q["slug"])
                     if not old or (len(new[1]) > 18 and abs(len(new[1]) - 50) < abs(len(old[1]) - 50)):
                         quotes[who][w] = new
+        if not q["answers"]:                                 # listed by GenRank but not asked yet: no page and no count until the first answers come
+            continue
         questions.append({"slug": q["slug"], "text": q["text"], "cat": q["cat"], "answers": q["answers"], "named": len(q["named"]),
                           "top": [artists[i]["slug"] for i, _ in q["named"].most_common(12)], "sound": q["sound"].most_common(8)})
     corpus = {m: "\n".join(t) for m, t in texts.items()}

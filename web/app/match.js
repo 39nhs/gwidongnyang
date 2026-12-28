@@ -103,6 +103,17 @@ export function rare(artist, artists) {
   return artists.filter(a => a.only !== undefined && a.slug !== artist?.slug && a.in?.some(c => artist?.in?.includes(c))).map(a => ({ ...a, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length)
     .sort((a, b) => b.shared.length - a.shared.length || !!b.quotes.length - !!a.quotes.length || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || (a.name < b.name ? -1 : 1));
 }
+/* Kinds of music whose listeners overlap: tried first when nobody in the artist's own kind shares a word */
+const KIN = { rock: ['indie', 'jpop'], indie: ['rock', 'rnb'], jpop: ['rock', 'indie'], ballad: ['ost', 'rnb'], ost: ['ballad', 'kpop'], kpop: ['pop', 'rnb'], pop: ['kpop', 'rnb'], rnb: ['hiphop', 'pop'], hiphop: ['rnb'], trot: ['ballad', 'world'], jazz: ['rnb', 'classical'], classical: ['jazz'], electronic: ['pop', 'jpop'], country: ['indie', 'pop'], latin: ['pop', 'jazz'], african: ['pop', 'jazz'], indian: ['world', 'classical'], world: ['classical', 'trot'], ccm: ['ballad', 'ost'] };
+/** Names to try next: from the same kind of question if there are any, or else from another kind but described with the same word (apart: true, and the page says so). */
+export function nextUp(artist, artists) {
+  const near = rare(artist, artists); if (near.length || !artist) return near;
+  const mine = new Set((artist.words || []).map(w => w[0]).filter(w => !VAGUE.has(w))), kin = new Set((artist.in || []).flatMap(c => KIN[c] || []));
+  const far = artists.filter(a => a.only !== undefined && a.slug !== artist.slug && a.quotes?.length).map(a => ({ ...a, apart: true, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length);
+  const close = a => !!a.in?.some(c => kin.has(c));
+  return far.sort((a, b) => close(b) - close(a) || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || b.shared.length - a.shared.length || (a.name < b.name ? -1 : 1));
+}
+export const tryNext = (artist, artists) => nextUp(artist, artists)[0] || null;
 export function reason({ key, why }, names) {
   if (!why.length) return `단서가 없어 ${names[key]}${/[가-힣]$/.test(names[key]) && (names[key].charCodeAt(names[key].length - 1) - 0xac00) % 28 ? '으로' : '로'} 골랐습니다`;
   const by = new Map();

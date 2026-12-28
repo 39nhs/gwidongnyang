@@ -1,6 +1,6 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, stranger, madeFor, songFor, rare, MOODS, STARS } from './match.js';
+import { choose, named, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
 import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
@@ -416,7 +416,7 @@ function answer(body) {
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
-  note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? rare(artist, data.artists)[0] : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
+  note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? tryNext(artist, data.artists) : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();

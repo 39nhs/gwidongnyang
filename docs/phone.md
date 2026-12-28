@@ -32,7 +32,7 @@
 | 681px | 350×36 | 29px Black Han Sans | 고른 노래 이름 |
 | 760px | 350×350 | 17px IBM Plex Sans KR | 음반 |
 | 899px | 74×74 | 16px IBM Plex Sans KR | 듣기 단추 |
-| 1732px | 350×539 | 17px IBM Plex Sans KR | 해설지: 고른 까닭과 이어서 할 일 |
+| 1732px | 350×708 | 17px IBM Plex Sans KR | 해설지: 고른 까닭과 이어서 할 일 |
 
 ## 쪽마다
 
