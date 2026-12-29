@@ -4,9 +4,10 @@ import { choose, named, stranger, madeFor, songFor, tryNext, MOODS, STARS } from
 import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
-import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced } from './tune.js';
+import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced, starOf } from './tune.js';
 import { leadOf, handsOf, read, sung, withSong, EXAMPLE, RATE as LOW, LONGEST } from './hum.js';
-import { sample, FX } from './sound.js';
+import { FX } from './sound.js';
+import { chopped, inPlay, rolesIn, whoPlays, bench as chopBench } from './chop.js';
 import { press, ARM, COLORS } from './disc.js';
 import { film } from './film.js';
 import { none, touched, editSong, melodic } from './edit.js';
@@ -104,6 +105,11 @@ async function tone(id, s, i, key) {
     src.connect(gain).connect(box.destination); src.start(); src.stop(box.currentTime + 1);
   } catch { /* no sound device, or offline: the note still moves */ }
 }
+/** One piece of the visitor's recording, as it was cut. */
+let snipped = null;
+function snip(x) {
+  try { const box = ringing ||= new AudioContext(), wave = box.createBuffer(1, x.length, RATE), src = box.createBufferSource(), gain = box.createGain(); box.resume?.(); wave.copyToChannel(x, 0); src.buffer = wave; gain.gain.value = volume; snipped?.stop(); $$('audio').forEach(a => a.pause()); src.connect(gain).connect(box.destination); src.start(); snipped = src; } catch { /* no sound device: the piece is still chosen */ }
+}
 let unheard = null;        // takes the measured tempo and key off the dials again
 let gathered = null;       // the artists' words, on a song's own page
 let tuning = 0, made = [], hummed = null, own = null, effect = 'none';       // the visitor's tune, sound and effect go into whichever song is on
@@ -113,7 +119,7 @@ function tune(id, s, carry) {
   const stage = $('#player') || el.previousElementSibling; ++tuning;
   el.hidden = false; el.innerHTML = tuneHtml(s); picture(id, s);
   if (recorder?.state === 'recording' && !recorder.by.isConnected) recorder.stop();      // its button went with the last song: the microphone goes off too
-  const bpm = $('#tune-bpm'), key = $('#tune-key'), report = $('#tune-note'), first = pulse(s), lead = leadOf(s), change = none(), view = { open: !!carry?.open, i: lead, pick: null };
+  const bpm = $('#tune-bpm'), key = $('#tune-key'), report = $('#tune-note'), first = pulse(s), lead = leadOf(s), roles = rolesIn(s), change = none(), view = { open: !!carry?.open, i: lead, pick: null };
   const now = () => { $('#tune-now').textContent = `${paced(s, bpm.value / first)} BPM`; };
   if (heard?.ok) {
     const fit = fitTo(heard, s);
@@ -125,7 +131,7 @@ function tune(id, s, carry) {
   }
   bpm.oninput = () => { now(); board?.fresh(); }; key.onchange = () => board?.fresh();
   const words = $('#hum-note'), sing = notes => { hummed = notes; heardAgain(); shown(); el.requestSubmit(); };
-  const heardAgain = () => { if (change.off.delete(s.tracks[lead].instrument)) board?.redraw(); };       // a new tune or sound needs the instrument it goes on
+  const heardAgain = () => { const on = inPlay(own, roles), back = [(hummed || on?.some(p => p.role === 'lead')) && s.tracks[lead].instrument, on?.some(p => p.role !== 'lead') && 'drums'].filter(k => k && change.off.delete(k)); if (back.length) board?.redraw(); };       // a new tune or sound needs the instrument it goes on
   /** The song as it was. on === true: go on playing from here, with the strip and the talk as they were. */
   const plainSong = on => {
     const from = stage.deck ? stage.deck.now() * played.speed : 0, stay = on === true && { open: view.open, talked: talked.mine ? { asked: talked.asked, reply: talked.asked, typed: talked.typed, done: ' ' } : {} };
@@ -155,23 +161,23 @@ function tune(id, s, carry) {
   shown();
   const mine = $('#own-note'), owned = () => {
     if (!own) return hide(mine);
-    note(mine, `<p role="status"><b>내 소리 악기를 만들었습니다.</b> ${own.pitched ? `녹음한 음은 ${keyName(own.root)}입니다.` : '음높이가 없는 소리라 한 번씩 울립니다.'}</p><button type="button" class="plain">원래 악기로</button>`, 'busy');
-    mine.querySelector('button').onclick = () => { own = null; hide(mine); undo(); };
+    chopBench(mine, own, { star: starOf(s), roles, name: keyName, hear: snip, changed: () => { heardAgain(); board?.fresh(); }, back: () => { own = null; hide(mine); undo(); } });
   };
   const build = async (blob, again) => {
     try {
-      const made = sample(await mono(blob, 4, RATE), await mono(blob, 4, LOW));
+      const made = chopped(await mono(blob, 9, RATE), await mono(blob, 9, LOW), roles);
       if (!mine.isConnected) return;
       if (!made) throw new Error('quiet');
-      own = made; heardAgain(); owned(); el.requestSubmit();
+      own = made; heardAgain(); owned(); if (own.parts.length === 1) return el.requestSubmit();
+      const box = mine.getBoundingClientRect(); if (box.bottom > innerHeight) mine.scrollIntoView({ block: box.height > innerHeight - 100 ? 'start' : 'nearest' }); mine.querySelector('[data-k]').focus({ preventScroll: true });       // several pieces: heard and placed first
     } catch { tell(mine, notices.own, again); }
   };
-  $('#own').onclick = () => record($('#own'), 3, left => `소리를 내세요, ${left}초 남음`, mine, blob => build(blob, () => $('#own').click()));
+  $('#own').onclick = () => record($('#own'), 8, left => `끊어서 소리를 내세요, ${left}초 남음. 다 했으면 “그만”을 누르세요`, mine, blob => build(blob, () => $('#own').click()));
   $('#own-file').onclick = () => choose1(f => build(f, () => $('#own-file').click()));
   $('#fx').value = effect; $('#fx').onchange = e => { effect = e.target.value; board?.fresh(); };
   owned();
   /* 수정하기: the record on top opens into the same song's notes (deck.js); the dials below and the ones there are the same dials */
-  const sign = () => JSON.stringify([bpm.value, key.value, [...change.off], change.notes, hummed, own && 1, effect]), dial = (el, to) => { el.value = to; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); };
+  const sign = () => JSON.stringify([bpm.value, key.value, [...change.off], change.notes, hummed, own && own.v, effect]), dial = (el, to) => { el.value = to; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); };
   let board = null, played = { speed: 1, shift: 0, laid: null }, asWritten = JSON.stringify([String(first), '0', [], [], null, null, 'none']), last = asWritten, told = null, keep = false, chat = null, talked = carry?.talked || {}, performing = 0;
   const say = html => { told = html; if (html) chat?.busy(html); const el = stage.querySelector('.deck-note'); if (el && view.open) el.innerHTML = html || ''; };
   const speedNow = () => +bpm.value === first ? 1 : bpm.value / first;
@@ -185,7 +191,7 @@ function tune(id, s, carry) {
       if (performing) return onTime(null);                // the whole song is being played again: that comes first
       const run = ++tuning; $$('audio').forEach(a => a.pause());
       try {
-        const cut = await perform({ base, app, id, song: s, lead: 0, speed: speedNow(), shift: +key.value, hum: hummed, own, fx: effect, change, only: [from, to], onStep: (text, part) => run === tuning && say(`<p role="status"><b>이 대목을 연주하는 중</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`) });
+        const cut = await perform({ base, app, id, song: s, lead: 0, speed: speedNow(), shift: +key.value, hum: hummed, own: inPlay(own, roles), fx: effect, change, only: [from, to], onStep: (text, part) => run === tuning && say(`<p role="status"><b>이 대목을 연주하는 중</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`) });
         if (run !== tuning || !view.open) { if (run === tuning) told = null; return onTime(null); }
         say(''); const a = Object.assign(document.createElement('audio'), { src: URL.createObjectURL(cut.wav), volume }), end = () => { URL.revokeObjectURL(a.src); a.remove(); onTime(null); }, long = (to - from) / speedNow(), step = () => { if (!a.isConnected || a.paused) return; onTime(Math.min(1, a.currentTime / long)); requestAnimationFrame(step); };
         stage.querySelector('.deck').append(a); a.onended = a.onpause = end; a.onplay = step; await a.play().catch(end);
@@ -276,17 +282,17 @@ function tune(id, s, carry) {
   offerKept(); if (resume === id && resumeHere) setTimeout(resumeHere); resume = null;
   el.onsubmit = async e => {
     e.preventDefault();
-    const spoken = talked.mine || talked.failed, from = stage.deck ? stage.deck.now() * played.speed : 0, stay = keep || spoken, asked = sign(), speed = speedNow(), shift = +key.value, go = $('#tune-go'), start = Date.now(), run = performing = ++tuning;
+    const spoken = talked.mine || talked.failed, from = stage.deck ? stage.deck.now() * played.speed : 0, stay = keep || spoken, asked = sign(), mineNow = inPlay(own, roles), speed = speedNow(), shift = +key.value, go = $('#tune-go'), start = Date.now(), run = performing = ++tuning;
     talked.mine = false; if (!spoken) { if (talked.reply === talked.asked) talked.reply = null; talked.asked = talked.done = talked.before = null; }
     $$('audio').forEach(a => a.pause()); go.disabled = true;
     try {
-      const song = await perform({ base, app, id, song: s, lead: s.lead || 0, speed, shift, hum: hummed, own, fx: effect, change, onStep: (text, part) => { if (run !== tuning) return; const html = `<p role="status"><b>${text}</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`; note(report, html, 'busy'); say(html); } });
+      const song = await perform({ base, app, id, song: s, lead: s.lead || 0, speed, shift, hum: hummed, own: mineNow, fx: effect, change, onStep: (text, part) => { if (run !== tuning) return; const html = `<p role="status"><b>${text}</b></p><div class="meter"><i style="width:${Math.round(part * 100)}%"></i></div>`; note(report, html, 'busy'); say(html); } });
       if (run !== tuning) return;                         // another song was chosen meanwhile
       made.forEach(URL.revokeObjectURL); made = [song.wav, song.mid].map(b => URL.createObjectURL(b));
       const { laid } = song, t = tuned(editSong(laid ? withSong(s, laid) : s, s, lead, change), speed, shift);
       played = { speed, shift, laid }; last = asked; const kept = keepChange(asked), theirs = !!gift && basis === gift.code && gift.sign === asked && !gift.mine; resumeHere = null; hide($('#brag-note') || document.createElement('p'));
       const name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
-      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${own || effect !== 'none' ? `<p>주인공 악기: ${[own && '내가 녹음한 소리', effect !== 'none' && FX[effect][0]].filter(Boolean).join(', ')}</p>` : ''}${kept ? `<p>고친 내용은 이 기기에 남아, 다른 노래를 듣거나 다음에 다시 와도 이어서 고칠 수 있습니다.${own ? ' 녹음한 소리는 남기지 않습니다.' : ''}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button>${kept ? '<a class="button" href="#brag" data-brag>자랑하기</a>' : ''}</div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
+      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${mineNow || effect !== 'none' ? `<p>${[...(mineNow ? whoPlays(mineNow, starOf(s)) : []), effect !== 'none' && `${starOf(s)}에 건 이펙터: ${FX[effect][0]}`].filter(Boolean).join('. ')}</p>` : ''}${kept ? `<p>고친 내용은 이 기기에 남아, 다른 노래를 듣거나 다음에 다시 와도 이어서 고칠 수 있습니다.${own ? ' 녹음한 소리는 남기지 않습니다.' : ''}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button>${kept ? '<a class="button" href="#brag" data-brag>자랑하기</a>' : ''}</div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
       told = `<p role="status"><b>고친 대로 연주합니다.</b></p>${report.querySelector('.row').outerHTML}`; talked.before = null; talked.failed = false; if (talked.asked) talked.done = report.querySelector('.row').outerHTML;
       const was = stage.contains(document.activeElement) && document.activeElement;
       const audio = player(stage, { ...t, src: made[0] }); picture(id, t); mount();

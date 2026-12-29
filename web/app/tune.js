@@ -4,8 +4,9 @@ import { STARS } from './match.js';
 import { place as sectionName } from './places.js';
 import { lay, leadOf, handsOf, withScore, withMidi } from './hum.js';
 import { FX, withSound } from './sound.js';
+import { rolesIn } from './chop.js';
 import { touched, editScore, editMidi, cutScore } from './edit.js';
-const starOf = s => STARS[s.case?.star] || '주인공 악기';
+export const starOf = s => STARS[s.case?.star] || '주인공 악기';
 export const SLOWEST = .7, FASTEST = 1.4;
 const MAJOR = 'C Db D Eb E F F# G Ab A Bb B'.split(' '), MINOR = 'C C# D Eb E F F# G G# A Bb B'.split(' ');
 const flat = key => /maj|lyd|mix/i.test(key.split(/\s+/)[1] || 'major');
@@ -32,11 +33,11 @@ export const tuned = (s, speed, shift) => ({
 
 /** The controls. In the first HTML too, so the page says what it can do before anything loads. */
 export function tuneHtml(s) {
-  const bpm = base(s), star = starOf(s), it = star + josa(star, '이/가');
+  const beat = rolesIn(s).length > 2, bpm = base(s), star = starOf(s), it = star + josa(star, '이/가');
   return `<div class="bench-head"><h2>이 노래를 내 노래로 고치기</h2><p>완성된 소리가 아니라 음표와 악기로 남은 노래입니다. 바꾼 뒤 “이대로 다시 연주”를 누르면 이 기기가 처음부터 다시 연주하고, 바꾼 MIDI와 WAV를 받습니다.</p></div>
 <div class="bench"><section aria-labelledby="b-hum"><h3 id="b-hum">흥얼거린 선율</h3><p>15초까지 흥얼거리면 음을 읽어, ${it} 이 노래의 박자와 화음에 맞춰 연주합니다.</p>
 <div class="row"><button type="button" id="hum">흥얼거리기</button><button type="button" id="hum-file">녹음 파일</button><button type="button" id="hum-example">작은 별로 해 보기</button></div><div id="hum-note" hidden></div></section>
-<section aria-labelledby="b-own"><h3 id="b-own">내 소리로 만든 악기</h3><p>“아” 한 번이나 컵 두드리는 소리를 넣으면, 그 소리가 ${star} 대신 음마다 높이를 바꿔 연주합니다.</p>
+<section aria-labelledby="b-own"><h3 id="b-own">내 소리로 만든 악기</h3><p>${beat ? `“아, 오, 쿵, 치”처럼 끊어서 녹음하면 조각으로 잘라, 조각마다 ${star}${josa(star, '이나/나')} 드럼 자리에서 연주합니다.` : `“아, 오, 우”처럼 끊어서 녹음하면 조각으로 잘라, ${star} 대신 음마다 돌아가며 연주합니다.`} “아” 한 번이나 컵 두드리는 소리도 됩니다.</p>
 <div class="row"><button type="button" id="own">내 소리 녹음</button><button type="button" id="own-file">소리 파일</button></div><div id="own-note" hidden></div>
 <label for="fx">${star}에 걸 이펙터<select id="fx">${Object.entries(FX).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('')}</select></label></section>
 <section aria-labelledby="b-pace"><h3 id="b-pace">빠르기와 조</h3><p id="tune-why">MP3를 늘이지 않고 음표를 다시 연주해서, 느리게 해도 소리가 뭉개지지 않습니다.</p>
@@ -63,7 +64,7 @@ export async function perform({ base, app, id, song, lead, speed, shift, hum, ow
   if (laid) { score = withScore(score, laid); mid = withMidi(mid, laid); }
   if (change && touched(change)) { score = editScore(score, song, change); mid = editMidi(mid, song, change); }       // edit.js: instruments out, single notes moved
   const mine0 = new Set(handsOf(song, score)[leadOf(song)]);
-  if (only) score = cutScore(score, ...only);                                                                        // a few bars, to hear a change at once
+  const whole = score; if (only) score = cutScore(score, ...only);                                                                        // a few bars, to hear a change at once
   const wanted = new Set(score.parts.flatMap((p, i) => p.notes.length || mine0.has(i) ? p.zones.map(z => z[0]) : []));
   const spoken = !only && lead && get(`songs/${id}/song.mp3`, 'arrayBuffer').then(b => ears.decodeAudioData(b)).then(a => [0, a.numberOfChannels - 1].map(c => a.getChannelData(c).slice(0, Math.round(lead * 44100))));
   if (spoken) spoken.catch(() => {});                                                       // reported where it is awaited, below
@@ -77,7 +78,7 @@ export async function perform({ base, app, id, song, lead, speed, shift, hum, ow
     return one;
   }));
   const intro = spoken ? await spoken : [new Float32Array(0), new Float32Array(0)];
-  score = withSound(score, sounds, handsOf(song, score)[leadOf(song)], { own, fx, beat: 60 / tempo({ ...song, pace: 0 }) });
+  score = withSound(score, sounds, handsOf(song, score)[leadOf(song)], { own, fx, beat: 60 / tempo({ ...song, pace: 0 }), whole, from: only ? only[0] : 0 });
   late();
   const mine = new Worker(app + 'play.js', { type: 'module' });
   return new Promise((done, fail) => {

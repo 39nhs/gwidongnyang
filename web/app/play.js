@@ -35,12 +35,12 @@ const add = ([a, b], l, r, gain) => { for (let k = 0; k < l.length; k++) { a[k] 
 
 const power = (l, r) => { let s = 0; for (let k = 0; k < l.length; k += 3) s += l[k] * l[k] + r[k] * r[k]; return s; };
 
-/** Every note plays the recording nearest to its key, retuned by reading it faster or slower. */
+/** Every note plays the recording nearest to its key, retuned by reading it faster or slower. part.pick names the recording note by note instead (the visitor's pieces); one without a key of its own plays as it was recorded. */
 function voices(part, sounds, out, speed, shift) {
   const { notes, zones } = part, bends = new Map((part.bends || []).map(b => [b[0], b]));
   for (let i = 0; i < notes.length; i += 4) {
-    const key = notes[i + 2] + shift, zone = zones.find(z => key >= z[2] && key <= z[3]) || zones.reduce((a, b) => abs(b[1] - key) < abs(a[1] - key) ? b : a);
-    const wave = sounds[zone[0]], last = wave.length - 1, gain = part.gain * notes[i + 3] * zone[4], rate = 2 ** ((key - zone[1]) / 12), bend = bends.get(i / 4);
+    const key = notes[i + 2] + shift, zone = zones[part.pick?.[i / 4] ?? -1] || zones.find(z => key >= z[2] && key <= z[3]) || zones.reduce((a, b) => abs(b[1] - key) < abs(a[1] - key) ? b : a);
+    const wave = sounds[zone[0]], last = wave.length - 1, gain = part.gain * notes[i + 3] * zone[4], rate = zone[1] === null ? 1 : 2 ** ((key - zone[1]) / 12), bend = bends.get(i / 4);
     const start = Math.round(notes[i] / speed * RATE), hold = notes[i + 1] / speed * RATE, attack = part.attack * RATE, release = part.release * RATE, end = min(out.length - start, Math.ceil(hold + release));
     let at = 0;
     for (let k = 0; k < end; k++) {
