@@ -308,7 +308,7 @@ page('', {
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
 <div class="sets">${Object.entries(SETS).map(([k, list], i) => `<p data-in="${k}"${i ? '' : ' class="on"'}>${list.map(([, w]) => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>`).join('')}</div><button type="button" class="more-try" aria-expanded="false" aria-controls="try">펼치기</button></div>
-<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">${firstGuess ? `다음 주에 AI들이 ${esc(plainName(firstGuess))}에게 할 말을 <a href="#t-guess">맞히면</a> 월요일에 채점합니다. ` : ""}고친 노래도 남겨 두고 <a href="#brag">자랑하세요</a>.</p>
+<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">${firstGuess ? `다음 주 AI들이 ${esc(plainName(firstGuess))}에게 할 말을 <a href="#t-guess">맞히면</a> 월요일에 채점합니다. ` : ""}고친 노래도 남기고 <a href="#brag">자랑해 답장 받으세요</a>.</p>
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
 <div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, weeks: pub.weeks, artist: FIRST.artist, rare: tryNext(FIRST.artist, pub.artists), models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
