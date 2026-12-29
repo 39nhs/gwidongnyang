@@ -11,6 +11,7 @@ import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '
 import { place } from '../web/app/places.js';
 import { tuneHtml, base, SLOWEST, FASTEST } from '../web/app/tune.js';
 import { filmHtml } from '../web/app/film.js';
+import { bragHtml } from '../web/app/brag.js';
 import { openButton, GROOVE } from '../web/app/deck.js';
 import { talkHtml, ideas, PEOPLE } from '../web/app/talk.js';
 import { guessable, guessHtml } from '../web/app/guess.js';
@@ -93,7 +94,7 @@ const tool = a => `<section aria-label="노래 주문"><div class="request"><p c
 <div class="field"><label for="reference">레퍼런스 곡</label>${refField(a)}</div>
 <button class="go" type="submit">${ORDER}</button>${readyNote}<div id="data-note" hidden></div></form></div>
 <div id="work" hidden></div>
-<div id="stage" hidden><div class="stage" id="player"></div><form id="tune" class="tune" method="dialog" hidden></form><form id="film" class="film" method="dialog" hidden></form><div class="row" id="files"></div>
+<div id="stage" hidden><div class="stage" id="player"></div><form id="tune" class="tune" method="dialog" hidden></form><form id="brag" class="tune brag" method="dialog" hidden></form><form id="film" class="film" method="dialog" hidden></form><div class="row" id="files"></div>
 ${fixForm}
 <div id="made"></div></div>
 ${mine}</section>`;
@@ -307,13 +308,13 @@ page('', {
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
 <div class="sets">${Object.entries(SETS).map(([k, list], i) => `<p data-in="${k}"${i ? '' : ' class="on"'}>${list.map(([, w]) => `<button type="button" class="chip" data-wish="${esc(w)}">${esc(w)}</button>`).join('')}</p>`).join('')}</div><button type="button" class="more-try" aria-expanded="false" aria-controls="try">펼치기</button></div>
-<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">${firstGuess ? `다음 주에 AI들이 ${esc(plainName(firstGuess))}에게 할 말을 <a href="#t-guess">맞혀 보세요</a>. 월요일에 채점하고, ` : ""}고친 노래도 남겨 둡니다.</p>
+<div id="tell" hidden></div><div id="data-note" hidden></div></form><p id="again">${firstGuess ? `다음 주에 AI들이 ${esc(plainName(firstGuess))}에게 할 말을 <a href="#t-guess">맞히면</a> 월요일에 채점합니다. ` : ""}고친 노래도 남겨 두고 <a href="#brag">자랑하세요</a>.</p>
 <div id="pads">${padsHtml(FIRST.ready.mood, FIRST.ready.star)}</div></div></div>
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
 <div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, weeks: pub.weeks, artist: FIRST.artist, rare: tryNext(FIRST.artist, pub.artists), models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
 <div class="by"><p class="weekly"><b>월요일마다 바뀝니다.</b> ${star1 ? `${weekWords} 주 모두 소리말을 들은 음악가 ${steady.n}명 가운데 내내 같은 말을 들은 사람은 ${steady.same.length}명뿐입니다. 그래서 “${esc(starName)}처럼”이라고 적으면 AI들이 쓴 말을 따라 ${star1.list.map((x, i, l) => `${i === l.length - 1 ? '이번 주' : dayOf(x.week) + ' 주'}에는 “<a href="{up}songs/${x.s.id}/" data-play="${x.s.id}">${esc(x.s.title)}</a>”(${x.clear.map(esc).join(', ')})`).join(', ')}${josa(star1.list.at(-1).s.title, '이/가')} 나옵니다. <a href="#t-week">왜 바뀌는지 보기</a>, <a href="#t-guess">다음 주 말 맞혀 보기</a>. 출처 GenRank.com, ${day(d.week)}, ${source(star1.a)}` : `이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”(${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)})`).join(', ')}. 출처 GenRank.com, ${day(d.week)}. <a href="#t-week">새 말과 어울리는 노래 듣기</a>`}</p><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
 <p>AI들이 쓴 소리말에는 빠르기가 없습니다. 노래를 넣으면 이 기기가 빠르기와 조를 재서 그 빈칸을 채우고, 위에서 고른 곡을 내 노래의 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
-<p class="src">노래는 음악 생성 AI 없이 LLM이 악보로 쓰고, 작곡 엔진이 녹음 악기로 연주합니다. <a href="{up}how/#server">작곡 서버</a>를 켜면 적은 말로 그 자리에서 새로 쓰고, 지금 열린 시연판은 ${models.join('와 ')}가 먼저 쓴 노래로 들려 드립니다.</p></div><form id="tune" class="tune" method="dialog">${tuneHtml(FIRST.song)}</form><form id="film" class="film" method="dialog">${filmHtml(FIRST.song)}</form></section>
+<p class="src">노래는 음악 생성 AI 없이 LLM이 악보로 쓰고, 작곡 엔진이 녹음 악기로 연주합니다. <a href="{up}how/#server">작곡 서버</a>를 켜면 적은 말로 그 자리에서 새로 쓰고, 지금 열린 시연판은 ${models.join('와 ')}가 먼저 쓴 노래로 들려 드립니다.</p></div><form id="tune" class="tune" method="dialog">${tuneHtml(FIRST.song)}</form><form id="brag" class="tune brag" method="dialog">${bragHtml()}</form><form id="film" class="film" method="dialog">${filmHtml(FIRST.song)}</form></section>
 <section class="sheet" aria-labelledby="t-week"><h2 id="t-week">${star1 ? always ? `AI가 말하는 ${esc(starName)}의 소리는 매주 바뀝니다` : `${weekWords} 주 내내 같은 소리말을 들은 음악가는 ${steady.n}명 가운데 ${steady.same.length}명뿐입니다` : '이번 주 AI들이 새로 한 말과 어울리는 노래'}</h2>${steadyHtml}
 ${gameHtml}
 <h3>이번 주에 새로 붙은 말과 어울리는 노래</h3><p>다음 측정은 ${next}이고, 새 자료가 나오면 이 목록과 나오는 노래가 바뀝니다. 받은 노래는 이 기기에 남고, 다시 오면 그 가수에게 새로 붙은 말을 신청곡 쪽지 밑에서 알려 드립니다.</p>
@@ -405,7 +406,7 @@ for (const s of songs) page(`songs/${s.id}/`, { plays: s.id,
   title: `${s.title}, ${s.model}${josa(s.model, '이/가')} 쓴 노래: 귀동냥`, desc: `${s.about}. ${tempo(s)} BPM, ${keyKo(s.key)}. 작곡가에게 준 글 전문과 찾아 읽은 곡을 함께 봅니다.`, card: [s.title, `${s.model} 작곡, ${s.listener} 듣기`],
   head: ld({ '@type': 'MusicRecording', name: s.title, url: `${SITE}songs/${s.id}/`, description: s.about, duration: `PT${Math.round(s.seconds + s.lead)}S`, inLanguage: 'ko', audio: { '@type': 'AudioObject', contentUrl: `${SITE}songs/${s.id}/${s.audio}`, encodingFormat: 'audio/mpeg' }, creditText: s.credits.join('; ') }),
   poster: `<h1>${esc(s.title)}</h1><p class="lead">${esc(s.about)}</p>`,
-  body: `<section class="booth"><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="tune" class="tune" method="dialog">${tuneHtml(s)}</form><form id="film" class="film" method="dialog">${filmHtml(s)}</form></section>
+  body: `<section class="booth"><div class="stage" data-song="${s.id}"><h3>${esc(s.title)}</h3><p>${tempo(s)} BPM, ${beats(s)}, ${keyKo(s.key)}</p><audio controls preload="none" src="{up}songs/${s.id}/${s.audio}"></audio></div><form id="tune" class="tune" method="dialog">${tuneHtml(s)}</form><form id="brag" class="tune brag" method="dialog">${bragHtml()}</form><form id="film" class="film" method="dialog">${filmHtml(s)}</form></section>
 <section><div class="row"><a class="button" href="{up}songs/${s.id}/song.mid" download>MIDI 받기</a><a class="button" href="{up}songs/${s.id}/song.musicxml" download>악보 받기</a><a class="button" href="{up}songs/${s.id}/answer.json" download>작곡가가 준 답 받기</a></div><p><b>음 하나까지 직접 고칠 수 있습니다.</b> 악기마다 줄이 나뉘어 있습니다. MIDI는 작곡 프로그램에서, 악보(MusicXML)는 MuseScore 같은 악보 프로그램에서 엽니다. <a href="{up}how/#different">무엇이 다른가요</a></p>${madeHtml(s)}</section>
 <section><h2>노래의 짜임</h2>${s.form ? `<p>${esc(s.form)}</p>` : ''}<ol class="build">${s.sections.map(x => `<li style="flex-grow:${Math.max(1, Math.round(x.to - x.at))}"><b>${esc(place(x.name))}</b> ${Math.round(x.to - x.at)}초</li>`).join('')}</ol></section>
 <section><h2>작곡가에게 준 글</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}<details class="slip" open><summary>주문서 전문</summary><pre>${esc(s.order)}</pre></details><p><a class="button go" href="{up}">나도 한 줄 적고 노래 듣기</a></p></section>`,
@@ -486,7 +487,7 @@ page('status/', {
 page('404', { title: '없는 쪽입니다: 귀동냥', desc: '주소가 바뀌었거나 없는 쪽입니다.', index: false, poster: '<h1>여기에는 노래가 없습니다</h1>', body: '<section><p>주소가 바뀌었거나, 이번 주 답에서 빠진 가수일 수 있습니다.</p><p><a class="button go" href="./">노래 만들러 가기</a></p></section>' });
 
 /* ---------- 파일 ---------- */
-for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'talk.js', 'guess.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
+for (const f of ['app.js', 'view.js', 'match.js', 'places.js', 'worker.js', 'play.js', 'tune.js', 'hum.js', 'sound.js', 'notices.js', 'tabs.js', 'disc.js', 'edit.js', 'deck.js', 'talk.js', 'guess.js', 'brag.js', 'scene.js', 'film.js']) fs.cpSync(path.join(web, 'app', f), path.join(out, APP, f));
 fs.cpSync(path.join(web, 'instruments'), path.join(out, 'instruments'), { recursive: true });
 if (songs.length) fs.cpSync(path.join(web, 'songs'), path.join(out, 'songs'), { recursive: true });
 const built = path.join(root, 'engine-web/out/wwwroot/_framework');
