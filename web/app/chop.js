@@ -1,7 +1,7 @@
 // The visitor's recording cut into pieces: "아, 오, 쿵, 치" becomes four sounds, and each one plays the lead's notes or takes over one drum.
 // cuts() finds where the voice stops or dips, chopped() decides who plays what, bench() draws the pieces so they can be heard, trimmed, split and moved. Nothing here is kept or sent.
 import { sample, ROLES } from './sound.js';
-const { max, min, abs, sqrt, floor, round } = Math, RATE = 44100, HOP = 441, MOST = 8, LEAST = .05;
+const { max, min, abs, sqrt, floor, ceil, round } = Math, RATE = 44100, HOP = 441, MOST = 8, LEAST = .05;
 /** The places this song has: the lead always, a drum only when the song strikes it. */
 export const rolesIn = s => { const struck = new Set(s.tracks.filter(t => t.instrument === 'drums').flatMap(t => t.notes.map(n => n[2]))); return Object.keys(ROLES).filter(k => !ROLES[k][2] || ROLES[k][2].some(key => struck.has(key))); };
 
@@ -32,9 +32,11 @@ export function cuts(x) {
 /** How bright a piece is, 0 to 1: the share of its strength above about 3 kHz. A mouthed kick is near 0, a "치" near 1. */
 function bright(x) { let y = 0, all = 0, high = 0; const a = 1 - Math.exp(-2 * Math.PI * 3000 / RATE); for (const v of x) { y += a * (v - y); all += v * v; high += (v - y) ** 2; } return high / (all || 1); }
 
+let recorded = 0;       // every recording, and every change to one, has a number of its own
 /** A recording ready for the bench, or null when there is nothing to hear. One sound plays the lead; several are shared out by how they sound. */
 export function chopped(x, low, roles) {
-  const own = { x, low, v: 1, sel: 0, parts: cuts(x) };
+  const own = { x, low, v: ++recorded, sel: 0, parts: cuts(x) };
+  if (!own.parts.length) own.parts = [{ from: 0, to: x.length }];       // one very short tap: the whole recording is the sound
   own.parts = own.parts.map(p => ({ ...p, role: 'lead' })).filter(p => made(own, p));
   if (!own.parts.length) return null;
   const heard = own.parts.map(p => ({ p, s: made(own, p), b: bright(x.subarray(p.from, p.to)) })), drums = roles.some(k => ROLES[k][2]);
@@ -68,25 +70,27 @@ const sec = n => `${(n / RATE).toFixed(2)}초`;
 export function bench(el, own, { star, roles, name, hear, changed, back }) {
   const word = p => made(own, p) ? p.role === 'lead' ? star : ROLES[p.role][1] : '너무 짧음';
   el.className = 'note busy chop'; el.hidden = false;
+  // form="": the sliders stay out of the form's own checks, where a rounding error in min or max would silently stop "이 소리로 다시 연주"
   const draw = focus => {
     const all = own.parts, p = all[own.sel = min(own.sel, all.length - 1)], s = made(own, p), used = all.filter((q, i) => i < own.sel && q.role !== 'none').at(-1), next = all.find((q, i) => i > own.sel && q.role !== 'none'), lo = used?.to ?? 0, hi = next?.from ?? own.x.length;
     el.innerHTML = `<p role="status">${all.length > 1 ? `<b>내 소리를 ${all.length}조각으로 잘랐습니다.</b> 조각을 눌러 들어 보고 쓸 곳을 고르세요.` : `<b>내 소리 악기를 만들었습니다.</b> ${s?.pitched ? `녹음한 음은 ${name(s.root)}입니다.` : '음높이가 없는 소리라 한 번씩 울립니다.'}`}</p>
 <canvas aria-hidden="true"></canvas><div class="row cuts" role="group" aria-label="자른 조각">${all.map((q, i) => `<button type="button" data-k="${i}" aria-pressed="${i === own.sel}">${i + 1} <small>${word(q)}</small></button>`).join('')}</div>
 <label>${own.sel + 1}번 조각을 쓸 곳<select>${Object.keys(ROLES).map(k => `<option value="${k}"${k === p.role ? ' selected' : ''}${roles.includes(k) ? '' : ' disabled'}>${k === 'lead' ? `${star}의 선율` : ROLES[k][0]}${roles.includes(k) ? '' : ', 이 노래에 없음'}</option>`).join('')}</select></label>
-<label>시작 <output>${sec(p.from)}</output><input type="range" data-edge="from" min="${lo / RATE}" max="${p.to / RATE - LEAST}" step="any" value="${p.from / RATE}"></label>
-<label>끝 <output>${sec(p.to)}</output><input type="range" data-edge="to" min="${p.from / RATE + LEAST}" max="${hi / RATE}" step="any" value="${p.to / RATE}"></label>
+<label>시작 <output>${sec(p.from)}</output><input type="range" form="" data-edge="from" min="${lo / RATE}" max="${hi / RATE}" step="any" value="${p.from / RATE}"></label>
+<label>끝 <output>${sec(p.to)}</output><input type="range" form="" data-edge="to" min="${lo / RATE}" max="${hi / RATE}" step="any" value="${p.to / RATE}"></label>
 <div class="row"><button type="button" data-split${all.length >= MOST || p.to - p.from < RATE * LEAST * 3 ? ' disabled' : ''}>둘로 자르기</button><button type="button" data-back>원래 악기로</button><button type="submit" class="go">이 소리로 다시 연주</button></div>`;
-    const wave = el.querySelector('canvas'), touch = to => { Object.assign(p, to); own.v++; changed(); }, play = () => { const q = own.parts[own.sel], m = made(own, q); if (m) hear(own.x.subarray(q.from, q.to)); };
+    const wave = el.querySelector('canvas'), touch = to => { Object.assign(p, to); own.v = ++recorded; changed(); }, play = () => { const q = own.parts[own.sel], m = made(own, q); if (m) hear(own.x.subarray(q.from, q.to)); };
     paint(wave, own);
     wave.onclick = e => { const at = (e.offsetX / wave.clientWidth) * own.x.length, k = all.findIndex(q => at >= q.from && at < q.to); if (k >= 0) { own.sel = k; draw(); play(); } };
     for (const b of el.querySelectorAll('[data-k]')) b.onclick = () => { own.sel = +b.dataset.k; draw(`[data-k="${own.sel}"]`); play(); };
     el.querySelector('select').onchange = e => { touch({ role: e.target.value }); draw('select'); };
     for (const r of el.querySelectorAll('[data-edge]')) {
-      r.oninput = () => { p[r.dataset.edge] = max(0, min(own.x.length, round(r.value * RATE))); r.parentNode.querySelector('output').textContent = sec(p[r.dataset.edge]); r.setAttribute('aria-valuetext', sec(p[r.dataset.edge])); paint(wave, own); };
+      r.oninput = () => { const least = ceil(LEAST * RATE), at = round(r.value * RATE); p[r.dataset.edge] = r.dataset.edge === 'from' ? max(0, min(p.to - least, at)) : min(own.x.length, max(p.from + least, at)); r.value = p[r.dataset.edge] / RATE;       // both sliders run over the same stretch, and one stops before the other
+        r.parentNode.querySelector('output').textContent = sec(p[r.dataset.edge]); r.setAttribute('aria-valuetext', sec(p[r.dataset.edge])); paint(wave, own); };
       r.onchange = () => { r.oninput(); touch({}); draw(`[data-edge="${r.dataset.edge}"]`); play(); };
       r.setAttribute('aria-valuetext', sec(p[r.dataset.edge]));
     }
-    el.querySelector('[data-split]').onclick = () => { const at = middle(own.x, p); all.splice(own.sel, 1, { from: p.from, to: at, role: p.role }, { from: at, to: p.to, role: p.role }); own.v++; changed(); draw(`[data-k="${own.sel}"]`); play(); };
+    el.querySelector('[data-split]').onclick = () => { const at = middle(own.x, p); all.splice(own.sel, 1, { from: p.from, to: at, role: p.role }, { from: at, to: p.to, role: p.role }); own.v = ++recorded; changed(); draw(`[data-k="${own.sel}"]`); play(); };
     el.querySelector('[data-back]').onclick = back;
     if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
   };

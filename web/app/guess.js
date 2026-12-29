@@ -76,7 +76,7 @@ export const recordHtml = done => {
 export function guessHtml(a, data, names, now) {
   const back = again(data);
   return `<div class="guess" id="guess"><h3 id="t-guess">${headHtml(a)}</h3>
-<p>세 개까지 고르면 이 기기에 남고, <span id="guess-when">${when(data.week, now)}</span> 몇 개를 맞혔는지 첫 화면에서 알려 드립니다.${back ? ` “음색”처럼 어떤 소리인지 알 수 없는 말을 빼면, 지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번).` : ''}</p>
+<p>세 개까지 고르면 이 기기에 남습니다. <span id="guess-when">${when(data.week, now)}</span> 채점해서 몇 개를 맞혔는지 첫 화면에서 알려 드립니다.${back ? ` “음색”처럼 어떤 소리인지 알 수 없는 말을 빼면, 지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번).` : ''}</p>
 <label for="guess-who">가수</label><select id="guess-who">${names.map(x => `<option value="${esc(x.slug)}"${x.slug === a.slug ? ' selected' : ''}>${esc(plain(x.name))}</option>`).join('')}</select>
 <p class="trail" id="guess-hint">${hintHtml(a, data)}</p>
 <div class="cases" id="guess-words" role="group" aria-label="다음 주에 올 것 같은 말, 세 개까지">${wordsHtml(a, data)}</div>
@@ -90,7 +90,7 @@ export function guessHtml(a, data, names, now) {
 export function guess({ store, changed, latest }) {
   const $ = id => document.getElementById(id), box = $('guess');
   if (!box) return null;
-  let data = null, a = null, picked = [], asked = '';
+  let data = null, a = null, picked = [], asked = '', gone = null;       // gone: the data did not come; again() asks for it once more, when there is something to ask
   const drafts = new Map();      // picked but not settled, kept while the visitor looks at other musicians
   const kept = () => read(store.get('guess')), note = html => { $('guess-note').innerHTML = html; };
   const buttons = () => { for (const b of box.querySelectorAll('[data-word]')) b.setAttribute('aria-pressed', picked.includes(b.dataset.word)); };
@@ -103,7 +103,10 @@ export function guess({ store, changed, latest }) {
     if (drafts.has(a.slug)) unsettled(); else note(mine ? `${openHtml(mine)} 그 전까지는 바꿀 수 있습니다.` : '');
     $('guess-record').innerHTML = recordHtml(kept().done);
   }
-  const waiting = () => { note('가수별 자료를 아직 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); };
+  const waiting = () => {
+    note(!gone ? '가수별 자료를 받는 중입니다. 잠시 뒤 다시 눌러 주세요.' : gone.again ? '<b>가수별 자료를 받지 못해 지금은 고를 수 없습니다.</b> <button type="button">다시 하기</button>' : '이번 자료에 가수가 없어 지금은 고를 수 없습니다. 다음 측정이 나오면 다시 열립니다.');
+    const b = $('guess-note').querySelector('button'); if (b) b.onclick = () => { const { again } = gone; gone = null; waiting(); again(); };
+  };
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-word]'); if (!b) return;
     if (!data) return waiting();
@@ -122,23 +125,24 @@ export function guess({ store, changed, latest }) {
     drafts.delete(who.slug); draw(); changed();
   };
   $('guess-drop').onclick = () => { const all = kept(); drafts.delete(a.slug); delete all.open[a.slug]; store.set('guess', all); draw(); changed(); $('guess-go').focus(); };
-  const show = name => {
-    if (!data) { asked = name; return; }
+  const show = (name, stay) => {
+    if (!data) { asked = name; if (gone) waiting(); return box.scrollIntoView({ block: 'start' }); }
     const found = guessable(data).find(x => x.name === name); if (found) { a = found; draw(); } else if (kept().done.some(g => g.name === name) || data.artists.some(x => x.name === name)) note(`<b>${esc(plain(name))}</b>${josa(name, '은/는')} 이번 주에 부른 AI가 세 곳이 안 되거나 소리말이 없어 고를 수 없습니다. 다른 가수를 골라 주세요.`);
-    box.scrollIntoView({ block: 'start' });
+    if (!stay) box.scrollIntoView({ block: 'start' });
   };
-  return { show, arrived(d) {
+  return { show, lost(again) { gone = { again }; if (asked || $('guess-note').textContent) waiting(); }, arrived(d) {
     if (!d?.artists?.length) return;
+    gone = null;
     const list = guessable(d), before = $('guess-who').value; if (!list.length) return;
     data = d; const next = settle(store.get('guess'), d); if (Object.keys(kept().open).length !== Object.keys(next.open).length) store.set('guess', next);
     $('guess-who').innerHTML = [...list].sort((x, y) => x.name.localeCompare(y.name, 'ko')).map(x => `<option value="${esc(x.slug)}">${esc(plain(x.name))}</option>`).join('');
     $('guess-when').textContent = when(d.week);
-    a = list.find(x => x.slug === before) || list[0]; draw(); if (asked) show(asked); asked = '';
+    a = list.find(x => x.slug === before) || list[0]; draw(); if (asked) show(asked, true); asked = '';       // the page is already there
   } };
 }
 /** The line for the first screen: the marks that came with this week, else what is still waiting. */
 export function guessLine(kept, week, now) {
-  const { open, done } = read(kept), fresh = done.filter(g => week && (g.seen || g.on) === week), wait = Object.values(open).reverse(), more = n => n > 1 ? ` <span class="src">외 ${n - 1}명</span>` : '';
-  return fresh.length ? `<b>지난번에 맞혀 본 말</b> ${doneHtml(fresh[0])}${more(fresh.length)} <a href="#t-guess" data-guess="${esc(fresh[0].name)}">다음 주도 맞히기</a>`
-    : wait.length ? `<b>맞히기</b> ${openHtml(wait[0], now)}${more(wait.length)} <a href="#t-guess" data-guess="${esc(wait[0].name)}">바꾸기</a>` : '';
+  const { open, done } = read(kept), fresh = done.filter(g => week && (g.seen || g.on) === week), wait = Object.entries(open).map(([slug, g]) => ({ ...g, slug })).reverse(), more = n => n > 1 ? ` <span class="src">외 ${n - 1}명</span>` : '';
+  return fresh.length ? `<b>지난번에 맞혀 본 말</b> ${doneHtml(fresh[0])}${more(fresh.length)} <span class="src">${entity(fresh[0].slug, `genrank.com/ko-kr/e/${esc(fresh[0].slug)}`)}</span> <a href="#t-guess" data-guess="${esc(fresh[0].name)}">다음 주도 맞히기</a>`
+    : wait.length ? `<b>맞히기</b> ${openHtml(wait[0], now)}${more(wait.length)} <span class="src">${entity(wait[0].slug, `genrank.com/ko-kr/e/${esc(wait[0].slug)}`)}</span> <a href="#t-guess" data-guess="${esc(wait[0].name)}">바꾸기</a>` : '';
 }

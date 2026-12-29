@@ -74,14 +74,14 @@ export function named(text, artists) {
   return best.at || family(text, artists);
 }
 /** People write "비발디처럼" for 안토니오 비발디. Last parts that are everyday words do not stand for anyone. The one named most answers when several share it. */
-const NOT_FAMILY = /^(?:걸스|게이|데이|레전드|레코드|라이트|리라|마스|몽키|뮤직|밸리|버니|베이브|보이|북스토어|브라더스|비버|선교단|소닉|스카이|스타|스톤스|스테레오|스파이스|시가렛츠|아이들|앙상블|애플|양키|어반|어스|어게인|언더그라운드|엽전들|오렌지스|오션|울프|워십|원더|유나이티드|유스|자유|주니어|찬양|찬양팀|캐슬|컬처|클랜|키스|키즈|타이거|테이블|트윈|트윈즈|파이브|파이터스|파크|페퍼스|풍류|프로젝트|피스|하우스|힐스)$/;
+const NOT_FAMILY = /^(?:구미|그레이스|나나|디스코|듀오|라인|레이크|마이|밴드|샤니|소울|스트레이트|에그|위브|위시|이기|이어|케이씨|클럽|펑크|폴스|헤즈|화이트|힐링보이스|걸스|게이|데이|레전드|레코드|라이트|리라|마스|몽키|뮤직|밸리|버니|베이브|보이|북스토어|브라더스|비버|선교단|소닉|스카이|스타|스톤스|스테레오|스파이스|시가렛츠|아이들|앙상블|애플|양키|어반|어스|어게인|언더그라운드|엽전들|오렌지스|오션|울프|워십|원더|유나이티드|유스|자유|주니어|찬양|찬양팀|캐슬|컬처|클랜|키스|키즈|타이거|테이블|트윈|트윈즈|파이브|파이터스|파크|페퍼스|풍류|프로젝트|피스|하우스|힐스)$/;
 function family(text, artists) {
   const name = stranger(text).toLowerCase();
   if (name.length < 2 || NOT_FAMILY.test(name)) return null;
   return artists.filter(a => spellings(a).some(s => s.includes(' ') && s.split(' ').at(-1).toLowerCase() === name)).sort((a, b) => (b.n || 0) - (a.n || 0))[0] || null;
 }
 /** Whom "…처럼" asks for when no such musician is in the answers: the word in front of it, unless it is a scene ("비처럼", "꿈처럼"). */
-const LIKE = /^(?:이|그|저|것|이것|그것|저것|전|위|예전|평소|처음|언제나|마치|비|눈|별|달|해|불|물|바람|파도|하늘|햇살|노을|안개|새|나비|꽃|나무|숲|강|산|영화|드라마|동화|만화|게임|광고|축제|파티|클럽|콘서트|라디오|천사|악마|아이|어른|사람|친구|연인|엄마|아빠|자장가|행진곡|왈츠|재즈|발라드|트로트|클래식|힙합|댄스|락|록)$/;
+const LIKE = /^(?:이|그|저|것|이것|그것|저것|전|위|예전|평소|처음|언제나|마치|비|눈|별|달|해|불|물|바람|파도|하늘|햇살|노을|안개|새|나비|꽃|나무|숲|강|산|영화|드라마|동화|만화|게임|광고|축제|파티|클럽|콘서트|라디오|천사|악마|아이|어른|사람|친구|연인|엄마|아빠|자장가|행진곡|왈츠|재즈|발라드|트로트|클래식|힙합|댄스|락|록|디스코|펑크|펑키|소울|하우스|테크노|밴드|듀오|솔로|오케스트라|합창|라인|화이트|블랙)$/;
 export function stranger(text) {
   const m = text.match(/(?:^|[\s"“'‘(,.])([가-힣A-Za-zÀ-ÿ0-9.&'’-]{2,20})["”'’]?\s*처럼/), name = m?.[1];
   return !name || LIKE.test(name) || /(?:[은는한던을를의에서]|것|때|날|밤|시절)$/.test(name) || [WISH, SCENE].some(list => Object.values(list).some(rx => new RegExp(rx, 'i').test(name))) ? '' : name;
@@ -98,9 +98,11 @@ export function twinGroups(artists) {
 }
 /** Musicians only one of the six AIs named this week, who came up in the same genre and were described with the same words as this artist: ask any other AI and they do not come up.
  *  Needs GenRank's answers side by side; no single AI can tell which names the others leave out. */
+/** Everybody knows these, or nobody can hear them: not names to discover. */
+const NOT_NEW = /라흐마니노프|모차르트|베토벤|쇼팽|비발디|드뷔시|차이콥스키|요한 제바스티안 바흐|왕산악|우륵|박연/;
 export function rare(artist, artists) {
   const mine = new Set((artist?.words || []).map(w => w[0]).filter(w => !VAGUE.has(w)));
-  return artists.filter(a => a.only !== undefined && a.slug !== artist?.slug && a.in?.some(c => artist?.in?.includes(c))).map(a => ({ ...a, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length)
+  return artists.filter(a => a.only !== undefined && !NOT_NEW.test(a.name) && a.slug !== artist?.slug && a.in?.some(c => artist?.in?.includes(c))).map(a => ({ ...a, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length)
     .sort((a, b) => b.shared.length - a.shared.length || !!b.quotes.length - !!a.quotes.length || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || (a.name < b.name ? -1 : 1));
 }
 /* Kinds of music whose listeners overlap: tried first when nobody in the artist's own kind shares a word */
@@ -109,7 +111,7 @@ const KIN = { rock: ['indie', 'jpop'], indie: ['rock', 'rnb'], jpop: ['rock', 'i
 export function nextUp(artist, artists) {
   const near = rare(artist, artists); if (near.length || !artist) return near;
   const mine = new Set((artist.words || []).map(w => w[0]).filter(w => !VAGUE.has(w))), kin = new Set((artist.in || []).flatMap(c => KIN[c] || []));
-  const far = artists.filter(a => a.only !== undefined && a.slug !== artist.slug && a.quotes?.length).map(a => ({ ...a, apart: true, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length);
+  const far = artists.filter(a => a.only !== undefined && !NOT_NEW.test(a.name) && a.slug !== artist.slug && a.quotes?.length).map(a => ({ ...a, apart: true, shared: a.words.map(w => w[0]).filter(w => mine.has(w)) })).filter(a => a.shared.length);
   const close = a => !!a.in?.some(c => kin.has(c));
   return far.sort((a, b) => close(b) - close(a) || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || b.shared.length - a.shared.length || (a.name < b.name ? -1 : 1));
 }

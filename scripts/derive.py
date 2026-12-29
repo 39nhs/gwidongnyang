@@ -225,20 +225,22 @@ def main():
     weeks = sorted(p.name for p in RAW.iterdir() if (p / "done.json").exists())[-4:]
     # GenRank adds questions (61 became 101 on December 27). A word from a new question is not a change, so weeks are compared on the questions all of them share.
     common = set.intersection(*({r["question"]["slug"] for r in read(w)} for w in weeks))
-    with ProcessPoolExecutor(5) as pool:                     # five countings that do not need each other
-        first = pool.submit(derive, weeks[-1])               # what the page shows and picks songs by: every question of this week
+    with ProcessPoolExecutor(6) as pool:                     # countings that do not need each other
+        whole = [pool.submit(derive, w) for w in weeks]      # every question of each week. The last one is what the page shows and picks songs by
         every = list(pool.map(derive, weeks, [common] * len(weeks)))
-        data = first.result()
+        whole = [f.result() for f in whole]
+        data = whole[-1]
     this, before = every[-1], every[:-1]
     data["common"] = len(common)
-    data["weeks"] = [{"week": d["week"], **{k: d["totals"].get(k, 0) for k in ("answers", "characters", "bpm", "artists", "noSound")}} for d in [*before, data]]
+    data["weeks"] = [{"week": d["week"], **{k: d["totals"].get(k, 0) for k in ("answers", "characters", "bpm", "artists", "noSound")}, "questions": sum(1 for q in d["questions"] if q["answers"])} for d in whole]
     seen = {a["slug"] for d in before for a in d["artists"]}
     last = {a["slug"]: a for a in before[-1]["artists"]} if before else {}
     alike = {a["slug"]: a for a in this["artists"]}          # the same musicians, counted on the shared questions
     for shown in data["artists"]:
         a = alike.get(shown["slug"])
         if not a:
-            continue                                         # named only in the new questions: nothing to compare with
+            shown["apart"] = 1                                # named only in the questions that were not asked every week: nothing to compare with
+            continue
         old = {w for w, _ in last.get(a["slug"], {}).get("words", [])}
         if before and a["slug"] not in seen:
             shown["new"] = 1                                     # first time in the stored weeks
@@ -246,6 +248,8 @@ def main():
             fresh = [w for w, _ in a["words"] if w not in old]
             if fresh:
                 shown["newWords"] = fresh[:4]                    # sound words that were not there last week
+        elif before:
+            shown["back"] = 1                                    # not named last week, but in a week before that
     # the same comparison for the weeks before, so the page can show how its list has changed every week
     data["past"], was = [], set()
     for older, newer in zip(every, every[1:]):

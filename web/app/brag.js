@@ -3,13 +3,14 @@
 import { esc } from './view.js';
 import { FX } from './sound.js';
 import { base, SLOWEST, FASTEST } from './tune.js';
+import { melodic } from './edit.js';
 const NAME = 12, LINE = 40, HOPS = 5, LONGEST = 6000;
 const round = (n, k) => Math.round(n * k) / k, clean = (t, n) => [...String(t ?? '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, n).join('');
 const threes = list => Array.from({ length: Math.floor(list.length / 3) }, (_, i) => list.slice(i * 3, i * 3 + 3));
 
 /** is = what app.js keeps of a changed song: [bpm, shift, off, notes, hum, , effect]. by = who changed it, oldest first: [{k, name}]. Gives what goes after "#v=", or null when it is too long to send. */
 export function pack({ is: [bpm, shift, off, notes, hum, , fx], by, line }) {
-  const all = [1, +bpm, +shift, off, notes.flatMap(n => [n.i, round(n.at, 1000), n.key, n.to ?? -1]), (hum || []).flatMap(n => [round(n.at, 100), round(n.to, 100), n.key]), fx, by.slice(-HOPS).flatMap(b => [b.k, clean(b.name, NAME)]), clean(line, LINE)];
+  const all = [1, +bpm, +shift, off, notes.flatMap(n => [n.i, round(n.at, 1000), n.key, n.to ?? -1]), (hum || []).flatMap(n => [round(n.at, 1e4), round(n.to, 1e4), n.key]), fx, by.slice(-HOPS).flatMap(b => [b.k, clean(b.name, NAME)]), clean(line, LINE)];
   const body = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(all)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return body.length > LONGEST ? null : body.length.toString(36).padStart(3, '0') + body + 'z';          // the length shows a cut address, and no messenger drops a last letter
 }
@@ -25,6 +26,7 @@ export function unpack(code, s) {
     const tune = threes(hum).map(([at, to, k]) => ({ at, to, key: k }));
     if (!tune.every((n, i) => num(n.at, 0, 20) && num(n.to, n.at, 21) && num(n.key, 12, 115) && (!i || n.at >= tune[i - 1].at))) return null;
     const hops = Array.from({ length: by.length / 2 }, (_, i) => ({ k: clean(by[i * 2], 8), name: clean(by[i * 2 + 1], NAME) })).slice(-HOPS);
+    if (!melodic(s).some(i => !off.includes(s.tracks[i].instrument))) return null;       // nothing left to hear or to change
     const own = base(s), pace = Math.max(Math.ceil(own * SLOWEST), Math.min(Math.floor(own * FASTEST), bpm));       // as far as the dial goes
     return { is: [String(pace), String(shift), [...new Set(off)].filter(o => s.tracks.some(t => t.instrument === o)), moved, tune.length > 2 ? tune : null, null, typeof fx === 'string' && Object.hasOwn(FX, fx) ? fx : 'none'], by: hops, line: clean(line, LINE) };
   } catch { return null; }

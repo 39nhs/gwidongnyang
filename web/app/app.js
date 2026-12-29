@@ -1,7 +1,7 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
 import { choose, named, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
-import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape } from './view.js';
+import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, firstTime } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
 import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced, starOf } from './tune.js';
@@ -21,13 +21,13 @@ const app = new URL('./', import.meta.url).href, base = new URL('../', app).href
 const form = $('#ask'), state = new URL(location.href).searchParams.get('state');
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('gwidongnyang.' + k)); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem('gwidongnyang.' + k, JSON.stringify(v)); } catch { /* full or blocked: the song still plays */ } },
+  set: (k, v) => { try { localStorage.setItem('gwidongnyang.' + k, JSON.stringify(v)); return true; } catch { return false; /* full or blocked: the song still plays */ } },
 };
 const RATE = 44100;
 let data, artist = null, heard = null, ready = [], live = false;
 
 /* 고친 판: what the visitor changed on each song, on this device only. A recorded sound is never kept, only the notes read from a tune. */
-const changes = { all: () => store.get('changes') || {}, put: (id, c) => { const all = changes.all(); delete all[id]; if (c) all[id] = c; store.set('changes', Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 20))); if ($('#mine')) mineList(); greet(); } };
+const changes = { all: () => store.get('changes') || {}, put: (id, c) => { const all = changes.all(); delete all[id]; if (c) all[id] = c; const held = store.set('changes', Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 20))); if ($('#mine')) mineList(); greet(); return held; } };
 /* 자랑하기: versions sent and received as addresses (brag.js) */
 const passes = { get: () => store.get('passed'), put: all => { store.set('passed', all); passList(); greet(); } };
 let gift = null;       // the version that came with this address: {id, is, by, line, code}, or {id, cut} when the address is damaged
@@ -41,6 +41,7 @@ const hide = el => { el.hidden = true; el.innerHTML = ''; };
 const sorry = (el, title, text, retry) => { note(el, `<p><b>${title}</b></p><p>${text}</p>${retry ? '<button type="button">다시 하기</button>' : ''}`); if (retry) el.querySelector('button').onclick = retry; };
 
 /* ---------- 연주 화면 ---------- */
+const KEPT = 8, SHOWN = 2;       // versions of one song kept on this device, and shown before "더 보기"
 let volume = 1;       // kept from song to song
 export function player(where, s) {
   const audio = Object.assign(document.createElement('audio'), { src: s.src, preload: 'metadata' });
@@ -199,7 +200,7 @@ function tune(id, s, carry) {
     },
   };
   /* 어떻게 바꿔 볼까요?: a line of words turns the same dials (talk.js) */
-  const people = async () => { if (home && !data) await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]); return data || (home ? { artists: [], week: '' } : (gathered ||= fetch(base + 'data/artists.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => ({ artists: [], week: '' })))); };
+  const people = async () => { if (home && !data) await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]); return data || (home ? { artists: [], week: '' } : (gathered ||= fetch(base + 'data/artists.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => Array.isArray(d?.artists) ? d : Promise.reject()).catch(() => ({ artists: [], week: '' })))); };
   const set = to => {
     dial(bpm, to.value); dial(key, to.shift); change.off.clear(); for (const k of to.off) change.off.add(k);
     effect = $('#fx').value = to.fx; if (change.off.has(s.tracks[view.i].instrument)) { view.i = melodic(s).find(i => !change.off.has(s.tracks[i].instrument)); view.pick = null; }
@@ -220,27 +221,29 @@ function tune(id, s, carry) {
   const mount = () => { if (stage.deck) board = deck(stage, stage.deck, bench); const f = stage.querySelector('.talk'); if (f) chat = talk(f, talker); };
   mount();
   /** The visitor's last version of this song, one press away, and above it the version somebody sent. Notes and instruments the song does not have are left out. */
-  let bringing = false, basis = '';       // basis: the address the version on the dials started from, or '' when it is all the visitor's own
-  const versions = () => { const c = changes.all()[id]; return c ? [c, ...(Array.isArray(c.old) ? c.old : [])] : []; };       // one of the visitor's own, and one for each version they answered
-  const putVersions = ([head, ...old]) => changes.put(id, head ? { ...head, old: old.slice(0, 3).map(o => ({ ...o, old: undefined })) } : null);
-  const bring = (is, box, html, from) => {
-    basis = from || '';
+  let bringing = false, basis = '', line = null;       // basis: the address the version on the dials started from, or '' when it is all the visitor's own. line: the kept version they go on from, or null for a new one
+  const versions = () => { const c = changes.all()[id]; return c ? [c, ...(Array.isArray(c.old) ? c.old : [])] : []; };       // newest first
+  const putVersions = ([head, ...old]) => changes.put(id, head ? { ...head, old: old.slice(0, KEPT - 1).map(o => ({ ...o, old: undefined })) } : null);
+  const bring = (is, box, html, from, at = null) => {
+    basis = from || ''; line = at;
     const [value, shift, off, notes, hum, , fx] = is, has = k => s.tracks.some(t => t.instrument === k);
     change.notes.splice(0, Infinity, ...notes.filter(n => s.tracks[n.i]).map(n => ({ ...n }))); own = null; hide(mine);
     set({ value: Math.max(+bpm.min, Math.min(+bpm.max, +value || first)), shift: +shift || 0, off: off.filter(has), fx: FX[fx] ? fx : 'none' });
     hummed = hum; shown(); bringing = true; box.innerHTML = `<p role="status">${html} 다시 연주하고 있습니다.</p>`; box.tabIndex = -1; box.focus({ preventScroll: true }); el.requestSubmit();       // the pressed button is gone: the focus waits here for the new player
   };
   const offerKept = () => {
-    for (const box of stage.querySelectorAll('.kept')) box.remove(); resumeHere = null;
+    for (const box of stage.querySelectorAll('.kept, .kept-more')) box.remove(); resumeHere = null;
     const f = stage.querySelector('.talk'), got = gift?.id === id && gift; if (!f) return;
     if (got) {
       if (!got.cut && !got.mine) remember(passes, { k: got.by.at(-1).k, id, title: s.title, names: got.by.map(b => b.name), line: got.line, about: aboutOf(got.is, true), code: got.code, at: Date.now(), answer: got.answer });
       stage.insertAdjacentHTML('afterbegin', `<div class="kept gift">${got.cut ? noticeHtml(notices.brag) : `<p role="status"><b>${got.mine ? '내가 보낸 판' : `${who(got.by.at(-1).name)}이 ${got.answer ? '이어서 고쳐 보낸 답장' : '고쳐서 보낸 판'}`}</b> ${esc(aboutOf(got.is, !got.mine).join(', '))}</p>${got.line ? `<p class="hand">“${esc(got.line)}”</p>` : ''}<div class="row"><button type="button">고친 대로 듣기</button></div>`}</div>`);
       const box = stage.querySelector('.gift'), go = box.querySelector('button'); if (go) go.onclick = () => { bring(got.is, box, got.mine ? '<b>보낸 판</b>을' : '<b>받은 판</b>을', got.code); got.sign = sign(); };
     }
+    const more = versions().length - SHOWN; if (more > 0) f.insertAdjacentHTML('beforebegin', `<details class="kept-more"><summary>고친 판 ${more}개 더 보기</summary></details>`);
+    const rest = stage.querySelector('.kept-more');
     versions().forEach((saved, i, all) => {
-      f.insertAdjacentHTML('beforebegin', `<div class="kept own"><p><b>${saved.from ? '받은 판에서 내가 고친 판' : '내가 고친 판'}</b> ${esc(saved.about.join(', '))}</p><div class="row"><button type="button">이어서 듣기</button><button type="button">지우기</button></div></div>`);
-      const box = [...stage.querySelectorAll('.kept.own')].at(-1), [go, drop] = box.querySelectorAll('button'), play = () => bring(saved.is, box, '<b>내가 고친 판</b>을', saved.from);
+      (i < SHOWN ? rest || f : rest).insertAdjacentHTML(i < SHOWN ? 'beforebegin' : 'beforeend', `<div class="kept own"><p><b>${saved.from ? '받은 판에서 내가 고친 판' : '내가 고친 판'}</b> ${esc(saved.about.join(', '))}</p><div class="row"><button type="button">이어서 듣기</button><button type="button">지우기</button></div></div>`);
+      const box = [...stage.querySelectorAll('.kept.own')].at(-1), [go, drop] = box.querySelectorAll('button'), play = () => bring(saved.is, box, '<b>내가 고친 판</b>을', saved.from, saved.at);
       go.onclick = play; if (!i) resumeHere = play;
       drop.onclick = () => { putVersions(all.filter(v => v !== saved)); offerKept(); stage.querySelector('.talk input')?.focus({ preventScroll: true }); };
     });
@@ -253,8 +256,9 @@ function tune(id, s, carry) {
   const bareOf = is => { const all = JSON.parse(is); all[5] = null; return all; };       // without the recorded sound, which is never kept or sent
   const keepChange = is => {
     const bare = bareOf(is);
-    if (JSON.stringify(bare) === asWritten || (basis && basis === gift?.code && is === gift.sign)) return false;           // somebody else's version is not the visitor's own until they change it
-    putVersions([{ at: Date.now(), title: s.title, about: aboutOf(bare), is: bare, from: basis }, ...versions().filter(v => (v.from || '') !== basis)]); return true;       // only the version it grew from is replaced
+    if (JSON.stringify(bare) === asWritten || (basis && basis === gift?.code && is === gift.sign)) return '';           // somebody else's version is not the visitor's own until they change it
+    const same = JSON.stringify(bare), others = versions().filter(v => v.at !== line && JSON.stringify(v.is) !== same), at = Math.max(Date.now(), ...versions().map(v => v.at + 1)), held = putVersions([{ at, title: s.title, about: aboutOf(bare), is: bare, from: basis }, ...others]); line = at;       // only the version it grew from is replaced
+    return !held ? '이 브라우저에 저장하지 못했습니다. 이 쪽을 닫으면 고친 내용이 사라지니, 아래에서 MIDI나 WAV를 받아 두세요.' : `고친 내용은 이 기기에 남아, 다른 노래를 듣거나 다음에 다시 와도 이어서 고칠 수 있습니다.${others.length >= KEPT ? ` 한 노래에 ${KEPT}판까지 남아, 가장 오래된 판은 지웠습니다.` : ''}`;
   };
   brag();
   function brag() {
@@ -292,7 +296,7 @@ function tune(id, s, carry) {
       const { laid } = song, t = tuned(editSong(laid ? withSong(s, laid) : s, s, lead, change), speed, shift);
       played = { speed, shift, laid }; last = asked; const kept = keepChange(asked), theirs = !!gift && basis === gift.code && gift.sign === asked && !gift.mine; resumeHere = null; hide($('#brag-note') || document.createElement('p'));
       const name = `${esc(s.title)} ${laid ? '내 선율 ' : ''}${t.pace}BPM`;
-      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${mineNow || effect !== 'none' ? `<p>${[...(mineNow ? whoPlays(mineNow, starOf(s)) : []), effect !== 'none' && `${starOf(s)}에 건 이펙터: ${FX[effect][0]}`].filter(Boolean).join('. ')}</p>` : ''}${kept ? `<p>고친 내용은 이 기기에 남아, 다른 노래를 듣거나 다음에 다시 와도 이어서 고칠 수 있습니다.${own ? ' 녹음한 소리는 남기지 않습니다.' : ''}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button>${kept ? '<a class="button" href="#brag" data-brag>자랑하기</a>' : ''}</div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
+      note(report, `<p role="status"><b>${t.pace} BPM, ${esc(keyKo(t.key))}로 다시 연주했습니다.</b> 이 기기에서 ${Math.max(1, Math.round((Date.now() - start) / 1000))}초 걸렸습니다. 위에서 들립니다.</p>${laid ? laidHtml(laid, s, speed) : ''}${mineNow || effect !== 'none' ? `<p>${[...(mineNow ? whoPlays(mineNow, starOf(s)) : []), effect !== 'none' && `${starOf(s)}에 건 이펙터: ${FX[effect][0]}`].filter(Boolean).join('. ')}</p>` : ''}${kept ? `<p>${kept}${own ? ' 녹음한 소리는 남기지 않습니다.' : ''}</p>` : ''}<div class="row"><a class="button" href="${made[1]}" download="${name}.mid">바꾼 MIDI</a><a class="button" href="${made[0]}" download="${name}.wav">바꾼 WAV</a><button type="button" data-back>원래 연주로</button>${kept ? '<a class="button" href="#brag" data-brag>자랑하기</a>' : ''}</div>${s.credits?.length ? `<p class="src">녹음 악기: ${s.credits.map(esc).join(', ')}</p>` : ''}`);
       told = `<p role="status"><b>고친 대로 연주합니다.</b></p>${report.querySelector('.row').outerHTML}`; talked.before = null; talked.failed = false; if (talked.asked) talked.done = report.querySelector('.row').outerHTML;
       const was = stage.contains(document.activeElement) && document.activeElement;
       const audio = player(stage, { ...t, src: made[0] }); picture(id, t); mount();
@@ -382,6 +386,8 @@ function listen() {
 
 /* ---------- 주문 ---------- */
 /** What is being asked for: the pressed buttons, or the line, or the example the page shows. */
+/** A button pressed before the songs were here is pressed again, or says that they did not come. */
+function press1() { const b = pending; pending = null; if (!b) return; if (ready.length) b.click(); else { tell(work, notices.song, () => b.click()); toSong(); } }
 let pressed = '', pending = null;      // pending: a button pressed before the list of songs was here
 const order = () => orderText({ wish: pressed || $('#wish').value.trim() || (heard ? '' : $('#wish').dataset.example || ''), reference: $('#reference').value.trim(), heard, artist, week: data?.week });
 /** The order sheet further down the page follows the same words. */
@@ -422,8 +428,15 @@ const toSong = () => {
   const top = $('#stage').getBoundingClientRect().top;
   if (top < 48 || top > innerHeight * .4) $('#stage').scrollIntoView({ block: 'start' });
 };
+/** The list of finished songs. */
+const list = () => fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).then(l => Array.isArray(l) ? l : []).catch(() => []);
+let opened, begun = false;
+const opening = new Promise(done => { opened = () => { begun = true; done(); }; });
 async function send(body) {
+  if (!begun) { note(work, '<p role="status"><b>노래 목록을 받는 중입니다.</b> 다 받으면 바로 골라 들려 드립니다.</p>', 'busy'); toSong(); await opening; }
+  if (!live && !ready.length) ready = await list();
   if (!live && ready.length) return answer(body);
+  if (!live && !document.body.dataset.api) { tell(work, notices.song, () => send(body)); return toSong(); }
   for (const b of $$('button[type=submit]')) b.disabled = true;
   note(work, '<p role="status"><b>주문을 보내는 중</b></p>', 'busy');
   toSong();
@@ -464,6 +477,7 @@ function answer(body) {
   const made = madeFor(artist, ready, body.wish), choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
   offer(choice.mood.key, choice.star.key, { choice, own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
 }
+let asking = 0;       // the order that counts: the last one
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
@@ -471,27 +485,30 @@ async function offer(mood, star, told, body) {
   swaps(s);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
-  history.replaceState(null, '', '#' + s.id);
+  if (location.hash !== '#' + s.id) history[playing && ready.some(x => '#' + x.id === location.hash) ? 'pushState' : 'replaceState'](null, '', '#' + s.id);       // back goes to the song before
+  const turn = ++asking, wait = setTimeout(() => work.insertAdjacentHTML('afterbegin', `<p role="status" class="coming"><b>“${esc(s.title)}”${josa(s.title, '을/를')} 받는 중입니다.</b></p>`), 1200);
   try {
     const res = await fetch(`${base}songs/${s.id}/song.json`);
     if (!res.ok) throw new Error(res.status);
     const song = await res.json();
-    if (location.hash === '#' + s.id) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
-  } catch { tell(work, notices.song, () => offer(mood, star, told, body)); }
+    if (turn === asking) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
+  } catch { if (turn === asking) tell(work, notices.song, () => offer(mood, star, told, body)); }
+  finally { clearTimeout(wait); if (turn === asking) work.querySelector('.coming')?.remove(); }
 }
 /** The twelve buttons show which song is on, and the order sheet button copies the same choice in words. */
 let on = {};
 function swaps(s) {
   on = { mood: s.mood, star: s.star };
   for (const b of $$('[data-mood], [data-star]')) b.setAttribute('aria-pressed', on[b.dataset.mood ? 'mood' : 'star'] === (b.dataset.mood || b.dataset.star));
-  work.querySelector('[data-order]').onclick = e => copy(e.target, order());
-  work.querySelector('[data-share]').onclick = e => { const url = `${base}songs/${s.id}/`; share(e.target, { title: `${s.title} (귀동냥)`, url }, url); };
+  const sheet = work.querySelector('[data-order]'), send1 = work.querySelector('[data-share]');       // not there while a notice stands in their place
+  if (sheet) sheet.onclick = e => copy(e.target, order());
+  if (send1) send1.onclick = e => { const url = `${base}songs/${s.id}/`; share(e.target, { title: `${s.title} (귀동냥)`, url }, url); };
   writeOrder();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-mood], [data-star]');
   if (!b) return;
-  if (!ready.length) { pending = b; return; }
+  if (!ready.length) { pending = b; if (begun) list().then(l => { ready = l; press1(); }); return; }
   const { mood, star } = { ...on, ...b.dataset };
   pressed = `${MOODS[mood]}, 주인공 악기는 ${STARS[star]}.`;
   offer(mood, star, { why: `<p>누른 단추: <b>${MOODS[mood]}</b>, <b>${STARS[star]}</b></p>` });
@@ -546,13 +563,15 @@ function show(id, s, src = f => `${API}api/songs/${id}/${f}`) {
 function again(s) {
   const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week;
   const fresh = !a?.slug ? [] : later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : a.newWords || [];
-  return `<b>지난번에 받은 노래</b> <a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}에게 이번 주 새로 붙은 말: ${fresh.length ? fresh.map(said).join(' ') : '없음'} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}` : ''}`;
+  const news = !fresh.length && !later && firstTime(a) ? `: ${firstTime(a)}` : `에게 이번 주 새로 붙은 말: ${fresh.length ? fresh.map(said).join(' ') : '없음'}`;
+  return `<b>지난번에 받은 노래</b> <a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}${news} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}` : ''}`;
 }
-/** The line under the slip: what this device remembers. A first visit keeps the sentence the page came with. */
+/** The line under the slip: what this device remembers. One line, so the song stays on the first screen; the rest is a press away. A first visit has nothing there. */
 function greet() {
   const el = $('#again'), all = changes.all(), last = (store.get('songs') || []).find(s => s.title), mine = Object.keys(all)[0]; if (!el) return;
-  el.dataset.first ??= el.innerHTML;
-  el.innerHTML = [mine && `<b>내가 고친 노래</b> ${keptLink(mine, all[mine])}`, last && again(last), bragLine(passed(passes), base), guessLine(store.get('guess'), data?.week)].filter(Boolean).map(t => `<span>${t}</span>`).join('') || el.dataset.first;
+  const guessed = guessLine(store.get('guess'), data?.week), marked = guessed.startsWith('<b>지난번');       // marks that came this week go first
+  const all1 = [marked && guessed, mine && `<b>내가 고친 노래</b> ${keptLink(mine, all[mine])}`, last && again(last), bragLine(passed(passes), base), !marked && guessed].filter(Boolean).map(t => `<span>${t}</span>`), was = el.querySelector('details')?.open;
+  el.hidden = !all1.length; el.innerHTML = (all1[0] || '') + (all1.length > 1 ? `<details${was ? ' open' : ''}><summary>지난번 것 ${all1.length - 1}가지 더 보기</summary>${all1.slice(1).join('')}</details>` : '');
 }
 const keptLink = (id, c) => `<a href="${base}songs/${esc(id)}/" data-play="${esc(id)}" data-resume>${esc(c.title)} 이어서 듣기</a> <span class="src">${esc(c.about.join(', '))}</span>`;
 function mineList() {
@@ -574,7 +593,7 @@ if (game && new URL(location.href).searchParams.get('guess')) game.show(new URL(
 async function start() {
   form.onsubmit = async e => {
     e.preventDefault();
-    if (home && !data) { const b = form.querySelector('.go'); b.disabled = true; await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]); b.disabled = false; }
+    if (home && !data) { const b = form.querySelector('.go'); b.disabled = true; const wait = setTimeout(() => tell($('#tell') || work, notices.coming), 400); await Promise.race([arrived, new Promise(r => setTimeout(r, 4000))]); clearTimeout(wait); b.disabled = false; }
     if (document.activeElement === $('#reference')) $('#reference').blur();
     if (home) {                                    // one line says it all: the artist is read out of the sentence, and an empty line means the example
       const box = $('#wish');
@@ -600,14 +619,14 @@ async function start() {
   // a song's link is its own page; here it plays on the record instead
   addEventListener('click', e => { const a = e.target.closest?.('a[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const id = a.dataset.play; if ('resume' in a.dataset) { if (playing === id && resumeHere) { toSong(); return resumeHere(); } resume = id; } if (location.hash === '#' + id) open(); else location.hash = id; });
   const studio = document.body.dataset.api || !location.hostname.endsWith('.github.io');      // the public pages have no studio to ask
-  [live, ready] = await Promise.all([state === 'closed' || !studio ? false : call('hello').then(() => true, () => false), fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).catch(() => [])]);
+  [live, ready] = await Promise.all([state === 'closed' || !studio ? false : call('hello').then(() => true, () => false), list()]);
   if ($('#ready')) $('#ready').hidden = live || !ready.length;
   document.body.classList.toggle('live', live);       // the studio changes a song by writing it again, not on the record
   const saved = home || form.dataset.artist ? null : store.get('draft');
   if (saved) { $('#wish').value = saved.wish || ''; $('#reference').value = saved.reference || ''; heard = saved.heard; showHeard(); }
   const first = home && ready.find(x => x.id === work.dataset.example);
   if (first) swaps(first);                         // the buttons know which song is on before the artist data arrives
-  open(); if (pending && ready.length) pending.click(); pending = null;
+  opened(); open(); if (!live) press1();
   if (home) buttons();
   const load = async () => {
     hide($('#data-note'));
@@ -616,15 +635,16 @@ async function start() {
       if (state === 'slow') await new Promise(r => setTimeout(r, 9000));
       const res = await fetch(base + (state === 'error' ? 'data/none.json' : 'data/artists.json'), { signal: AbortSignal.timeout?.(GIVE_UP_AFTER) });
       if (!res.ok) throw new Error(res.status);
-      data = await res.json();
+      const got = await res.json(); if (!Array.isArray(got?.artists)) throw new Error('shape');
+      data = got;
       if (state === 'empty') data.artists = [];
       if (state === 'old') data.week = '2026-11-01';
       clearTimeout(slow); hide($('#data-note'));
       const days = Math.floor((Date.now() - Date.parse(data.week)) / 864e5);
-      if (!data.artists.length) tell($('#data-note'), notices.empty);
+      if (!data.artists.length) { tell($('#data-note'), notices.empty); game?.lost(); }
       else if (state === 'api' || data.failed) tell($('#data-note'), notices.api(state === 'api' ? 503 : data.failed, data.week));
       else if (days > OLD_AFTER_DAYS) tell($('#data-note'), notices.old(days, data.week));
-    } catch { clearTimeout(slow); return tell($('#data-note'), notices.error, load); }
+    } catch { clearTimeout(slow); game?.lost(load); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
     game?.arrived(data); greet();
