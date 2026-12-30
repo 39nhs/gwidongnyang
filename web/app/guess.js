@@ -13,11 +13,8 @@ const isWeek = w => typeof w === 'string' && /^\d{4}-\d\d-\d\d$/.test(w);
 
 /** [week, what the AIs said about the sound], oldest first and this week last. */
 export const series = (a, data) => [...(a.trail || []).map((words, i) => [data.weeks[i], clear(words)]), [data.week, clear(a.asked || a.words.map(w => w[0]))]].filter(([w]) => isWeek(w));
-/** Musicians worth guessing: three AIs or more name them every week, and some word came at least once. Without earlier weeks, this week alone decides. */
-export function guessable(data) {
-  const often = data.artists.some(a => a.trail) ? a => a.trail : a => a.n > 0;      // n is 0 unless three AIs named them (build-site.mjs)
-  return data.artists.filter(a => often(a) && series(a, data).some(([, words]) => words.length));
-}
+/** The musicians to guess for: those three AIs or more named this week, the ones with a page of their own. n is 0 for the others (build-site.mjs). */
+export const guessable = data => data.artists.filter(a => a.n > 0);
 /** The words to choose from: all that came for this musician, filled up with the ones the AIs use most. */
 export function options(a, data, also = []) {
   const count = {}, own = new Set([...also, ...series(a, data).flatMap(([, words]) => words)]);
@@ -73,26 +70,24 @@ export const recordHtml = done => {
   return !done.length ? '' : `<h4>지금까지 맞혀 본 것${all ? `: ${all}개 가운데 ${hit}개` : ''}</h4><ul class="lines">${done.slice(0, LISTED).map(g => `<li>${doneHtml(g)} <span class="src">${on(g.week)} 주에 고르고 ${on(g.on)} 주의 답으로 맞춰 봄. ${g.came ? `그 주에 온 말: ${g.came.length ? g.came.map(esc).join(', ') : '없음'}. ` : ''}${entity(g.slug, `genrank.com/ko-kr/e/${esc(g.slug)}`)}</span></li>`).join('')}</ul>`;
 };
 /** The whole game, built into the first HTML with one musician. names: the choices the page starts with; the rest arrive with the data. */
-export function guessHtml(a, data, names, now) {
+export function guessHtml(a, data, names, extra = '', now) {
   const back = again(data);
   return `<div class="guess" id="guess"><h3 id="t-guess">${headHtml(a)}</h3>
-<p>세 개까지 고르면 이 기기에 남습니다. <span id="guess-when">${when(data.week, now)}</span> 채점해서 몇 개를 맞혔는지 첫 화면에서 알려 드립니다.${back ? ` “음색”처럼 어떤 소리인지 알 수 없는 말을 빼면, 지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번).` : ''}</p>
-<label for="guess-who">가수</label><select id="guess-who">${names.map(x => `<option value="${esc(x.slug)}"${x.slug === a.slug ? ' selected' : ''}>${esc(plain(x.name))}</option>`).join('')}</select>
-<p class="trail" id="guess-hint">${hintHtml(a, data)}</p>
+<p>세 개까지 고르세요. <span id="guess-when">${when(data.week, now)}</span> 채점해서 몇 개를 맞혔는지 신청곡 쪽지에 적어 드립니다.</p>
 <div class="cases" id="guess-words" role="group" aria-label="다음 주에 올 것 같은 말, 세 개까지">${wordsHtml(a, data)}</div>
-<div class="row"><button type="button" class="go" id="guess-go">이 말로 정하기</button><button type="button" id="guess-drop" hidden>고른 것 지우기</button></div>
+<div class="row"><button type="button" class="go" id="guess-go">이 말로 정하기</button><button type="button" id="guess-drop" hidden>고른 것 지우기</button>${extra}</div>
 <p id="guess-note" role="status"></p><div id="guess-record"></div>
-<p class="src">${data.weeks.length ? `${span(data)} 주 모두 똑같이 물은 질문의 답에서` : '그 주의 답에서'}, 정해 둔 소리말이 나왔는지로 맞춥니다. 새 주에 부른 AI가 세 곳이 안 되는 가수는 그 주의 답 전체에서 셉니다. “음색”처럼 어떤 소리인지 알 수 없는 말은 뺐습니다.</p></div>`;
+<details><summary>다른 가수로 맞히기, 세는 법</summary><label for="guess-who">다른 가수로</label><select id="guess-who">${names.map(x => `<option value="${esc(x.slug)}"${x.slug === a.slug ? ' selected' : ''}>${esc(plain(x.name))}</option>`).join('')}</select><p class="trail" id="guess-hint">${hintHtml(a, data)}</p><p class="src">${back ? `지난 ${span(data)} 주 동안 한 번 나온 말이 바로 다음 주에도 나온 것은 ${back.share}%였습니다(${back.all}번 가운데 ${back.back}번). ` : ''}${data.weeks.length ? `${span(data)} 주 모두 AI 세 곳 이상이 부른 가수는 매주 똑같이 물은 질문의 답에서, 나머지는 그 주의 답 전체에서` : '그 주의 답에서'} 정해 둔 소리말이 나왔는지로 맞춥니다. “음색”처럼 어떤 소리인지 알 수 없는 말은 뺐습니다.</p></details></div>`;
 }
 
 /* ---------- 첫 화면에서 ---------- */
-/** Wires the game. store: get and set on this device; changed: called when what is kept changes; latest: asks which week the site has now. Returns {show(name), arrived(data)}. */
-export function guess({ store, changed, latest }) {
+/** Wires the game. store: get and set on this device; changed: called when what is kept changes; latest: asks which week the site has now; seen: called with the musician on show and the words settled for them. Returns {show(name), follow(name), arrived(data)}. */
+export function guess({ store, changed, latest, seen = () => {} }) {
   const $ = id => document.getElementById(id), box = $('guess');
   if (!box) return null;
   let data = null, a = null, picked = [], asked = '', gone = null;       // gone: the data did not come; again() asks for it once more, when there is something to ask
   const drafts = new Map();      // picked but not settled, kept while the visitor looks at other musicians
-  const kept = () => read(store.get('guess')), note = html => { $('guess-note').innerHTML = html; };
+  const kept = () => read(store.get('guess')), note = (html, choose) => { $('guess-note').innerHTML = html; if (choose) $('guess-who').closest('details').open = true; };
   const buttons = () => { for (const b of box.querySelectorAll('[data-word]')) b.setAttribute('aria-pressed', picked.includes(b.dataset.word)); };
   const unsettled = () => note(picked.length ? `고른 말 ${picked.map(said).join(' ')}. 아직 정하지 않았습니다.` : '고른 말이 없습니다.');
   function draw() {
@@ -101,7 +96,7 @@ export function guess({ store, changed, latest }) {
     $('t-guess').innerHTML = headHtml(a); $('guess-hint').innerHTML = hintHtml(a, data); $('guess-words').innerHTML = wordsHtml(a, data, picked);
     $('guess-who').value = a.slug; $('guess-drop').hidden = !mine; $('guess-go').textContent = mine ? '바꾼 말로 정하기' : '이 말로 정하기';
     if (drafts.has(a.slug)) unsettled(); else note(mine ? `${openHtml(mine)} 그 전까지는 바꿀 수 있습니다.` : '');
-    $('guess-record').innerHTML = recordHtml(kept().done);
+    $('guess-record').innerHTML = recordHtml(kept().done); seen(a, mine?.words || []);
   }
   const waiting = () => {
     note(!gone ? '가수별 자료를 받는 중입니다. 잠시 뒤 다시 눌러 주세요.' : gone.again ? '<b>가수별 자료를 받지 못해 지금은 고를 수 없습니다.</b> <button type="button">다시 하기</button>' : '이번 자료에 가수가 없어 지금은 고를 수 없습니다. 다음 측정이 나오면 다시 열립니다.');
@@ -127,10 +122,12 @@ export function guess({ store, changed, latest }) {
   $('guess-drop').onclick = () => { const all = kept(); drafts.delete(a.slug); delete all.open[a.slug]; store.set('guess', all); draw(); changed(); $('guess-go').focus(); };
   const show = (name, stay) => {
     if (!data) { asked = name; if (gone) waiting(); return box.scrollIntoView({ block: 'start' }); }
-    const found = guessable(data).find(x => x.name === name); if (found) { a = found; draw(); } else if (kept().done.some(g => g.name === name) || data.artists.some(x => x.name === name)) note(`<b>${esc(plain(name))}</b>${josa(name, '은/는')} 이번 주에 부른 AI가 세 곳이 안 되거나 소리말이 없어 고를 수 없습니다. 다른 가수를 골라 주세요.`);
+    const found = guessable(data).find(x => x.name === name); if (found) { a = found; draw(); } else if (kept().done.some(g => g.name === name) || data.artists.some(x => x.name === name)) note(`<b>${esc(plain(name))}</b>${josa(name, '은/는')} 이번 주에 부른 AI가 세 곳이 안 되어 고를 수 없습니다. 다른 가수를 골라 주세요.`, true);
     if (!stay) box.scrollIntoView({ block: 'start' });
   };
-  return { show, lost(again) { gone = { again }; if (asked || $('guess-note').textContent) waiting(); }, arrived(d) {
+  /** The musician just asked for: the game turns to them without moving the page. */
+  const follow = name => { const found = data && guessable(data).find(x => x.name === name); if (found && found !== a) { a = found; draw(); } };
+  return { show, follow, lost(again) { gone = { again }; if (asked || $('guess-note').textContent) waiting(); }, arrived(d) {
     if (!d?.artists?.length) return;
     gone = null;
     const list = guessable(d), before = $('guess-who').value; if (!list.length) return;

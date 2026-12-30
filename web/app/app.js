@@ -14,6 +14,7 @@ import { none, touched, editSong, melodic } from './edit.js';
 import { deck, openButton, GROOVE } from './deck.js';
 import { talk, talkHtml } from './talk.js';
 import { guess, guessLine } from './guess.js';
+import { weeksHtml, nextHtml } from './weeks.js';
 import { pack, unpack, token, who, bragHtml, passed, remember, listHtml, bragLine } from './brag.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -475,14 +476,16 @@ async function follow(id) {
 function answer(body) {
   pressed = '';
   const made = madeFor(artist, ready, body.wish), choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
+  wished = data ? '' : body.wish;
   offer(choice.mood.key, choice.star.key, { choice, own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
 }
 let asking = 0;       // the order that counts: the last one
+let wished = '';       // what was asked for before the musicians arrived: the weeks follow it once they do
 /** One of the finished songs, why it was picked, and the other cases one press away. */
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
   note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? tryNext(artist, data.artists) : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
-  swaps(s);
+  swaps(s); if (told.choice && artist?.slug) game?.follow(artist.name);
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
   if (location.hash !== '#' + s.id) history[playing && ready.some(x => '#' + x.id === location.hash) ? 'pushState' : 'replaceState'](null, '', '#' + s.id);       // back goes to the song before
@@ -586,7 +589,14 @@ function mineList() {
 }
 
 /* ---------- 다음 주 말 맞히기 ---------- */
-const game = guess({ store, changed: greet, latest: () => fetch(base + 'data/artists.json', { cache: 'no-cache' }).then(r => r.json()).then(d => d.week).catch(() => '') });
+/** The week by week row above the game: it shows the musician of the game, and the coming Monday with the words picked for it. */
+function weekRow(a, picked) {
+  const el = $('#week-row'); if (!el || !data) return;
+  const same = el.dataset.slug === a.slug && el.dataset.week === data.week, at = $('#week-next').contains(document.activeElement); if (!same && !ready?.length) return;
+  if (same) $('#week-next').innerHTML = nextHtml(data.week, picked, Date.now()); else { el.innerHTML = weeksHtml(a, data, ready, { files: base, picked, now: Date.now() }); el.dataset.slug = a.slug; el.dataset.week = data.week; }
+  if (at) $('#week-next a').focus({ preventScroll: true });       // whoever had walked to the last box with the keyboard stays there
+}
+const game = guess({ store, changed: greet, seen: weekRow, latest: () => fetch(base + 'data/artists.json', { cache: 'no-cache' }).then(r => r.json()).then(d => d.week).catch(() => '') });
 document.addEventListener('click', e => { const l = e.target.closest('a[data-guess]'); if (l && game && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) { e.preventDefault(); game.show(l.dataset.guess); } });
 if (game && new URL(location.href).searchParams.get('guess')) game.show(new URL(location.href).searchParams.get('guess'));
 /* ---------- 시작 ---------- */
@@ -647,7 +657,7 @@ async function start() {
     } catch { clearTimeout(slow); game?.lost(load); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
-    game?.arrived(data); greet();
+    game?.arrived(data); greet(); const who = wished && named(wished, data.artists); if (who) game?.follow(who.name); wished = '';
   };
   greet(); example(); await load(); loaded();
 }

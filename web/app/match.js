@@ -65,13 +65,19 @@ export const songFor = (mood, star, ready) => ready.find(s => s.mood === mood &&
 export const spellings = a => [a.name.replace(/\s*\([^)]*\)/g, '').trim(), ...(a.aka ? [a.aka] : [])];
 /** The artist named inside a sentence ("루시 노래 참고해서 …"), or none. Two-letter names are also everyday words, so those need a clearer sign after them. */
 export function named(text, artists) {
-  const sign = '처럼|노래|음악|발라드|연주|스타일|풍|레퍼런스|참고|곡', best = { at: null, long: 0 };
+  const sign = '처럼|노래|음악|발라드|연주|스타일|풍|레퍼런스|참고|곡', best = { at: null, long: 0, same: false };
   for (const a of artists) for (const name of spellings(a)) {
-    if (name.length < 2 || name.length <= best.long || !text.toLowerCase().includes(name.toLowerCase())) continue;
+    const same = text.includes(name);      // Lisa and LiSA are two people: letter for letter goes first
+    if (name.length < 2 || name.length < best.long || name.length === best.long && !(same && !best.same) || !text.toLowerCase().includes(name.toLowerCase())) continue;
     const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp(`(?:^|[\\s"“'‘(,.])${safe}(?:의|이|가)?\\s*(?:${name.length > 2 ? sign + '|같|느낌|분위기|결' : sign})`, 'i').test(text)) Object.assign(best, { at: a, long: name.length });
+    if (new RegExp(`(?:^|[\\s"“'‘(,.])${safe}(?:의|이|가)?\\s*(?:${name.length > 2 ? sign + '|같|느낌|분위기|결' : sign})`, 'i').test(text)) Object.assign(best, { at: a, long: name.length, same });
   }
-  return best.at || family(text, artists);
+  return best.at || single(text, artists) || family(text, artists);
+}
+/** One-letter names ("퀸처럼", "린 노래처럼") are read only at the start of the line, and only when three AIs or more named them. */
+function single(text, artists) {
+  const one = text.match(/^\s*["“]?([가-힣])["”]?\s*(?:노래|음악)?\s*처럼/)?.[1];
+  return one && !LIKE.test(one) && artists.find(a => a.n && spellings(a)[0] === one) || null;
 }
 /** People write "비발디처럼" for 안토니오 비발디. Last parts that are everyday words do not stand for anyone. The one named most answers when several share it. */
 const NOT_FAMILY = /^(?:구미|그레이스|나나|디스코|듀오|라인|레이크|마이|밴드|샤니|소울|스트레이트|에그|위브|위시|이기|이어|케이씨|클럽|펑크|폴스|헤즈|화이트|힐링보이스|걸스|게이|데이|레전드|레코드|라이트|리라|마스|몽키|뮤직|밸리|버니|베이브|보이|북스토어|브라더스|비버|선교단|소닉|스카이|스타|스톤스|스테레오|스파이스|시가렛츠|아이들|앙상블|애플|양키|어반|어스|어게인|언더그라운드|엽전들|오렌지스|오션|울프|워십|원더|유나이티드|유스|자유|주니어|찬양|찬양팀|캐슬|컬처|클랜|키스|키즈|타이거|테이블|트윈|트윈즈|파이브|파이터스|파크|페퍼스|풍류|프로젝트|피스|하우스|힐스)$/;

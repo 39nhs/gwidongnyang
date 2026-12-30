@@ -172,7 +172,7 @@ export function ideas(song, now, artists = [], people = [], after = '') {
   return [who && `${who.name}처럼`, ['calm', 'lonely', 'dreamy'].includes(mood) ? '더 신나게' : '더 잔잔하게', has('drums') ? '드럼 빼고' : '조금 빠르게', now.fx === 'hall' ? '낡은 라디오처럼' : '넓은 홀에서 울리게', '조금 느리게'].filter(x => x && x !== after && read(x, song, now, artists).steps.length).slice(0, 4);
 }
 export const ASK = '어떻게 바꿔 볼까요?', HINT = '예: 조금 느리게, 드럼은 빼고', KNOWS = '빠르기, 높낮이, 악기, 울림, 분위기, 가수 이름을 넣은 말을 알아듣습니다.';
-const chips = list => list.length ? `<div class="deck-row">${list.map(t => `<button type="button" data-say="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
+const chips = list => `<div class="deck-row">${list.slice(0, 3).map(t => `<button type="button" data-say="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" data-hum>흥얼거려서 바꾸기</button></div>`;
 /** The box under the record. In the first HTML too, with the questions this song would be asked. */
 export const talkHtml = (list = []) => `<form class="talk" method="dialog"><label for="talk">${ASK}</label><div class="talk-line"><input id="talk" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="${HINT}"><button type="submit">말하기</button></div><div class="talk-say" aria-live="polite">${chips(list)}</div></form>`;
 export const PEOPLE = ['태연', '크러쉬', '임영웅', '아이유', '루시'];
