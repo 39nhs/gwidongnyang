@@ -530,8 +530,8 @@ let early = false;          // "말하기" pressed on the first HTML, before the
 addEventListener('submit', e => {
   const line = matchMedia('(pointer: coarse)').matches && e.target.querySelector?.('input:focus'), view = window.visualViewport; if (!line) return;
   line.blur(); if (!view || e.target.id !== 'ask') return;
-  let calm; const settled = () => { clearTimeout(calm); calm = setTimeout(() => { view.removeEventListener('resize', settled); if (playing) toSong(); }, 150); };      // the closing keyboard cuts the scroll to the song short
-  view.addEventListener('resize', settled); setTimeout(() => view.removeEventListener('resize', settled), 1500);
+  let calm; const settled = () => { clearTimeout(calm); calm = setTimeout(() => { view.removeEventListener('resize', settled); if (asking) toSong(); }, 150); };      // the closing keyboard cuts the scroll to the song short
+  view.addEventListener('resize', settled); setTimeout(() => view.removeEventListener('resize', settled), 4000);
 }, true);
 addEventListener('submit', e => {
   if (e.target.matches?.('.talk')) { e.preventDefault(); early ||= !e.target.onsubmit; }
