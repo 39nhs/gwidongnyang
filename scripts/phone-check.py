@@ -32,7 +32,7 @@ sheet = Image.new('RGB', (sum(s.width // 2 + 16 for s in shots) + 16, shots[0].h
 for s in shots: sheet.paste(s.resize((s.width // 2, s.height // 2), Image.LANCZOS), (x, 16)); x += s.width // 2 + 16
 sheet.save(ROOT / 'docs/screens.png', optimize=True)
 bad = [r for r in rows if r[3]['over'] or r[3]['key'] < 44 or r[3]['word'] < 13]
-out = ['# 휴대폰 화면을 잰 값', '', f'`python scripts/phone-check.py`가 배포할 화면을 여섯 크기로 열어 잰 값입니다. {len(rows)}칸 가운데 기준을 벗어난 칸은 {len(bad)}개입니다.', '', '기준: 옆으로 넘침 0px, 누르는 것의 높이 44px 이상, 글자 13px 이상.', '', '![390px에서 본 첫 화면, 가수, 질문, 이번 주, 노래](screens.png)', '',
+out = ['# 휴대폰 화면을 잰 값', '', f'`python scripts/phone-check.py`가 배포할 화면을 여섯 크기로 열어 잰 값입니다. {len(rows)}칸 가운데 기준을 벗어난 칸은 {len(bad)}개입니다.', '', '기준: 옆으로 넘침 0px, 단추, 입력칸, 탭의 높이 44px 이상, 글자 13px 이상.', '', '![390px에서 본 첫 화면, 가수, 질문, 이번 주, 노래](screens.png)', '',
        '## 첫 화면에서 스크롤 없이 보이는 것', '', '| 화면 | "노래 듣기" 아래 끝 | 단추 12개 아래 끝 | 노래 제목 아래 끝 | 스크롤 없이 |', '|---|---|---|---|---|']
 for w, h, m in home: out.append(f"| {w}×{h} | {m['go']}px | {m['pads']}px | {m['title']}px | {'노래 제목까지' if m['title'] <= h else '단추까지' if m['pads'] <= h else '노래 듣기까지' if m['go'] <= h else '제목까지'} |")
 out += ['', '## 390×844 첫 화면에 놓인 자리', '', '| 위에서 | 너비×높이 | 글자 | 무엇 |', '|---|---|---|---|'] + [f'| {y}px | {a}×{b} | {f}px {face} | {name} |' for (_, name), (y, a, b, f, face) in zip(MAP, where)]

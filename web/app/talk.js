@@ -1,6 +1,6 @@
 // "어떻게 바꿔 볼까요?": one line in the visitor's words becomes changes to this song's tempo, key, instruments and effect.
 // Rules read the line, no LLM is asked. A singer's name is answered from GenRank's data: the words the six AIs used for them this week.
-import { named, spellings, choose, WISH } from './match.js';
+import { asked, spellings, choose, WISH } from './match.js';
 import { NAMES, keyKo, josa, esc, said, entity, day } from './view.js';
 import { HIT } from './disc.js';
 import { moved, paced } from './tune.js';
@@ -66,7 +66,7 @@ const list = keys => keys.map(k => NAMES[k] || k).join(', ');
  *  Gives { steps: what will change, in words; to: the same for the dials; say: what it cannot do or did not need to; artist; words; back; hum }. */
 export function read(line, song, now, artists = []) {
   const wish = line.trim().toLowerCase(), refused = a => new RegExp(`(?:${spellings(a).map(n => n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?:의|이|가)? ?(?:처럼|노래|음악|스타일|느낌|풍)*(?:은|는|처럼)? ?(?:말고|싫|하지 ?(?:마|말)|안 ?할|빼)`).test(wish);
-  const meant = list => { const a = list.length ? named(line.trim(), list) || list.find(x => spellings(x).some(n => n.length > 1 && n.toLowerCase() === wish)) || null : null; return a && refused(a) ? meant(list.filter(x => x !== a)) : a; };
+  const meant = list => { const a = list.length ? asked(line.trim(), list) || list.find(x => spellings(x).some(n => n.length > 1 && n.toLowerCase() === wish)) || null : null; return a && refused(a) ? meant(list.filter(x => x !== a)) : a; };
   const who = meant(artists), out = { line: line.trim(), steps: [], say: [], artist: who, words: [], to: null };
   if (!wish) return out;
   if (BACK.test(wish)) return { ...out, back: true };

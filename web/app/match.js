@@ -58,7 +58,7 @@ export function choose(order) {
   return { mood, star };
 }
 /** The finished song that was ordered with this artist, or none. Whom the AIs name changes every week, so without an artist the sentence is read for the names the songs were ordered with. */
-export const madeFor = (artist, ready, wish = '') => { const name = (artist || wish && named(wish, ready.filter(s => s.reference).map(s => ({ name: s.reference }))))?.name; return name && ready.find(s => s.reference === name) || null; };
+export const madeFor = (artist, ready, wish = '') => { const name = (artist || wish && asked(wish, ready.filter(s => s.reference).map(s => ({ name: s.reference }))))?.name; return name && ready.find(s => s.reference === name) || null; };
 /** The finished song for a choice: that very pair, or the same mood when the pair is not there. */
 export const songFor = (mood, star, ready) => ready.find(s => s.mood === mood && s.star === star) || ready.find(s => s.mood === mood) || ready[0];
 /** Every way to write the name: as GenRank lists it and in the other script, as the answers write it ("아이유", "IU"). */
@@ -74,6 +74,30 @@ export function named(text, artists) {
   }
   return best.at || single(text, artists) || family(text, artists);
 }
+/** The artist an order names, with "처럼" or without it: "아이유", "아이유 신나는 거", "신나는 태연". */
+export const asked = (text, artists) => named(text, artists) || plainly(text, artists);
+/** Names that are also everyday words stand for someone only when nothing but a mood or an instrument is said with them ("거미 쓸쓸하게", not "거미 기어가는 밤"). */
+const EVERYDAY = new Set('거미 하루 신화 도시 토이 패션 프린스 하니 넥스트 양파 벅스 램프 레이 리스트 아이들 오션 오로라 오존 윈터 제로 쿨 해파 쓰다 소금 소유 수란 유라 공원 버즈 야다 업타운 와이드 워킹 이브 화사 펀치 카라 이다 진성 현인 성리 콜드 레마 연정 지수 종호 짙은 정우 정한 선미 민수 수호 산보 샛별 상자루 잔물결 창문 토지 디비전 머스크 메이 마리아 베를린 비스트 슈가 스윙스 썸데이 에피 시저 바이브 닷 전람회 적재 들국화 이랑 가을방학 빛과소금 유리상자 여행스케치 사랑이야기 옹기장이 파란노을 야광토끼 좋은이웃 문없는집 놀이도감 롤러코스터 어떤날 고래야 오름새 카이 타이코 봄여름가을겨울 car god face golden sole common rain friends say zero passion lamp crush punch prince justice buzz ben eve ida hana vibe lana queen'.split(' '));
+const NOBODY = new Set(['youtube', 'spotify', 'melon', '지니뮤직', '애플뮤직']);
+/** A name as a pattern: written with or without its spaces when it is long enough ("볼빨간 사춘기"). */
+const loose = name => { const bare = name.replace(/\s+/g, ''), one = c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return bare.length < 4 ? [...name].map(one).join('') : [...bare].map(one).join('\\s?'); };
+const FRONT = '(^|[\\s"“\'‘(,.])', BACK = '(?=$|[\\s"”\'’),.!?~]|이?랑(?:\\s|$)|처럼|하고\\s|[와과의은는이가]\\s|풍|느낌|스타일|분위기|같은)';
+const spare = text => Object.values(WISH).reduce((t, list) => t.replace(new RegExp(`(?:${list})[가-힣]*`, 'gi'), ' '), text).replace(/(?:비슷한|같은|처럼|이?랑|노래|음악|느낌|분위기|스타일|곡|거|것|걸로|좀|더|아주|풍|틀어|들려|만들어|추천|해|줘|주세요|요|으로|로|하게|한|의)/g, ' ').replace(/[\s"“”'‘’(),.!?~]/g, '') === '';
+function plainly(text, artists) {
+  let best = null, long = 0, same = false;
+  for (const a of artists) for (const name of spellings(a)) {
+    const key = name.replace(/\s+/g, ''), low = key.toLowerCase();
+    if (key.length < long || key.length === long && !(text.includes(name) - same > 0 || (a.n || 0) - (best?.n || 0) > 0 && text.includes(name) === same) || NOBODY.has(low) || LIKE.test(key) || key.length < 2 && !a.n) continue;
+    const m = text.match(new RegExp(FRONT + loose(name) + BACK, 'i')); if (!m) continue;
+    const from = m.index + m[1].length, rest = text.slice(m.index + m[0].length), left = text.slice(0, from) + ' ' + rest;
+    if (/^\s*(?:은|는|이|가)?\s*(?:말고|빼|싫|아닌|아니|없|안 )/.test(rest)) continue;
+    if ((key.length < 2 || EVERYDAY.has(low)) && !spare(left)) continue;
+    best = a; long = key.length; same = text.includes(name);
+  }
+  return best;
+}
+/** The order without the name in it: the "조용" of 조용필 is not a mood. */
+export const wishOnly = (text, artist) => { if (!artist) return text; for (const name of spellings(artist)) { const cut = text.replace(new RegExp(FRONT + loose(name), 'i'), '$1 '); if (cut !== text) return cut; } return text; };
 /** One-letter names ("퀸처럼", "린 노래처럼") are read only at the start of the line, and only when three AIs or more named them. */
 function single(text, artists) {
   const one = text.match(/^\s*["“]?([가-힣])["”]?\s*(?:노래|음악)?\s*처럼/)?.[1];

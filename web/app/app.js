@@ -1,7 +1,7 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, named, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
-import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, firstTime } from './view.js';
+import { choose, asked, wishOnly, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
+import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, becauseHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, firstTime } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
 import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced, starOf } from './tune.js';
@@ -475,9 +475,10 @@ async function follow(id) {
 /* ---------- 쓴 노래 ---------- */
 function answer(body) {
   pressed = '';
-  const made = madeFor(artist, ready, body.wish), choice = choose({ wish: body.wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
+  const made = madeFor(artist, ready, body.wish), choice = choose({ wish: wishOnly(body.wish, artist || made && { name: made.reference }), words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
   wished = data ? '' : body.wish;
-  offer(choice.mood.key, choice.star.key, { choice, own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
+  const clue = choice.mood.why.length || choice.star.why.length;
+  offer(choice.mood.key, choice.star.key, { choice, ...(!clue ? { head: `${MOODS[choice.mood.key]}부터 들려 드립니다.` } : !body.wish ? { head: '들려준 소리와 결이 가장 가까운 노래입니다.' } : {}), own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
 }
 let asking = 0;       // the order that counts: the last one
 let wished = '';       // what was asked for before the musicians arrived: the weeks follow it once they do
@@ -485,7 +486,8 @@ let wished = '';       // what was asked for before the musicians arrived: the w
 async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
   note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? tryNext(artist, data.artists) : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
-  swaps(s); if (told.choice && artist?.slug) game?.follow(artist.name);
+  swaps(s); if (told.choice) weekNote(artist);
+  const because = told.choice ? becauseHtml({ ...told, artist: artist?.slug ? artist : null, wish: body?.wish }) : '';
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
   if (location.hash !== '#' + s.id) history[playing && ready.some(x => '#' + x.id === location.hash) ? 'pushState' : 'replaceState'](null, '', '#' + s.id);       // back goes to the song before
@@ -494,7 +496,7 @@ async function offer(mood, star, told, body) {
     const res = await fetch(`${base}songs/${s.id}/song.json`);
     if (!res.ok) throw new Error(res.status);
     const song = await res.json();
-    if (turn === asking) show(s.id, song, f => `${base}songs/${s.id}/${f}`);
+    if (turn === asking) { show(s.id, song, f => `${base}songs/${s.id}/${f}`); if (because) $('#player .facts')?.insertAdjacentHTML('afterend', `<p class="because">${because}</p>`); }
   } catch { if (turn === asking) tell(work, notices.song, () => offer(mood, star, told, body)); }
   finally { clearTimeout(wait); if (turn === asking) work.querySelector('.coming')?.remove(); }
 }
@@ -514,7 +516,7 @@ document.addEventListener('click', e => {
   if (!ready.length) { pending = b; if (begun) list().then(l => { ready = l; press1(); }); return; }
   const { mood, star } = { ...on, ...b.dataset };
   pressed = `${MOODS[mood]}, 주인공 악기는 ${STARS[star]}.`;
-  offer(mood, star, { why: `<p>누른 단추: <b>${MOODS[mood]}</b>, <b>${STARS[star]}</b></p>` });
+  offer(mood, star, { head: '누른 단추에 맞는 노래입니다.', why: `<p>누른 단추: <b>${MOODS[mood]}</b>, <b>${STARS[star]}</b></p>` });
 });
 /** The song's notes did not arrive: the plain player still plays, and the rest can be asked for again. */
 function missing(el, again) {
@@ -596,6 +598,14 @@ function weekRow(a, picked) {
   if (same) $('#week-next').innerHTML = nextHtml(data.week, picked, Date.now()); else { el.innerHTML = weeksHtml(a, data, ready, { files: base, picked, now: Date.now() }); el.dataset.slug = a.slug; el.dataset.week = data.week; }
   if (at) $('#week-next a').focus({ preventScroll: true });       // whoever had walked to the last box with the keyboard stays there
 }
+/** The row and the game are only for musicians three AIs or more named. For anyone else the row says whose it still is. */
+function weekNote(a) {
+  const el = $('#week-row'); if (!el || !game || !data) return;
+  $('#week-note')?.remove();
+  if (!a?.slug || game.follow(a.name)) return;
+  const of = data.artists.find(x => x.slug === el.dataset.slug), name = a.name.replace(/\s*\([^)]*\)/g, '');
+  if (of) el.insertAdjacentHTML('beforebegin', `<p id="week-note"><b>${esc(name)}</b>${josa(name, '은/는')} 이번 주에 부른 AI가 세 곳이 안 되어 주별 칸이 없습니다. 아래는 ${esc(of.name.replace(/\s*\([^)]*\)/g, ''))}의 칸입니다.</p>`);
+}
 const game = guess({ store, changed: greet, seen: weekRow, latest: () => fetch(base + 'data/artists.json', { cache: 'no-cache' }).then(r => r.json()).then(d => d.week).catch(() => '') });
 document.addEventListener('click', e => { const l = e.target.closest('a[data-guess]'); if (l && game && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) { e.preventDefault(); game.show(l.dataset.guess); } });
 if (game && new URL(location.href).searchParams.get('guess')) game.show(new URL(location.href).searchParams.get('guess'));
@@ -613,7 +623,7 @@ async function start() {
     const body = { wish: $('#wish').value.trim(), reference: $('#reference').value.trim(), heard };
     const reply = $('#tell') || work;
     hide(reply);
-    const hint = !body.reference && !heard && data && named(body.wish, data.artists);
+    const hint = !body.reference && !heard && data && asked(body.wish, data.artists);
     if (hint) { $('#reference').value = body.reference = hint.name; setReference(hint.name); }
     if (!body.wish && !body.reference && !heard) { tell(reply, notices.blank); return $('#wish').focus(); }
     send(body);
@@ -624,7 +634,7 @@ async function start() {
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
   $('#listen').onclick = listen; $('#file').onclick = () => $('#file-in').click();
   $('#file-in').onchange = e => { const f = e.target.files[0]; if (f) measure(f, f.name.replace(/\.\w+$/, '')); e.target.value = ''; };
-  const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, {}); else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
+  const open = () => { const id = location.hash.slice(1); const s = ready.find(x => x.id === id); if (s) playing === id ? toSong() : offer(s.mood, s.star, { head: `“${esc(s.title)}”${josa(s.title, '을/를')} 들려 드립니다.`, why: `<p>${MOODS[s.mood]}, 주인공 악기는 ${STARS[s.star]}</p>` }); else if (live && /^[\w-]{8,20}$/.test(id)) follow(id); };
   addEventListener('hashchange', open);
   // a song's link is its own page; here it plays on the record instead
   addEventListener('click', e => { const a = e.target.closest?.('a[data-play]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); const id = a.dataset.play; if ('resume' in a.dataset) { if (playing === id && resumeHere) { toSong(); return resumeHere(); } resume = id; } if (location.hash === '#' + id) open(); else location.hash = id; });
@@ -657,7 +667,7 @@ async function start() {
     } catch { clearTimeout(slow); game?.lost(load); return tell($('#data-note'), notices.error, load); }
     $('#names').innerHTML = data.artists.map(a => `<option value="${esc(a.name)}">`).join('');
     setReference($('#reference').value); mineList();
-    game?.arrived(data); greet(); const who = wished && named(wished, data.artists); if (who) game?.follow(who.name); wished = '';
+    game?.arrived(data); greet(); const who = wished && asked(wished, data.artists); if (who) weekNote(who); wished = '';
   };
   greet(); example(); await load(); loaded();
 }

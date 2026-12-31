@@ -125,8 +125,8 @@ export function guess({ store, changed, latest, seen = () => {} }) {
     const found = guessable(data).find(x => x.name === name); if (found) { a = found; draw(); } else if (kept().done.some(g => g.name === name) || data.artists.some(x => x.name === name)) note(`<b>${esc(plain(name))}</b>${josa(name, '은/는')} 이번 주에 부른 AI가 세 곳이 안 되어 고를 수 없습니다. 다른 가수를 골라 주세요.`, true);
     if (!stay) box.scrollIntoView({ block: 'start' });
   };
-  /** The musician just asked for: the game turns to them without moving the page. */
-  const follow = name => { const found = data && guessable(data).find(x => x.name === name); if (found && found !== a) { a = found; draw(); } };
+  /** The musician just asked for: the game turns to them without moving the page. False when they cannot be guessed. */
+  const follow = name => { const found = data && guessable(data).find(x => x.name === name); if (found && found !== a) { a = found; draw(); } return !!found; };
   return { show, follow, lost(again) { gone = { again }; if (asked || $('guess-note').textContent) waiting(); }, arrived(d) {
     if (!d?.artists?.length) return;
     gone = null;

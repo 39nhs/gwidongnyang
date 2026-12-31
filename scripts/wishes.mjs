@@ -1,7 +1,7 @@
 // Example orders under the text box, in sets by occasion: [the song it brings, the sentence]. The first six sets bring all 36 songs once.
 // The song is not looked up here: the sentence goes through match.js like any other, and work on either file is checked with  node scripts/wishes.mjs
 import fs from 'node:fs';
-import { choose, named, madeFor, songFor } from '../web/app/match.js';
+import { asked, wishOnly, choose, madeFor, songFor } from '../web/app/match.js';
 export const SETS = {
   '쉬는 밤': [['calm-flute', '폴킴처럼 잔잔한 새벽'], ['lantern-waltz', '조성진처럼 고요한 왈츠'], ['calm-cello', '정명화처럼 벽난로 앞 첼로'], ['last-bus', '눈 오는 밤 바이올린'], ['calm-guitar', '스탠드 켜 둔 밤 기타'], ['calm-harp', '황병기처럼 비 갠 마당']],
   '쓸쓸한 날': [['lonely-piano', '이소라처럼 문 닫은 가게'], ['lonely-violin', '거미처럼 배 떠난 항구 바이올린'], ['lonely-cello', '김동률처럼 못 부친 편지'], ['lonely-guitar', '혁오처럼 첫차 기다리기'], ['lonely-flute', '나얼처럼 텅 빈 눈길'], ['lonely-harp', '배호처럼 멈춘 회전목마']],
@@ -17,7 +17,7 @@ if (process.argv[1]?.endsWith('wishes.mjs')) {
   const ready = fs.readdirSync(new URL('../web/songs/', import.meta.url)).map(id => ({ id, ...read(`web/songs/${id}/song.json`) })).filter(s => s.case).map(s => ({ ...s, ...s.case })), seen = new Set, all = Object.values(SETS).flat();
   let bad = 0;
   for (const [id, wish] of all) {
-    const artist = named(wish, artists), made = madeFor(artist, ready, wish), c = choose({ wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, made }), got = songFor(c.mood.key, c.star.key, ready).id;
+    const artist = asked(wish, artists), made = madeFor(artist, ready, wish), c = choose({ wish: wishOnly(wish, artist), words: (artist?.words || []).map(w => w[0]), genres: artist?.in, made }), got = songFor(c.mood.key, c.star.key, ready).id;
     seen.add(got);
     if (got !== id || (wish.includes('처럼') && !artist && !made && !/^(보스전|물속)/.test(wish))) { bad++; console.log('BAD', wish, '|', artist?.name, '|', id, '→', got, JSON.stringify([c.mood, c.star])); }
   }

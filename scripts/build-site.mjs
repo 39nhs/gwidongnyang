@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { MOODS, STARS, VAGUE, choose, named, madeFor, songFor, rare, tryNext, twinGroups } from '../web/app/match.js';
+import { MOODS, STARS, VAGUE, asked as whoIn, wishOnly, choose, madeFor, songFor, rare, tryNext, twinGroups } from '../web/app/match.js';
 import { tempo, beats, address, category, MUSIC, pickedHtml, trailHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK, firstTime } from '../web/app/view.js';
 import { SETS } from './wishes.mjs';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '../web/app/notices.js';
@@ -125,7 +125,7 @@ const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
 
 /* The first HTML already answers: the same rules as the button pick a song for the example line. */
 const pickFor = (wish, reference = '') => {
-  const artist = pub.artists.find(a => a.name === reference) || named(wish, pub.artists), choice = choose({ wish, words: (artist?.words || []).map(w => w[0]), genres: artist?.in, made: madeFor(artist, ready) });
+  const artist = pub.artists.find(a => a.name === reference) || whoIn(wish, pub.artists), choice = choose({ wish: wishOnly(wish, artist), words: (artist?.words || []).map(w => w[0]), genres: artist?.in, made: madeFor(artist, ready) });
   const hit = songFor(choice.mood.key, choice.star.key, ready);
   return { artist, choice, song: songs.find(s => s.id === hit.id), ready: hit };
 };
@@ -323,7 +323,7 @@ page('', {
 <div id="now"><div id="stage">${firstPlayer(FIRST.song)}</div></div>
 <div id="work" class="note busy" data-example="${FIRST.song.id}">${pickedHtml({ choice: FIRST.choice, song: { ...FIRST.ready, title: FIRST.song.title }, weeks: pub.weeks, artist: FIRST.artist, rare: tryNext(FIRST.artist, pub.artists), models: short, week: d.week, example: LINE, pads: false, at: files(FIRST.song) })}</div>
 <div class="by">${firstGuess ? `<div class="weekly"><div id="week-row" data-slug="${esc(firstGuess.slug)}" data-week="${d.week}">${weeksHtml(firstGuess, pub, ready, { files: '{up}' })}</div>${star1 ? `<p class="src">${weekWords} 주 모두 소리말을 들은 음악가 ${steady.n}명 가운데 내내 같은 말을 들은 사람은 ${steady.same.length}명뿐입니다. <a href="#t-week">AI들이 쓴 문장 보기</a></p>` : ''}${gameHtml}</div>` : `<p class="weekly"><b>월요일마다 바뀝니다.</b> 이번 주에 새로 붙은 말: ${headline.slice(0, 3).map(a => `${esc(a.name)} “${esc(clear(a)[0])}”(${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)})`).join(', ')}. 출처 GenRank.com, ${day(d.week)}. <a href="#t-week">새 말과 어울리는 노래 듣기</a></p>`}</div><div class="by ear"><div class="by-ear"><b>내 노래의 빠르기와 조에 맞춰 듣기</b><button id="file" type="button">노래 파일 넣기</button><button id="listen" type="button">마이크로 들려주기</button></div><div id="ear-note" hidden></div><div id="heard" hidden></div>
-<p>AI들이 쓴 소리말에는 빠르기가 없습니다. 노래를 넣으면 이 기기가 재서, 고른 곡을 그 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
+<p>AI 답에는 BPM 숫자가 없습니다. 노래를 넣으면 이 기기가 빠르기를 재서, 고른 곡을 그 빠르기와 조로 다시 연주합니다. 소리는 어디로도 보내지 않습니다.</p>
 <p class="src">노래는 음악 생성 AI 없이 LLM이 악보로 쓰고, 작곡 엔진이 녹음 악기로 연주합니다. <a href="{up}how/#server">작곡 서버</a>를 켜면 적은 말로 그 자리에서 새로 쓰고, 지금 열린 시연판은 ${models.join('와 ')}가 먼저 쓴 노래로 들려 드립니다.</p></div><form id="tune" class="tune" method="dialog">${tuneHtml(FIRST.song)}</form><form id="brag" class="tune brag" method="dialog">${bragHtml()}</form><form id="film" class="film" method="dialog">${filmHtml(FIRST.song)}</form></section>
 <section class="sheet" aria-labelledby="t-week"><h2 id="t-week">${star1 ? always ? `AI가 말하는 ${esc(starName)}의 소리는 매주 바뀝니다` : `${weekWords} 주 내내 같은 소리말을 들은 음악가는 ${steady.n}명 가운데 ${steady.same.length}명뿐입니다` : '이번 주 AI들이 새로 한 말과 어울리는 노래'}</h2>${steadyHtml}
 <h3>이번 주에 새로 붙은 말과 어울리는 노래</h3><p>GenRank는 ${next} 일요일에 다시 재고, 월요일에 이 목록과 나오는 노래가 바뀝니다. 받은 노래는 이 기기에 남고, 다시 오면 그 가수에게 새로 붙은 말을 신청곡 쪽지에서 알려 드립니다.</p>
@@ -475,7 +475,7 @@ page('only/', {
   title: `AI 한 곳만 부른 음악가 ${onlyOne.length}명, ${day(d.week)}: 귀동냥`, desc: `AI ${short.length}곳이 부른 음악가 ${num(d.artists.length)}명 가운데 ${onlyOne.length}명은 한 곳만 불렀습니다. 소리말로 묶어 낯선 이름을 찾습니다.`, card: ['AI 한 곳만\n부른 음악가', `${num(d.artists.length)}명 가운데 ${onlyOne.length}명`],
   poster: `<h1>AI 한 곳만 부른 음악가</h1><p class="lead">AI ${short.length}곳이 부른 ${num(d.artists.length)}명 가운데 ${onlyOne.length}명은 한 곳만 불렀습니다. 한 AI에만 물으면 나오지 않기 쉬운 이름입니다.</p>`,
   body: `<section><h2>AI마다 혼자 부른 이름</h2><ul class="lines">${short.map((m, i) => ({ m, n: onlyOne.filter(a => a.only === i).length, all: d.artists.filter(a => a.by[i]).length })).sort((x, y) => y.n - x.n).map(x => `<li><b>${esc(x.m)}</b> ${x.all}명을 불렀고, 그 가운데 ${x.n}명은 혼자 불렀습니다.</li>`).join('')}</ul><p class="src">출처 ${category('GenRank.com 음악 카테고리')}${address('c', MUSIC)}, ${day(d.week)}. 답 원문에서 한글과 영문 표기를 모두 찾아, 다른 AI의 답에 한 번이라도 나온 이름은 뺐습니다. 답에 적히지 않은 표기까지는 찾지 못합니다.</p></section>
-${missedBy.length ? `<section id="missed"><h2>한 곳만 빼놓은 음악가 ${missedAll}명</h2><p>다른 AI ${others}곳은 모두 불렀는데 그 AI의 답 ${d.questions.length}편에는 이름이 없습니다. 많이 불린 이름부터입니다.</p>${missedBy.map(m => `<h3>${esc(m.name)}만 부르지 않은 ${m.list.length}명</h3><ul class="lines">${m.list.map(a => missedLine(a)).join('')}</ul>`).join('')}<p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 질문마다 답 한 편씩을 본 것이라, 그 AI가 모르는 이름이라는 뜻은 아닙니다.</p></section>` : ''}
+${missedBy.length ? `<section id="missed"><h2>한 곳만 빼놓은 음악가 ${missedAll}명</h2><p>다른 AI ${others}곳은 모두 불렀는데 그 AI가 질문 ${d.questions.length}개에 한 답에는 이름이 없습니다. 많이 불린 이름부터입니다.</p>${missedBy.map(m => `<h3>${esc(m.name)}만 부르지 않은 ${m.list.length}명</h3><ul class="lines">${m.list.map(a => missedLine(a)).join('')}</ul>`).join('')}<p class="src">출처 ${category('GenRank.com 음악 카테고리')}, ${day(d.week)}. 질문마다 답 한 편씩을 본 것이라, 그 AI가 모르는 이름이라는 뜻은 아닙니다.</p></section>` : ''}
 <section><h2>소리말로 찾기</h2><p>소리를 설명한 말이 붙은 이름만 모았습니다.</p>${onlyWords.map(([w, list]) => `<h3>${said(w)}</h3><ul class="lines">${list.map(a => `<li><b>${esc(a.name)}</b> <span class="src">${esc(short[a.only])}만 부름, ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}, ${hear(a.name)}</span></li>`).join('')}</ul>`).join('')}</section>`,
 });
 /* ---------- 자료 상태와 오류 안내 ---------- */
