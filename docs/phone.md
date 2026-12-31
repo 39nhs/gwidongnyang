@@ -10,11 +10,11 @@
 
 | 화면 | "노래 듣기" 아래 끝 | 단추 12개 아래 끝 | 노래 제목 아래 끝 | 스크롤 없이 |
 |---|---|---|---|---|
-| 320×568 | 348px | 600px | 672px | 노래 듣기까지 |
-| 360×740 | 333px | 585px | 657px | 노래 제목까지 |
-| 375×812 | 333px | 585px | 657px | 노래 제목까지 |
-| 390×844 | 333px | 585px | 657px | 노래 제목까지 |
-| 412×915 | 333px | 585px | 657px | 노래 제목까지 |
+| 320×568 | 417px | 669px | 741px | 노래 듣기까지 |
+| 360×740 | 402px | 654px | 726px | 노래 제목까지 |
+| 375×812 | 381px | 633px | 705px | 노래 제목까지 |
+| 390×844 | 381px | 633px | 705px | 노래 제목까지 |
+| 412×915 | 381px | 633px | 705px | 노래 제목까지 |
 | 740×340 | 312px | 748px | 103px | 노래 제목까지 |
 
 ## 390×844 첫 화면에 놓인 자리
@@ -24,15 +24,16 @@
 | 0px | 390×53 | 17px IBM Plex Sans KR | 탭 아홉 개. 내려도 창 위에 남음 |
 | 65px | 350×69 | 28px Black Han Sans | 제목 |
 | 140px | 350×45 | 15px IBM Plex Sans KR | 언제 여는 곳인지 한 줄 |
-| 197px | 366×404 | 17px IBM Plex Sans KR | 신청곡 쪽지 |
-| 277px | 231×56 | 26px Nanum Pen Script | 적는 칸. 손글씨 글꼴 |
-| 277px | 95×56 | 16px IBM Plex Sans KR | 노래 듣기 |
-| 396px | 334×95 | 17px IBM Plex Sans KR | 분위기 여섯. 고른 것에 펜 동그라미 |
-| 490px | 334×95 | 17px IBM Plex Sans KR | 주인공 악기 여섯 |
-| 621px | 350×36 | 29px Black Han Sans | 고른 노래 이름 |
-| 701px | 350×350 | 17px IBM Plex Sans KR | 음반 |
-| 839px | 74×74 | 16px IBM Plex Sans KR | 듣기 단추 |
-| 1673px | 350×735 | 17px IBM Plex Sans KR | 해설지: 고른 까닭과 이어서 할 일 |
+| 191px | 350×42 | 14px IBM Plex Sans KR | 이번 주 AI들의 말과 GenRank.com 링크 |
+| 245px | 366×404 | 17px IBM Plex Sans KR | 신청곡 쪽지 |
+| 325px | 231×56 | 26px Nanum Pen Script | 적는 칸. 손글씨 글꼴 |
+| 325px | 95×56 | 16px IBM Plex Sans KR | 노래 듣기 |
+| 444px | 334×95 | 17px IBM Plex Sans KR | 분위기 여섯. 고른 것에 펜 동그라미 |
+| 538px | 334×95 | 17px IBM Plex Sans KR | 주인공 악기 여섯 |
+| 669px | 350×36 | 29px Black Han Sans | 고른 노래 이름 |
+| 749px | 350×350 | 17px IBM Plex Sans KR | 음반 |
+| 887px | 74×74 | 16px IBM Plex Sans KR | 듣기 단추 |
+| 1721px | 350×711 | 17px IBM Plex Sans KR | 해설지: 고른 까닭과 이어서 할 일 |
 
 ## 쪽마다
 

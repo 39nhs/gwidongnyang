@@ -1,7 +1,7 @@
 // 다음 주 말 맞히기: the visitor picks up to three words the AIs may use for a musician next week, and the next GenRank week marks them.
 // Everything stays on this device. The words are counted in the answers to the questions asked in every one of the compared weeks.
 import { VAGUE } from './match.js';
-import { esc, said, josa, entity } from './view.js';
+import { esc, said, josa, pageOf } from './view.js';
 
 export const MOST = 3;
 const SHOWN = 10, OPEN = 200, DONE = 100, LISTED = 10;
@@ -57,7 +57,7 @@ const when = (week, now) => due(week, now) ? `${due(week, now)}에 새 자료가
 
 /* ---------- 글 ---------- */
 export const headHtml = a => `다음 주에 AI들이 ${esc(plain(a.name))}에게 할 말 맞히기`;
-export const hintHtml = (a, data) => `${series(a, data).map(([w, words]) => `${on(w)} ${words.length ? words.map(said).join(' ') : '없음'}`).join(' → ')} <span class="src">출처 GenRank.com, ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</span>`;
+export const hintHtml = (a, data) => `${series(a, data).map(([w, words]) => `${on(w)} ${words.length ? words.map(said).join(' ') : '없음'}`).join(' → ')} <span class="src">출처: ${pageOf(a)}</span>`;
 export const wordsHtml = (a, data, picked = []) => options(a, data, picked).map(w => `<button type="button" data-word="${esc(w)}" aria-pressed="${picked.includes(w)}">${esc(w)}</button>`).join('');
 export const openHtml = (g, now) => `<b>${esc(plain(g.name))}</b>에게 올 말로 ${g.words.map(said).join(' ')}${josa(g.words.at(-1), '을/를')} 골랐습니다. ${when(g.week, now)} 맞춰 봅니다.`;
 export function doneHtml(g) {
@@ -67,7 +67,7 @@ export function doneHtml(g) {
 }
 export const recordHtml = done => {
   const marked = done.filter(g => g.came), all = marked.reduce((n, g) => n + g.words.length, 0), hit = marked.reduce((n, g) => n + hits(g).length, 0);
-  return !done.length ? '' : `<h4>지금까지 맞혀 본 것${all ? `: ${all}개 가운데 ${hit}개` : ''}</h4><ul class="lines">${done.slice(0, LISTED).map(g => `<li>${doneHtml(g)} <span class="src">${on(g.week)} 주에 고르고 ${on(g.on)} 주의 답으로 맞춰 봄. ${g.came ? `그 주에 온 말: ${g.came.length ? g.came.map(esc).join(', ') : '없음'}. ` : ''}${entity(g.slug, `genrank.com/ko-kr/e/${esc(g.slug)}`)}</span></li>`).join('')}</ul>`;
+  return !done.length ? '' : `<h4>지금까지 맞혀 본 것${all ? `: ${all}개 가운데 ${hit}개` : ''}</h4><ul class="lines">${done.slice(0, LISTED).map(g => `<li>${doneHtml(g)} <span class="src">${on(g.week)} 주에 고르고 ${on(g.on)} 주의 답으로 맞춰 봄. ${g.came ? `그 주에 온 말: ${g.came.length ? g.came.map(esc).join(', ') : '없음'}. ` : ''}${pageOf(g)}</span></li>`).join('')}</ul>`;
 };
 /** The whole game, built into the first HTML with one musician. names: the choices the page starts with; the rest arrive with the data. */
 export function guessHtml(a, data, names, extra = '', now) {
@@ -140,6 +140,6 @@ export function guess({ store, changed, latest, seen = () => {} }) {
 /** The line for the first screen: the marks that came with this week, else what is still waiting. */
 export function guessLine(kept, week, now) {
   const { open, done } = read(kept), fresh = done.filter(g => week && (g.seen || g.on) === week), wait = Object.entries(open).map(([slug, g]) => ({ ...g, slug })).reverse(), more = n => n > 1 ? ` <span class="src">외 ${n - 1}명</span>` : '';
-  return fresh.length ? `<b>지난번에 맞혀 본 말</b> ${doneHtml(fresh[0])}${more(fresh.length)} <span class="src">${entity(fresh[0].slug, `genrank.com/ko-kr/e/${esc(fresh[0].slug)}`)}</span> <a href="#t-guess" data-guess="${esc(fresh[0].name)}">다음 주도 맞히기</a>`
-    : wait.length ? `<b>맞히기</b> ${openHtml(wait[0], now)}${more(wait.length)} <span class="src">${entity(wait[0].slug, `genrank.com/ko-kr/e/${esc(wait[0].slug)}`)}</span> <a href="#t-guess" data-guess="${esc(wait[0].name)}">바꾸기</a>` : '';
+  return fresh.length ? `<b>지난번에 맞혀 본 말</b> ${doneHtml(fresh[0])}${more(fresh.length)} <span class="src">${pageOf(fresh[0])}</span> <a href="#t-guess" data-guess="${esc(fresh[0].name)}">다음 주도 맞히기</a>`
+    : wait.length ? `<b>맞히기</b> ${openHtml(wait[0], now)}${more(wait.length)} <span class="src">${pageOf(wait[0])}</span> <a href="#t-guess" data-guess="${esc(wait[0].name)}">바꾸기</a>` : '';
 }

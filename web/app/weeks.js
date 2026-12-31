@@ -1,7 +1,7 @@
 // "태연처럼", week by week: the song the same sentence got in each GenRank week, and the coming Monday with a question mark.
 // Built into the first HTML with one musician. In the page it follows whoever was asked for last.
 import { VAGUE, choose, madeFor, songFor, ORDERED } from './match.js';
-import { esc, entity, question, day } from './view.js';
+import { esc, pageOf, question, day } from './view.js';
 import { due } from './guess.js';
 
 const plain = a => a.name.replace(/\s*\([^)]*\)/g, ''), on = w => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`;
@@ -38,5 +38,5 @@ export function weeksHtml(a, data, ready, { files, picked = [], now } = {}) {
   const list = weekSongs(a, data, ready), asked = i => a.from?.[i];
   return `<p>${leadHtml(a, list, ready)}</p>
 <ol class="weeks">${list.map((x, i) => { const words = x.shown.length ? esc(x.shown.slice(0, 4).join(', ')) : '소리말 없음'; return `<li><span class="when">${i === list.length - 1 ? '이번 주' : on(x.week)}</span><a href="${files}songs/${x.s.id}/" data-play="${x.s.id}"><img src="${files}discs/${x.s.id}.png" width="44" height="44" alt=""><b>${esc(x.s.title)}</b></a><span class="words">${asked(i) && x.clear.length ? question(asked(i), words) : words}</span></li>`; }).join('')}<li class="next" id="week-next">${nextHtml(data.week, picked, now)}</li></ol>
-<p class="src">출처 GenRank.com ${entity(a.slug, `${esc(plain(a))} 쪽(genrank.com/ko-kr/e/${esc(a.slug)})`)}, ${day(data.week)}</p>`;
+<p class="src">출처: ${pageOf(a)}, ${day(data.week)}</p>`;
 }

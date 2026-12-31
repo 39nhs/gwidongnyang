@@ -1,7 +1,7 @@
 // "어떻게 바꿔 볼까요?": one line in the visitor's words becomes changes to this song's tempo, key, instruments and effect.
 // Rules read the line, no LLM is asked. A singer's name is answered from GenRank's data: the words the six AIs used for them this week.
 import { asked, spellings, choose, WISH } from './match.js';
-import { NAMES, keyKo, josa, esc, said, entity, day } from './view.js';
+import { NAMES, keyKo, josa, esc, said, pageOf, day } from './view.js';
 import { HIT } from './disc.js';
 import { moved, paced } from './tune.js';
 import { FX } from './sound.js';
@@ -182,7 +182,7 @@ const quoted = words => words.map(said).join(', ');
 export function answerHtml(r, week, list, other) {
   const a = r.artist, what = `<b>${r.steps.map(esc).join(', ')}</b>`;
   const heard = !a ? '' : !r.words.length && !r.genre ? `이번 주 AI들의 답에 ${esc(short(a))}의 소리를 설명한 말은 없습니다. ` : `이번 주 AI들이 ${esc(short(a))}에게 쓴 말: ${r.words.length ? quoted(r.words) : '없음'}. ${r.used?.length && !r.genre && r.steps.length ? `${quoted(r.used)}에 맞춰 ` : r.genre ? `이 말로는 바꿀 것이 없어 AI들이 부른 장르 ${said(r.genre)}에 맞춥니다. ` : ''}`;
-  const src = a?.slug ? `<p class="src">출처 GenRank.com, ${day(week)}, ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</p>` : '';
+  const src = a?.slug ? `<p class="src">출처: ${pageOf(a)}, ${day(week)}</p>` : '';
   const more = `${r.say.map(esc).join(' ')}${other ? ` <a href="${other.href}" data-play="${esc(other.id)}">${esc(other.star)}${josa(other.star, '이/가')} 주인공인 “${esc(other.title)}” 듣기</a>` : ''}`;
   if (r.steps.length) return `<p>${heard}${what}. 이렇게 바꿔 볼까요?${more ? ` ${more}` : ''}</p><div class="deck-row"><button type="button" class="go" data-yes>네, 다시 연주</button><button type="button" data-no>다르게</button></div>${src}`;
   if (r.hum) return '<p>선율은 직접 불러 주세요. 15초까지 흥얼거리면 음을 읽어 주인공 악기가 연주합니다.</p><div class="deck-row"><button type="button" class="go" data-hum>흥얼거리러 가기</button></div>';

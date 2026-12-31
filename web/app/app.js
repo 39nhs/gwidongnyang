@@ -1,7 +1,7 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
 import { choose, asked, wishOnly, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
-import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, becauseHtml, orderText, said, esc, josa, entity, day, clock, keyKo, shape, firstTime } from './view.js';
+import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, becauseHtml, orderText, said, esc, josa, pageOf, day, clock, keyKo, shape, firstTime } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
 import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced, starOf } from './tune.js';
@@ -573,7 +573,7 @@ function again(s) {
   const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week;
   const fresh = !a?.slug ? [] : later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : a.newWords || [];
   const news = !fresh.length && !later && firstTime(a) ? `: ${firstTime(a)}` : `에게 이번 주 새로 붙은 말: ${fresh.length ? fresh.map(said).join(' ') : '없음'}`;
-  return `<b>지난번에 받은 노래</b> <a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}${news} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}` : ''}`;
+  return `<b>지난번에 받은 노래</b> <a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}">${esc(s.title)}</a>${a?.slug ? `. ${esc(a.name)}${news} ${pageOf(a)}` : ''}`;
 }
 /** The line under the slip: what this device remembers. One line, so the song stays on the first screen; the rest is a press away. A first visit has nothing there. */
 function greet() {
@@ -590,7 +590,7 @@ function mineList() {
   el.innerHTML = `<h2>내가 받은 노래</h2><ul class="lines" id="mine-list"></ul>`;
   $('#mine-list').innerHTML = all.map(s => {
     const a = data?.artists.find(x => x.name === s.reference), later = a?.slug && s.week && data.week > s.week, fresh = later ? a.words.map(w => w[0]).filter(w => !s.words?.includes(w)) : [];
-    return `<li><a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${edits[s.id] ? `<p>내가 고친 판: ${keptLink(s.id, edits[s.id])}</p>` : ''}${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${entity(a.slug, `genrank.com/ko-kr/e/${esc(a.slug)}`)}</p>` : ''}</li>`;
+    return `<li><a href="${base}songs/${esc(s.id)}/" data-play="${esc(s.id)}"><b>${esc(s.title)}</b></a> <span class="src">${new Date(s.at).toLocaleDateString('ko-KR')}${s.reference ? `, 레퍼런스 ${esc(s.reference)}` : ''}</span>${edits[s.id] ? `<p>내가 고친 판: ${keptLink(s.id, edits[s.id])}</p>` : ''}${later ? `<p>${fresh.length ? `그 뒤 AI들이 새로 쓴 말 ${fresh.map(said).join(' ')}` : `${day(data.week)}에도 새로 쓴 소리말은 없습니다.`} ${pageOf(a)}</p>` : ''}</li>`;
   }).join('');
 }
 

@@ -31,7 +31,7 @@ node scripts/build-site.mjs && python scripts/og.py  # Node 22, Pillow. 배포�
 ## 쪽마다 다른 주소와 제목, 오류 안내, 휴대폰
 
 - 가수 467쪽 [/a/루시/](https://39nhs.github.io/gwidongnyang/a/루시/) "루시 같은 결의 새 노래", 장르 19쪽 [/c/trot/](https://39nhs.github.io/gwidongnyang/c/trot/) "AI가 말한 트로트의 소리", 질문 101쪽. 제목, 설명, `og:image`가 쪽마다 다릅니다.
-- 자료 옆마다 "출처 GenRank.com"과 그 [가수](https://www.genrank.com/ko-kr/e/루시), [질문](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), [장르](https://www.genrank.com/ko-kr/c/content-music-trot) 쪽 링크, 측정 주가 있습니다.
+- 자료 옆마다 "출처: GenRank.com"과 그 [가수](https://www.genrank.com/ko-kr/e/루시), [질문](https://www.genrank.com/ko-kr/q/music-rock-best-general-2), [장르](https://www.genrank.com/ko-kr/c/content-music-trot) 쪽 링크, 측정 주가 있습니다.
 - 자료가 비었을 때, 4초 넘게 늦을 때, 못 받았을 때, API가 오류를 줄 때 [화면에서 알리고](https://39nhs.github.io/gwidongnyang/status/) 노래는 계속 들립니다.
 - 휴대폰은 한 칸(위 쪽지, 아래 음반)이고, 여섯 크기 넘침 0px, 단추와 칸 44px 이상입니다([잰 표](docs/phone.md)).
 
@@ -94,15 +94,16 @@ GenRank가 AI 여섯 곳에 똑같은 음악 질문 61개를 물은 네 주의 �
     0    53  탭 아홉 개. 내려도 창 위에 남음  (17px IBM Plex Sans KR)
    65    69  제목  (28px Black Han Sans)
   140    45  언제 여는 곳인지 한 줄  (15px IBM Plex Sans KR)
-  197   404  신청곡 쪽지  (17px IBM Plex Sans KR)
-  277    56  적는 칸. 손글씨 글꼴  (26px Nanum Pen Script)
-  277    56  노래 듣기  (16px IBM Plex Sans KR)
-  396    95  분위기 여섯. 고른 것에 펜 동그라미  (17px IBM Plex Sans KR)
-  490    95  주인공 악기 여섯  (17px IBM Plex Sans KR)
-  621    36  고른 노래 이름  (29px Black Han Sans)
-  701   350  음반  (17px IBM Plex Sans KR)
-  839    74  듣기 단추  (16px IBM Plex Sans KR)
- 1673   735  해설지: 고른 까닭과 이어서 할 일  (17px IBM Plex Sans KR)
+  191    42  이번 주 AI들의 말과 GenRank.com 링크  (14px IBM Plex Sans KR)
+  245   404  신청곡 쪽지  (17px IBM Plex Sans KR)
+  325    56  적는 칸. 손글씨 글꼴  (26px Nanum Pen Script)
+  325    56  노래 듣기  (16px IBM Plex Sans KR)
+  444    95  분위기 여섯. 고른 것에 펜 동그라미  (17px IBM Plex Sans KR)
+  538    95  주인공 악기 여섯  (17px IBM Plex Sans KR)
+  669    36  고른 노래 이름  (29px Black Han Sans)
+  749   350  음반  (17px IBM Plex Sans KR)
+  887    74  듣기 단추  (16px IBM Plex Sans KR)
+ 1721   711  해설지: 고른 까닭과 이어서 할 일  (17px IBM Plex Sans KR)
 ```
 
 여섯 크기(320×568부터 412×915, 옆으로 든 740×340)에서 다섯 쪽씩 음반이 돌아간 채로 재어 **30칸 모두 옆으로 넘침 0px, 단추와 입력칸 44px 이상, 글자 13px 이상**이고 글자 대비는 5.8:1 이상입니다([잰 표](docs/phone.md), [재는 코드](scripts/phone-check.py)). 탭 아홉 개는 내려도 창 위에 남고, 노래를 틀고 내려가면 같은 줄에 "멈추기"가 나옵니다. 색이 번지는 배경, 이모지, 카드 격자, 왼쪽 색 띠는 쓰지 않습니다.
@@ -183,7 +184,7 @@ AI의 음악 추천 답 1,701편에 "BPM"은 0번 나옵니다. 그래서 말은
 
 ## 자료 옆마다 달린 GenRank 링크와 따로 열리는 주소
 
-첫 화면의 낯선 음악가 목록은 이름마다 "genrank.com/ko-kr/e/…" 링크가 있고, 인용문 옆에는 그 질문 쪽 링크가, 모든 자료 옆에는 측정 주(지금은 2026년 12월 27일 주)가 있습니다.
+첫 화면 맨 위의 루시 소리말부터 낯선 음악가 목록까지, 이름마다 "GenRank.com 루시 페이지"처럼 그 가수의 GenRank.com 페이지로 가는 링크가 있고, 인용문 옆에는 그 질문 페이지 링크가, 모든 자료 옆에는 측정 주(지금은 2026년 12월 27일 주)가 있습니다.
 
 | 우리 주소 | 자료 옆에서 이어지는 GenRank 쪽 | `<title>` | `og:image` |
 |---|---|---|---|
