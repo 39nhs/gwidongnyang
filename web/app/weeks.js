@@ -1,6 +1,6 @@
 // "태연처럼", week by week: the song the same sentence got in each GenRank week, and the coming Monday with a question mark.
 // Built into the first HTML with one musician. In the page it follows whoever was asked for last.
-import { VAGUE, choose, madeFor, songFor } from './match.js';
+import { VAGUE, choose, madeFor, songFor, ORDERED } from './match.js';
 import { esc, entity, question, day } from './view.js';
 import { due } from './guess.js';
 
@@ -15,7 +15,7 @@ function leadHtml(a, list, ready) {
   const lead = new Set(list.map(x => x.s.id)).size > 1 ? `<b>월요일마다 바뀝니다.</b> “${name}처럼”이라고 똑같이 적어도, 그 주 AI들이 쓴 말로 노래를 고릅니다.`
     : list.length > 1 ? `<b>월요일마다 AI들의 말을 새로 읽습니다.</b> “${name}처럼”은 ${n} 주 내내 같은 노래가 나왔습니다.`
       : `<b>월요일마다 AI들의 말을 새로 읽습니다.</b> “${name}처럼”은 이번 주만 보여 드립니다. 지난 주들에는 부른 AI가 세 곳이 안 되는 주가 있거나 소리말이 없었습니다.`;
-  return lead + (!blank?.length ? '' : ` 어떤 소리인지 알 만한 말이 없는 주에는 ${blank.some(x => x.startsWith('이 이름으로 주문해 둔 곡')) ? '이 이름으로 주문해 둔 곡을' : '이름이 나온 장르로'} 고릅니다.`);
+  return lead + (!blank?.length ? '' : ` 어떤 소리인지 알 만한 말이 없는 주에는 ${blank.some(x => x.startsWith(ORDERED)) ? `${ORDERED}를` : '이름이 나온 장르로'} 고릅니다.`);
 }
 /** [{ week, clear, shown, s }], oldest first and this week last. The weeks are compared on the questions they share; when only other questions of this week brought a word, or they decide the song, their words are shown. */
 export function weekSongs(a, data, ready) {

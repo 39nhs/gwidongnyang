@@ -491,7 +491,7 @@ async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
   note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? tryNext(artist, data.artists) : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s); if (told.choice) weekNote(artist);
-  const because = told.choice ? becauseHtml({ ...told, artist: artist?.slug ? artist : null, wish: body?.wish, week: data?.week }) : '';
+  const because = told.choice ? becauseHtml({ ...told, artist: artist?.slug ? artist : null, wish: body?.wish, week: data?.week, same: $('#player h3')?.textContent === s.title }) : '';
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
   if (location.hash !== '#' + s.id) history[playing && ready.some(x => '#' + x.id === location.hash) ? 'pushState' : 'replaceState'](null, '', '#' + s.id);       // back goes to the song before

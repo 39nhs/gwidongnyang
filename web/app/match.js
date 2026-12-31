@@ -29,11 +29,11 @@ const GENRE = {
 };
 const NOT = /^[가-힣]{0,3}\s*(?:거|것|건)?\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
-const ORDERED = '이 이름으로 주문해 둔 곡';
+export const ORDERED = '이 가수를 참고해 쓴 노래';
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
 function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = null, made = null }) {
   const out = [];
-  for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', m[0].trim()]);
+  for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', (list === WISH && MOODS[kind] ? wish.slice(m.index).match(new RegExp(`^${m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[가-힣]{0,3}(?![가-힣])`))?.[0] || m[0] : m[0]).trim()]);
   for (const w of words) if (SAID[kind].includes(w)) out.push([1, 'AI들이 쓴 말', w]);
   const near = genres.find(g => GENRE[g]?.indexOf(kind, 1) > 0);      // once, however many of the kinds agree: what was said about the sound weighs more
   if (near) out.push([.5, 'AI들이 부른 장르', GENRE[near][0]]);
