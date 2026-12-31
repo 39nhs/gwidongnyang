@@ -60,6 +60,12 @@ export function choose(order) {
   if (order.made && !(order.made.mood === mood.key && order.made.star === star.key)) for (const [side, names, what] of [[mood, MOODS, '분위기'], [star, STARS, '악기']]) side.why = side.why.map(w => w[1] === ORDERED ? [w[0], `${ORDERED}의 ${what}`, names[side.key]] : w);
   return { mood, star };
 }
+/** The first order names a mood but no instrument, and the best match is the song already on the record: the next instrument in the same mood, so that asking changes what plays. */
+export function another(choice, order, ready, now) {
+  if (choice.star.why.some(w => w[1] === '적은 말') || !choice.mood.why.some(w => w[1] === '적은 말')) return choice;
+  const next = Object.keys(STARS).filter(k => k !== choice.star.key && ready.some(s => s.mood === choice.mood.key && s.star === k && s !== now)).map(k => ({ k, s: signs(k, { ...order, made: null }).filter(s => s[0] > 0) })).sort((a, b) => b.s.reduce((x, y) => x + y[0], 0) - a.s.reduce((x, y) => x + y[0], 0))[0];
+  return next ? { mood: choice.mood, star: { key: next.k, why: [...next.s, [1, '처음 놓인 노래와 다르게 고른 악기', STARS[next.k]]] } } : choice;
+}
 /** The finished song that was ordered with this artist, or none. Whom the AIs name changes every week, so without an artist the sentence is read for the names the songs were ordered with. */
 export const madeFor = (artist, ready, wish = '') => { const name = (artist || wish && asked(wish, ready.filter(s => s.reference).map(s => ({ name: s.reference }))))?.name; return name && ready.find(s => s.reference === name) || null; };
 /** The finished song for a choice: that very pair, or the same mood when the pair is not there. */

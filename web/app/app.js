@@ -1,7 +1,7 @@
 // One text box, one reference, one song. The ear runs on this device. With a studio open (runner/app.py) the song is written now;
 // without one, the closest of the songs finished beforehand answers, and the page says so.
-import { choose, asked, wishOnly, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
-import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, becauseHtml, orderText, said, esc, josa, pageOf, day, clock, keyKo, shape, firstTime } from './view.js';
+import { choose, another, asked, wishOnly, stranger, madeFor, songFor, tryNext, MOODS, STARS } from './match.js';
+import { NAMES, tempo, beats, saidHtml, madeHtml, pickedHtml, becauseHtml, todayHtml, orderText, said, esc, josa, pageOf, day, clock, keyKo, shape, firstTime } from './view.js';
 import { place } from './places.js';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from './notices.js';
 import { fitTo, tuned, tuneHtml, perform, whyHtml, laidHtml, base as pulse, paced, starOf } from './tune.js';
@@ -101,7 +101,8 @@ let ringing = null;
 /** One note of one instrument, at once, while it is being moved. */
 async function tone(id, s, i, key) {
   try {
-    const box = ringing ||= new AudioContext(), score = await (await fetch(`${base}songs/${id}/play.json`)).json(), part = score.parts[handsOf(s, score)[i][0]], zone = part.zones.find(z => key >= z[2] && key <= z[3]) || part.zones[0];
+    const box = ringing ||= new AudioContext(); box.resume?.();
+    const score = await (await fetch(`${base}songs/${id}/play.json`)).json(), part = score.parts[handsOf(s, score)[i][0]], zone = part.zones.find(z => key >= z[2] && key <= z[3]) || part.zones[0];
     const wave = await box.decodeAudioData(await (await fetch(`${base}instruments/${score.sounds[zone[0]]}`)).arrayBuffer()), src = box.createBufferSource(), gain = box.createGain();
     src.buffer = wave; src.playbackRate.value = 2 ** ((key - zone[1]) / 12); gain.gain.setValueAtTime(.5 * volume, box.currentTime); gain.gain.setTargetAtTime(0, box.currentTime + .45, .08);
     src.connect(gain).connect(box.destination); src.start(); src.stop(box.currentTime + 1);
@@ -309,7 +310,7 @@ function tune(id, s, carry) {
       else if (laid) audio.currentTime = (s.lead || 0) + Math.max(0, laid.places[0].at / speed - 1.5);       // straight to the hummed tune
       const box = stage.getBoundingClientRect(); if (box.bottom < 200 || box.top > innerHeight - 200) stage.scrollIntoView({ block: 'start' });
       audio.play().catch(() => {});
-    } catch (e) { if (run === tuning) { if (bringing) offerKept(); const lost = notices.play(navigator.onLine, e.offline); talked.failed = !!talked.before; tell(report, lost, () => el.requestSubmit()); say(noticeHtml(lost)); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
+    } catch (e) { if (run === tuning) { if (bringing) offerKept(); const lost = e.message === 'no place' ? notices.place : notices.play(navigator.onLine, e.offline); talked.failed = !!talked.before; tell(report, lost, () => el.requestSubmit()); say(noticeHtml(lost)); for (const b of stage.querySelectorAll('.deck-note button, .talk-say button')) b.onclick = () => el.requestSubmit(); } }
     finally { keep = bringing = false; if (performing === run) { performing = 0; go.disabled = false; } }
   };
 }
@@ -479,7 +480,9 @@ async function follow(id) {
 /* ---------- 쓴 노래 ---------- */
 function answer(body) {
   pressed = '';
-  const made = madeFor(artist, ready, body.wish), choice = choose({ wish: wishOnly(body.wish, artist || made && { name: made.reference }), words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made });
+  const made = madeFor(artist, ready, body.wish), order = { wish: wishOnly(body.wish, artist || made && { name: made.reference }), words: (artist?.words || []).map(w => w[0]), genres: artist?.in, heard, made };
+  let choice = choose(order); const now = songFor(choice.mood.key, choice.star.key, ready);
+  if (home && !asking && now.title === $('#player h3')?.textContent && !(artist && artist.slug === $('.today')?.dataset.slug)) choice = another(choice, order, ready, now);
   wished = data ? '' : body.wish;
   const clue = choice.mood.why.length || choice.star.why.length;
   offer(choice.mood.key, choice.star.key, { choice, ...(!clue ? { head: `${MOODS[choice.mood.key]}부터 들려 드립니다.` } : !body.wish ? { head: '들려준 소리와 결이 가장 가까운 노래입니다.' } : {}), own: !artist && made && made === songFor(choice.mood.key, choice.star.key, ready), lost: data?.artists.length && !artist && !heard ? stranger(body.wish) : '' }, body);
@@ -534,7 +537,7 @@ let early = false;          // "말하기" pressed on the first HTML, before the
 addEventListener('submit', e => {
   const line = matchMedia('(pointer: coarse)').matches && e.target.querySelector?.('input:focus'), view = window.visualViewport; if (!line) return;
   line.blur(); if (!view || e.target.id !== 'ask') return;
-  let calm; const settled = () => { clearTimeout(calm); calm = setTimeout(() => { view.removeEventListener('resize', settled); if (asking) toSong(); }, 150); };      // the closing keyboard cuts the scroll to the song short
+  let calm; const sent = performance.now(), settled = () => { clearTimeout(calm); calm = setTimeout(() => { view.removeEventListener('resize', settled); if (asking && hand <= sent) toSong(); }, 150); };      // the closing keyboard cuts the scroll to the song short
   view.addEventListener('resize', settled); setTimeout(() => view.removeEventListener('resize', settled), 4000);
 }, true);
 addEventListener('submit', e => {
@@ -604,6 +607,7 @@ function weekRow(a, picked) {
 }
 /** The row and the game are only for musicians three AIs or more named. For anyone else the row says whose it still is. */
 function weekNote(a) {
+  if (a?.slug && data && $('.today')) $('.today').outerHTML = todayHtml(a, data.week);
   const el = $('#week-row'); if (!el || !game || !data) return;
   $('#week-note')?.remove();
   if (!a?.slug || game.follow(a.name)) return;
@@ -634,7 +638,7 @@ async function start() {
   };
   if ($('#fix')) $('#fix').onsubmit = e => { e.preventDefault(); const wish = $('#fix-wish').value.trim(); if (!wish) return $('#fix-wish').focus(); send({ wish, reference: $('#reference').value.trim(), heard, parent: playing }); };
   // Leaving the reference box adds lines above the button, so the press would miss it: hold the box until the order is in.
-  form.querySelector('.order')?.addEventListener('mousedown', e => e.preventDefault());
+  if (!home) form.querySelector('.go')?.addEventListener('mousedown', e => e.preventDefault());
   $('#wish').oninput = draft; $('#reference').onchange = e => setReference(e.target.value);
   $('#listen').onclick = listen; $('#file').onclick = () => $('#file-in').click();
   $('#file-in').onchange = e => { const f = e.target.files[0]; if (f) measure(f, f.name.replace(/\.\w+$/, '')); e.target.value = ''; };

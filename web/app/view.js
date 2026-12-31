@@ -43,7 +43,7 @@ export const hear = name => `<a href="https://www.youtube.com/results?search_que
 export function rareHtml(a, d) {
   const list = a?.slug ? nextUp(a, d.artists).slice(0, 3) : [];
   if (!list.length) return '';
-  return `<h3>${esc(a.name.replace(/\s*\([^)]*\)/g, ''))}${josa(a.name, '과/와')} 같은 말을 들었는데 AI 한 곳만 부른 음악가</h3><ul class="rare">${list.map(x => `<li><b>${esc(x.name)}</b> ${x.shared.map(said).join(' ')} <span class="src">${esc(d.models[x.only])}만 부름, ${pageOf(x)}, ${hear(x.name)}</span></li>`).join('')}</ul>`;
+  return `<h3>${esc(a.name.replace(/\s*\([^)]*\)/g, ''))}${josa(a.name, '과/와')} 같은 말을 들었는데 AI 한 곳만 부른 음악가</h3><ul class="rare">${list.map(x => `<li><b>${esc(x.name)}</b> ${x.shared.map(said).join(' ')} <span class="src">${x.apart ? '다른 장르 질문에서 ' : ''}${esc(d.models[x.only])}만 부름, ${pageOf(x)}, ${hear(x.name)}</span></li>`).join('')}</ul>`;
 }
 /** What the six AIs wrote about how this artist sounds, and what they left out. */
 export function saidHtml(a, d, full) {
@@ -58,6 +58,11 @@ export function saidHtml(a, d, full) {
   return `<p>${line}${alike}${missed} 노래를 들려주면 소리에서 잽니다. ${src}</p>${full && a.quotes?.length ? `<ul class="quotes">${a.quotes.map(q => `<li>${esc(q.text)} <span class="src">${esc(d.models[q.by])}, ${question(q.q, 'GenRank에서 이 질문 보기')}</span></li>`).join('')}</ul>` : ''}${full ? rareHtml(a, d) : ''}`;
 }
 
+/** Under the first line of the page: this week's words for one musician and where they come from. It follows the musician in the order. */
+export function todayHtml(a, week) {
+  const words = a.words.map(w => w[0]).filter(w => !VAGUE.has(w)).slice(0, 4), q = a.quotes?.find(x => (x.w || []).some(w => words.includes(w)))?.q || a.quotes?.[0]?.q, name = esc(plainOf(a));
+  return `<p class="src today" data-slug="${esc(a.slug)}">${words.length ? `이번 주 AI들이 ${name}의 소리에 쓴 말은 <b>${words.map(esc).join(', ')}</b>. ` : a.words.length ? `이번 주 AI들은 ${name}의 소리에 ${a.words.slice(0, 3).map(w => `“${esc(w[0])}”`).join(', ')}만 말했습니다. ` : `이번 주 AI들은 ${name}의 소리를 설명하지 않았습니다. `}출처: ${pageOf(a)}${q ? `<span class="more-words">, ${question(q, '질문 페이지')}</span>` : ''}, <span class="nb">${day(week)}</span></p>`;
+}
 /** Twelve buttons: six moods and six leading instruments. Pressing one plays that song at once. */
 export const padsHtml = (mood, star) => [['분위기', MOODS, mood, 'mood'], ['주인공 악기', STARS, star, 'star']].map(([label, names, now, go]) => `<div class="pad" role="group" aria-label="${label}"><b>${label}</b><div>${Object.entries(names).map(([k, t]) => `<button type="button" data-${go}="${k}" aria-pressed="${k === now}">${t.replace(/ 곡$/, '')}</button>`).join('')}</div></div>`).join('');
 

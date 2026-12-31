@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { MOODS, STARS, VAGUE, asked as whoIn, wishOnly, choose, madeFor, songFor, rare, tryNext, twinGroups } from '../web/app/match.js';
-import { tempo, beats, pageOf, category, MUSIC, pickedHtml, trailHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK, firstTime } from '../web/app/view.js';
+import { tempo, beats, pageOf, category, MUSIC, pickedHtml, todayHtml, trailHtml, padsHtml, esc, saidHtml, madeHtml, orderText, said, entity, question, day, josa, keyKo, hear, GENRANK, firstTime } from '../web/app/view.js';
 import { SETS } from './wishes.mjs';
 import { notices, noticeHtml, SLOW_AFTER, OLD_AFTER_DAYS, GIVE_UP_AFTER } from '../web/app/notices.js';
 import { place } from '../web/app/places.js';
@@ -40,7 +40,7 @@ const fromOf = a => {
   const best = a.quotes.reduce((x, q) => hit(q) > (x ? hit(x) : 0) ? q : x, null);
   return [...(a.trail ? (a.proof || a.trail.map(() => null)).map(p => p && plain(p[3] || []).length ? p[2] : '') : []), best?.q || ''];
 };
-const view = a => ({ slug: a.slug, name: a.name, ...(a.aka ? { aka: a.aka } : {}), n: wide(a) >= 3 ? a.by.reduce((x, y) => x + y, 0) : 0, words: a.words.map(([w, by]) => [w, by.length]), quotes: wide(a) >= 3 || a.only !== undefined ? a.quotes : [], ...(a.words.length || wide(a) >= 3 ? { in: [...new Set(a.q.map(q => genreOf[q]).filter(Boolean))] } : {}), ...(a.only !== undefined ? { only: a.only } : {}), ...(a.trail && wide(a) >= 3 ? { trail: a.trail, ...(a.asked ? { asked: a.asked } : {}) } : {}), ...(wide(a) >= 3 ? { from: fromOf(a) } : {}), ...(a.missed !== undefined ? { missed: a.missed } : {}), ...(a.new ? { new: 1 } : {}), ...(wide(a) >= 3 && a.apart ? { apart: 1 } : {}), ...(wide(a) >= 3 && a.back ? { back: 1 } : {}), ...(a.newWords ? { newWords: a.newWords } : {}) });
+const view = a => ({ slug: a.slug, name: a.name, ...(a.aka ? { aka: a.aka } : {}), n: wide(a) >= 3 ? a.by.reduce((x, y) => x + y, 0) : 0, words: a.words.map(([w, by]) => [w, by.length]), quotes: wide(a) >= 3 || a.only !== undefined ? a.quotes : [], in: [...new Set(a.q.map(q => genreOf[q]).filter(Boolean))], ...(a.only !== undefined ? { only: a.only } : {}), ...(a.trail && wide(a) >= 3 ? { trail: a.trail, ...(a.asked ? { asked: a.asked } : {}) } : {}), ...(wide(a) >= 3 ? { from: fromOf(a) } : {}), ...(a.missed !== undefined ? { missed: a.missed } : {}), ...(a.new ? { new: 1 } : {}), ...(wide(a) >= 3 && a.apart ? { apart: 1 } : {}), ...(wide(a) >= 3 && a.back ? { back: 1 } : {}), ...(a.newWords ? { newWords: a.newWords } : {}) });
 const status = fs.existsSync(path.join(root, 'data/status.json')) ? read('data/status.json') : { ok: true };      // how the last visit to the API went (fetch-genrank.mjs)
 const pub = { week: d.week, ...(status.ok ? {} : { failed: status.code }), models: short, weeks: d.steady?.weeks.slice(0, -1) || [], questions: d.questions.length, answers: d.totals.answers, artists: d.artists.map(view) };
 const pages = d.artists.filter(a => wide(a) >= 3), pageSlugs = new Set(pages.map(a => a.slug));
@@ -122,12 +122,6 @@ const full = Math.floor(allAnswers / COLS), rest = allAnswers % COLS, high = ful
 const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#5b7f75"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
 const LINE = '루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌';
 const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
-
-/* What GenRank has on the musician in the example, above everything else: the words, and the pages they come from */
-const todayHtml = a => {
-  const words = a.words.map(w => w[0]).filter(w => !VAGUE.has(w)).slice(0, 4), q = a.quotes?.find(x => (x.w || []).some(w => words.includes(w)))?.q || a.quotes?.[0]?.q, name = esc(a.name.replace(/\s*\([^)]*\)/g, ''));
-  return `<p class="src today">${words.length ? `이번 주 AI들이 ${name}의 소리에 쓴 말은 <b>${words.map(esc).join(', ')}</b>. ` : ''}출처: ${pageOf(a)}${q ? `<span class="more-words">, ${question(q, '질문 페이지')}</span>` : ''}, <span class="nb">${day(d.week)}</span></p>`;
-};
 
 /* The first HTML already answers: the same rules as the button pick a song for the example line. */
 const pickFor = (wish, reference = '') => {
@@ -231,7 +225,7 @@ for (const g of genres) {
   });
 }
 page('c/', {
-  title: `장르마다 다른 AI의 말, ${day(d.week)}: 귀동냥`, desc: `AI는 ${quietest[0].name} 음악가 ${share(quietest[0])}%의 소리를 설명하지 않았고, ${quietest.at(-1).name}은 ${share(quietest.at(-1))}%였습니다. 장르 ${genres.length}개를 견줍니다.`, card: ['장르마다 다른\nAI의 말', `장르 ${genres.length}개, ${day(d.week)}`],
+  title: `장르마다 다른 AI의 말, ${day(d.week)}: 귀동냥`, desc: `AI는 ${quietest[0].name} 음악가 ${share(quietest[0])}%의 소리를 설명하지 않았고, ${quietest.at(-1).name}${josa(quietest.at(-1).name, '은/는')} ${share(quietest.at(-1))}%였습니다. 장르 ${genres.length}개를 견줍니다.`, card: ['장르마다 다른\nAI의 말', `장르 ${genres.length}개, ${day(d.week)}`],
   poster: `<h1>AI는 어떤 장르의 소리를 가장 설명하지 않을까요</h1><p class="lead">이름만 부르고 소리를 설명하지 않은 비율이 ${quietest[0].name}에서 ${share(quietest[0])}%로 가장 높고, ${quietest.at(-1).name}에서 ${share(quietest.at(-1))}%로 가장 낮습니다.</p>`,
   body: `<section><div class="scroll"><table><tr><th>장르</th><th>답</th><th>나온 이름</th><th>소리 설명이 없는 이름</th><th>자주 쓴 말</th><th>어울리는 노래</th><th>출처</th></tr>${quietest.map(g => `<tr><td><a href="{up}c/${g.id}/">${g.name}</a></td><td>${g.answers}편</td><td>${g.who.length}명</td><td>${g.silent}명 (${share(g)}%)</td><td>${g.clearWords.slice(0, 3).join(', ') || '없음'}</td><td><a href="{up}songs/${genreSong(g).id}/">${esc(genreSong(g).title)}</a></td><td>${inGenre(g, 'GenRank')}</td></tr>`).join('')}</table></div><p class="src">${day(d.week)}. 우리가 정한 소리말 사전으로 찾은 말만 셌습니다. <a href="{up}missing/#count">센 방법</a></p></section>`,
 });
@@ -320,7 +314,7 @@ page('', {
   head: ld({ '@type': 'WebApplication', name: '귀동냥', url: SITE, inLanguage: 'ko', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isBasedOn: 'https://www.genrank.com/ko-kr', hasPart: sends.map(x => ({ '@type': 'WebPage', name: x.title, url: SITE + x.dir.split('/').map(encodeURIComponent).join('/'), image: SITE + encodeURI(picture(x.dir)) })) }),
   body: `<section id="home" aria-label="노래 고르기"><div class="choose"><h1>좋아하는 노래와 같은 결의 새 노래를 들려 드려요</h1>
 <p class="lead">AI에게 “이 가수처럼 만들어 줘” 다음에 뭐라고 적을지 막혔을 때 엽니다.<span class="more-words"> 고른 노래는 음 하나까지 고치고, 흥얼거린 선율로도 바꿉니다.</span></p>
-${todayHtml(FIRST.artist || DEFAULT)}
+${todayHtml(FIRST.artist || DEFAULT, d.week)}
 <div class="request"><p class="request-head"><b>신청곡</b><span>AI가 악보로 쓴 새 노래를 틀어 드립니다</span></p><form id="ask"><label for="wish">좋아하는 뮤지션과 느낌을 한 줄로 적어 보세요</label><div class="line"><input id="wish" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="예: 루시처럼 비 그친 뒤" data-example="${LINE}"><button class="go" type="submit">노래 듣기</button></div>
 <input id="reference" type="hidden"><datalist id="names"></datalist><input id="file-in" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" hidden>
 <div class="try" id="try"><div class="tabs" role="group" aria-label="예시 문장 묶음">${Object.keys(SETS).map((k, i) => `<button type="button" data-set="${k}" aria-pressed="${!i}">${k}</button>`).join('')}</div>
@@ -351,7 +345,7 @@ ${GENRES.map(([g, list]) => `<div class="cases names-row" role="group" aria-labe
 <figure>${dots}<figcaption>네모 하나가 AI 답 한 편입니다. BPM을 적은 답을 밝게 칠했더니 밝은 칸이 하나도 없습니다.</figcaption></figure>
 <div class="two"><div><p>${d.weeks.length}주치 답은 모두 약 ${Math.round(sumOf('characters') / 1e4)}만 자입니다. 가수 이름만 대고 노래를 시키면 AI는 빠르기를 짐작해서 써야 합니다. 노래 파일을 넣으면 귀동냥이 빠르기와 조를 재서 고른 노래를 그에 맞춰 다시 연주하고, 주문서에도 적습니다.</p>
 <p class="src">출처: ${category('GenRank.com 음악 카테고리')}, ${day(d.weeks[0].week)}부터 ${day(d.week)}까지. <a href="{up}missing/#count">어떻게 셌는지 보기</a></p></div>
-<ul class="lines"><li><b>${quietest[0].name} 음악가의 ${share(quietest[0])}%</b>는 이름만 나오고 소리 설명이 없습니다. ${quietest.at(-1).name}는 ${share(quietest.at(-1))}%입니다. <span class="src">${inGenre(quietest[0], `GenRank ${quietest[0].name}`)}, ${inGenre(quietest.at(-1), `GenRank ${quietest.at(-1).name}`)}, ${day(d.week)}. <a href="{up}c/">장르 ${genres.length}개 견주기</a></span></li>
+<ul class="lines"><li><b>${quietest[0].name} 음악가의 ${share(quietest[0])}%</b>는 이름만 나오고 소리 설명이 없습니다. ${quietest.at(-1).name}${josa(quietest.at(-1).name, '은/는')} ${share(quietest.at(-1))}%입니다. <span class="src">${inGenre(quietest[0], `GenRank ${quietest[0].name}`)}, ${inGenre(quietest.at(-1), `GenRank ${quietest.at(-1).name}`)}, ${day(d.week)}. <a href="{up}c/">장르 ${genres.length}개 견주기</a></span></li>
 <li>AI 다섯 곳 이상이 부른 음악가 <b>${heardOf.length}명 중 ${agreed.length}명</b>만 소리를 다섯 곳 이상이 같은 말로 설명했습니다. <span class="src">${agreed.map(a => entity(a.slug, esc(a.name))).join(', ')}, ${day(d.week)}</span></li></ul></div></section>
 <section aria-labelledby="t-tools"><h2 id="t-tools">LLM이 음표만 쓰지 않고 소리까지 만집니다</h2><p>작곡 엔진 <a href="https://github.com/39nhs/notewright">notewright</a>에는 LLM이 글로 부리는 작곡 도구가 들어 있습니다. 실제로 쓴 노래를 눌러 들어 보세요.</p>${toolsHtml}</section>
 <section class="folds"><details class="fold"><summary><h2 id="how-title">“${esc(FIRST.song.title)}”${josa(FIRST.song.title, '을/를')} 이렇게 만들었습니다</h2></summary><div id="made">${madeHtml(FIRST.song, false)}<p><a href="${files(FIRST.song)}">찾아 읽은 곡과 주문서까지 모두 보기</a></p></div><div class="row" id="files"><a class="button" href="${files(FIRST.song)}">기록 모두 보기</a></div>${fixForm}</details>

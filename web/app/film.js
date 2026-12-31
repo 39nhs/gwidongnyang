@@ -68,7 +68,7 @@ export function film({ el, id, s, audio, pick, share }) {
   // the page paints when it gets here: 36 scenes are only drawn for the one song on screen
   const ready = Promise.all(['400 40px "Nanum Pen Script"', '400 40px "Black Han Sans"', '500 20px "IBM Plex Sans KR"'].map((f, i) => document.fonts.load(f, i ? s.title + credit.join('') : says.value + s.title))).catch(() => {});
   let near = false;
-  const live = () => { if (me !== run || !near) return; if (!busy && audio && !audio.paused && S) frame(Math.max(0, audio.currentTime - lead)); requestAnimationFrame(live); };
+  const live = () => { if (me !== run || !near) return; if (!busy && audio && !audio.paused && S) frame(Math.max(0, audio.currentTime - lead)); audio?.paused === false ? requestAnimationFrame(live) : setTimeout(live, 200); };
   new IntersectionObserver(async ([e], watch) => { if (me !== run) return watch.disconnect(); const was = near; near = e.isIntersecting; if (near && !S) { await ready; if (me === run) set(); } if (near && !was) live(); }, { rootMargin: '300px' }).observe(canvas);
   if (audio) canvas.onclick = () => { if (busy) return; if (!audio.paused) return audio.pause(); audio.currentTime = lead + from(); audio.play(); };
 
