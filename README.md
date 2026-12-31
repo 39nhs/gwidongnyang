@@ -9,14 +9,14 @@
 ```sh
 git clone https://github.com/39nhs/gwidongnyang && git clone https://github.com/39nhs/notewright notewright-src && cd gwidongnyang
 (cd engine-web && dotnet publish -c Release -o out)  # .NET 10 SDK
-node scripts/build-site.mjs  # Node 22. site/ 폴더가 배포하는 사이트
+node scripts/build-site.mjs && python scripts/og.py  # Node 22, Pillow. 배포판은 site/
 ```
 
-자료를 새로 받을 때만 환경 변수 `GENRANK_API_KEY`를 두고 `node scripts/fetch-genrank.mjs && python scripts/derive.py`. [작곡 서버와 키 보관](#작곡-서버까지-켜기)
+새 자료는 환경 변수 `GENRANK_API_KEY`를 두고 `node scripts/fetch-genrank.mjs && node scripts/fetch-past-weeks.mjs 3 && python scripts/derive.py`. [작곡 서버와 키 보관](#작곡-서버까지-켜기)
 
 ## 쓴 GenRank.com API 경로
 
-`https://www.genrank.com/api/v2` 아래 다섯 곳입니다([fetch-genrank.mjs](scripts/fetch-genrank.mjs), [fetch-past-weeks.mjs](scripts/fetch-past-weeks.mjs)).
+`https://www.genrank.com/api/v2` 아래 다섯 곳입니다([fetch-genrank.mjs](scripts/fetch-genrank.mjs)).
 
 | 경로 | 받아서 쓰는 곳 |
 |---|---|

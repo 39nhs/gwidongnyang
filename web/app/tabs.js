@@ -1,7 +1,12 @@
 // The tabs stay at the top of the window while the page scrolls. On the first page they mark the part on screen; on a phone the row slides so that tab is in view.
 // While a song plays out of sight, the same bar can stop it.
 const bar = document.querySelector('.bar'), nav = bar.querySelector('nav'), tabs = [...nav.querySelectorAll('a')], stop = bar.querySelector('button');
-const bring = tab => nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2, behavior: 'instant' });
+// The row comes to rest at the start of a tab, never in the middle of a word.
+const bring = tab => {
+  const x = t => t.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft, edge = 14, middle = x(tab) - (nav.clientWidth - tab.offsetWidth) / 2;
+  const first = tabs.find(t => x(t) - edge >= middle) || tab;
+  nav.scrollTo({ left: middle <= 0 ? 0 : Math.min(x(first), x(tab)) - edge, behavior: 'instant' });
+};
 const now = nav.querySelector('[aria-current]');
 if (now) bring(now);
 

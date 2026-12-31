@@ -188,6 +188,6 @@ export function draw(g, S, t, { says, title, credit }) {
   let rows = wrap(g, says, w * .86); if (rows.length > 2) { size *= .74; g.font = `400 ${size}px "Nanum Pen Script", cursive`; rows = wrap(g, says, w * .88).slice(0, 3); }
   let Y = (h > w ? h * .1 : 7 * u + size * .4) + size * .3; for (const r of rows) { g.fillText(r, w * side, Y); Y += size * .98; }
   if (title && title !== says) { g.font = `400 ${4.2 * u}px "Black Han Sans", sans-serif`; g.fillText(title, w * side, Y - size * .98 + 6.8 * u); }
-  const small = (h > w ? 2.75 : 2.3) * u; g.font = `500 ${small}px "IBM Plex Sans KR", sans-serif`; const lines = credit.flatMap(c => wrap(g, c, w * .92)), foot = h - (h > w ? 5 : 2.6) * u - (lines.length - 1) * small * 1.42;
+  const small = (h > w ? 3.3 : 3.1) * u; g.font = `500 ${small}px "IBM Plex Sans KR", sans-serif`; const lines = credit.flatMap(c => wrap(g, c, w * .92)), foot = h - (h > w ? 5 : 2.6) * u - (lines.length - 1) * small * 1.42;
   const light = S.photo || C.ground !== '#dbe5ea' && S.place !== 'clouds' && !(S.place === 'window' && C.pale); g.fillStyle = light ? '#fdfbefd9' : '#14202dd9'; lines.forEach((l, i) => g.fillText(l, w / 2, foot + i * small * 1.42));
 }

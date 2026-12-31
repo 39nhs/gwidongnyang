@@ -73,11 +73,11 @@ export function trailHtml(a, weeks, week, files) {
 const plainOf = a => a.name.replace(/\s*\([^)]*\)/g, '');
 
 /** One line under the title: what the song was picked from, or that the name was not found. It is read without scrolling. */
-export function becauseHtml({ choice, lost = '', own = '', artist = null, wish = '' }) {
+export function becauseHtml({ choice, lost = '', own = '', artist = null, wish = '', week = '' }) {
   const why = [...choice.mood.why, ...choice.star.why], first = `${MOODS[choice.mood.key]}부터 들려 드립니다`;
   if (lost) return `<b>“${esc(lost)}”${josa(lost, '은/는')} 이번 주 AI 답에 없는 이름입니다.</b> ${own ? '이 이름으로 주문해 둔 곡을 들려 드립니다.' : why.length ? '나머지 말로 골랐습니다.' : `${first}.`}`;
   if (!why.length) return artist ? `${esc(plainOf(artist))}의 소리를 설명한 말이 없어 ${first}.` : wish ? `<b>적은 말에서 가수 이름이나 느낌을 찾지 못했습니다.</b> ${first}.` : '';
-  return `${artist ? `<b>${esc(plainOf(artist))}</b>: ` : ''}${esc(reason({ why }, MOODS))}`;
+  return `${artist ? `<b>${esc(plainOf(artist))}</b>: ` : ''}${esc(reason({ why }, MOODS))}${artist?.slug && week && why.some(w => w[1].startsWith('AI들이')) ? `. <span class="src">출처 ${entity(artist.slug, 'GenRank.com')}, ${day(week)}</span>` : ''}`;
 }
 /** Which finished song answered, what it was picked from, and what to do with it next. Built into the first HTML with an example, and again for every order. */
 export function pickedHtml({ choice, head = '적은 말과 결이 가장 가까운 노래입니다.', lost = '', own = '', why = '', song, artist = null, rare: next = null, models = [], week = '', weeks = [], example = '', pads = true, at: files }) {

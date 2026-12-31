@@ -63,7 +63,7 @@ p { margin: var(--s3) 0; max-width: 42em; }
 
 /* ---- 음반: 홈은 이 노래의 음표(disc.js). 한 바퀴가 노래 한 곡, 바늘은 맨 위 ---- */
 .stage { background: var(--booth); color: var(--on-booth); border-radius: 8px; padding: var(--s4); margin: var(--s4) 0; } #now .stage, .booth .stage { margin: 0; padding: 0; border-radius: 0; } .booth .stage h3 { display: none; } main > .booth:first-child { margin-top: -1px; padding-top: 0; } .booth .stage { display: flow-root; } 
-.stage h3 { font-size: 29px; margin: 0; } .stage .because { margin: 0 0 var(--s1); color: var(--dim-booth); font-size: 15px; } .stage .because b { color: var(--paper); } #week-note { margin-bottom: var(--s2); } .weekly .src { color: var(--dim-booth); } @media (min-width: 1100px) { #now .stage:has(.because) .disc:not(.flat) { width: min(100%, 408px); } } .stage .facts { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: var(--s1) 0; color: var(--dim-booth); font-size: 15px; }
+.stage h3 { font-size: 29px; margin: 0; } .stage .because { margin: 0 0 var(--s1); color: var(--dim-booth); font-size: 15px; } .stage .because b { color: var(--paper); } .stage .because .src { color: inherit; } #week-note { margin-bottom: var(--s2); } .weekly .src { color: var(--dim-booth); } @media (min-width: 1100px) { #now .stage:has(.because) .disc:not(.flat) { width: min(100%, 408px); } } .stage .facts { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: var(--s1) 0; color: var(--dim-booth); font-size: 15px; }
 .disc { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 14px auto 0; cursor: pointer; } .disc canvas { display: block; width: 100%; height: 100%; border-radius: 50%; background: #0c1b17; }
 .arm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .spin { position: absolute; inset: 0; margin: auto; width: 21%; min-width: 60px; aspect-ratio: 1; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--booth); } .spin:hover { background: var(--pine-deep); }
@@ -181,7 +181,7 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
 /* ==== 화면 크기 ==== */
 @media (max-width: 699px) {            /* 휴대폰: 한 칸. 첫 화면에 쪽지가 다 들어오고 음반이 아래에서 올라온다 */
   .bar > div { gap: 14px; } .bar .mark { font-size: 18px; gap: 5px; } .bar .mark svg { width: 21px; height: 21px; }
-  .bar nav { gap: 16px; margin: 0 -20px 0 -10px; padding: 0 20px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); } .bar button:not([hidden]) { margin-left: 20px; }
+  .bar nav { gap: 16px; margin: 0 -20px 0 -10px; padding: 0 90px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); } .bar button:not([hidden]) { margin-left: 20px; }
   .lead .more-words { display: none; } .request { margin-inline: -8px; } #now .disc { width: min(100%, 60vh); }
   .try:not(.open) { display: flex; gap: var(--s3); } .try:not(.open) .tabs { display: none; } .try .more-try { display: block; flex: none; min-height: 44px; padding: 4px 0 4px 8px; font-size: 14px; border: 0; background: none; color: var(--pine); } .try.open .more-try { padding-left: 0; }
   .try:not(.open) .sets { display: flex; gap: var(--s4); overflow-x: auto; min-width: 0; scrollbar-width: none; } .try:not(.open) .sets p { display: contents; } .try:not(.open) .chip { flex: none; white-space: nowrap; }
@@ -191,8 +191,8 @@ footer { border-top: 1px solid var(--line); padding: var(--s4) 0 var(--s6); font
 @media (max-width: 359px) { #home h1 { font-size: 25px; } .request { padding-inline: 12px; } .line .go { padding-inline: 11px; } .pad { grid-template-columns: 2.9em 1fr; } .pad button { font-size: 15px; } }   /* 작은 휴대폰 */
 @media (min-width: 700px) {            /* 가로 휴대폰과 PC: 왼쪽 쪽지, 오른쪽 음반 */
   h1 { font-size: 42px; } h2 { font-size: 30px; } .head h1 { padding-top: var(--s6); } .stage h3 { font-size: 34px; }
-  #home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--s4) clamp(24px, 5vw, 72px); align-items: start; } #home h1 { font-size: clamp(26px, 3.5vw, 44px); }
-  .choose { grid-area: 1 / 1; } #now { grid-area: 1 / 2 / span 2; } .by { grid-area: 2 / 1 / span 2; } .by.ear { grid-area: 3 / 2; } #home > .note, #home > .tune, #home > .film { grid-column: 1 / -1; } #home > .tune { padding: var(--s4) var(--s5) var(--s5); }
+  #home { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; gap: var(--s4) clamp(24px, 5vw, 72px); align-items: start; } #home h1 { font-size: clamp(26px, 3.5vw, 44px); }
+  .choose { grid-area: 1 / 1; } #now { grid-area: 1 / 2 / span 2; } .by:not(.ear), .by > .weekly:not(p) { display: contents; } .weekly > .days, p.weekly { grid-area: 2 / 1; min-width: 0; } #home > #work { grid-area: 3 / 1 / 4 / -1; } .weekly > .guess { grid-area: 4 / 1; margin: 0; min-width: 0; } .by.ear { grid-area: 4 / 2; } #home > .note, #home > .tune, #home > .film { grid-column: 1 / -1; } #home > .tune { padding: var(--s4) var(--s5) var(--s5); }
   .request { padding: 30px 24px 22px; } .line input[type=text] { font-size: 28px; } #ask > button.go { width: auto; min-width: 220px; } .ref input { flex: 1 1 16em; } .ref button { flex: none; }
   #heard dl { grid-template-columns: repeat(4, auto); } .names { columns: 3; } .stage { padding: var(--s5); } .todo .go { flex-basis: 40%; }
   #home > .note:not(.wait):has(.todo) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 5vw, 72px); padding: var(--s4) var(--s5) var(--s5); } #home > .note .todo { grid-area: 1 / 2 / span 9; } #home > .note .todo h3 { margin-top: 0; }

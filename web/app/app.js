@@ -55,7 +55,7 @@ export function player(where, s) {
   const paint = () => { const size = Math.round(canvas.clientWidth * devicePixelRatio); if (size && size !== canvas.width) press(canvas, size, s); };
   const words = where.querySelector('.greeting'), spent = () => Math.max(0, Math.min(audio.currentTime - lead, s.seconds)) / s.seconds;
   const seek = where.querySelector('.seek'), loud = where.querySelector('.loud'), [at, end] = where.querySelectorAll('output');
-  const length = () => { const all = audio.duration || lead + s.seconds; seek.max = Math.floor(all); end.textContent = clock(all); };
+  const length = () => { const all = audio.duration || lead + s.seconds; seek.max = Math.floor(all); end.textContent = where.querySelector('.facts span:last-child').textContent = clock(all); };
   length(); audio.onloadedmetadata = length;
   seek.oninput = () => { audio.currentTime = +seek.value; }; loud.value = audio.volume = volume; loud.oninput = () => { volume = audio.volume = +loud.value; };
   let frame = 0;
@@ -423,11 +423,15 @@ async function call(path, body) {
 }
 const work = $('#work'), home = !!$('#home');
 /** To the song: next to the buttons on the first page, so the page moves only when the song is out of sight. */
-const toSong = () => {
+let hand = 0, look = 0;       // when the visitor last moved the page, and the second look below
+for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, () => { hand = performance.now(); }, { passive: true, capture: true });
+const toSong = (once = false) => {
   if (!home) return work.scrollIntoView({ block: 'start' });
   $('#now').classList.add('got');
   const top = $('#stage').getBoundingClientRect().top;
   if (top < 48 || top > innerHeight * .4) $('#stage').scrollIntoView({ block: 'start' });
+  if (once) return;
+  const asked = performance.now(); clearTimeout(look); look = setTimeout(() => { if (hand <= asked) toSong(true); }, 700);      // the page may still have been moving, to the line being typed in, when the song seemed in sight
 };
 /** The list of finished songs. */
 const list = () => fetch(base + 'data/songs.json').then(r => r.ok ? r.json() : []).then(l => Array.isArray(l) ? l : []).catch(() => []);
@@ -487,7 +491,7 @@ async function offer(mood, star, told, body) {
   const s = songFor(mood, star, ready);
   note(work, pickedHtml({ ...told, pads: !home, song: s, weeks: data?.weeks, artist: told.choice ? artist : null, rare: told.choice && artist && data ? tryNext(artist, data.artists) : null, models: data?.models, week: data?.week, at: `${base}songs/${s.id}/` }), 'busy');
   swaps(s); if (told.choice) weekNote(artist);
-  const because = told.choice ? becauseHtml({ ...told, artist: artist?.slug ? artist : null, wish: body?.wish }) : '';
+  const because = told.choice ? becauseHtml({ ...told, artist: artist?.slug ? artist : null, wish: body?.wish, week: data?.week }) : '';
   if (body) { store.set('songs', [{ id: s.id, title: s.title, at: Date.now(), week: data?.week, reference: body.reference, words: (artist?.words || []).map(w => w[0]) }, ...(store.get('songs') || []).filter(x => x.id !== s.id)].slice(0, 20)); mineList(); }
   toSong();
   if (location.hash !== '#' + s.id) history[playing && ready.some(x => '#' + x.id === location.hash) ? 'pushState' : 'replaceState'](null, '', '#' + s.id);       // back goes to the song before

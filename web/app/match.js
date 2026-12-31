@@ -29,6 +29,7 @@ const GENRE = {
 };
 const NOT = /^[가-힣]{0,3}\s*(?:거|것|건)?\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
+const ORDERED = '이 이름으로 주문해 둔 곡';
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
 function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = null, made = null }) {
   const out = [];
@@ -37,7 +38,7 @@ function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = n
   const near = genres.find(g => GENRE[g]?.indexOf(kind, 1) > 0);      // once, however many of the kinds agree: what was said about the sound weighs more
   if (near) out.push([.5, 'AI들이 부른 장르', GENRE[near][0]]);
   if (GENRE[genre]?.indexOf(kind, 1) > 0) out.push([2, '고른 장르', GENRE[genre][0]]);
-  if (made && (made.mood === kind || made.star === kind)) out.push([2, '이 이름으로 주문해 둔 곡', made.title]);
+  if (made && (made.mood === kind || made.star === kind)) out.push([2, ORDERED, made.title]);
   if (heard?.ok) {
     const sure = heard.bpmSure >= .2, bpm = Math.round(heard.bpm), dense = heard.onsetsPerSecond, slow = sure ? bpm < 100 : dense < 3, minor = /min/i.test(heard.key || '') && !(heard.keySure < .1);
     const fits = { calm: slow && !minor, lonely: slow && minor, bright: sure ? bpm >= 100 && bpm < 155 : dense >= 3 && dense <= 6, fierce: sure ? bpm >= 155 : dense > 6 }[kind];
@@ -55,6 +56,8 @@ function pick(kinds, order, spare) {
 export function choose(order) {
   const mood = pick(Object.keys(MOODS), order, 'bright');
   const star = pick(Object.keys(STARS), order, order.made?.mood === mood.key ? order.made.star : { calm: 'piano', lonely: 'cello', dreamy: 'harp', groove: 'guitar', bright: 'violin', fierce: 'guitar' }[mood.key]);
+  // The ordered song is named only when it is the one that plays. Otherwise only its mood or its instrument led here, and that is what the visitor reads.
+  if (order.made && !(order.made.mood === mood.key && order.made.star === star.key)) for (const [side, names, what] of [[mood, MOODS, '분위기'], [star, STARS, '악기']]) side.why = side.why.map(w => w[1] === ORDERED ? [w[0], `${ORDERED}의 ${what}`, names[side.key]] : w);
   return { mood, star };
 }
 /** The finished song that was ordered with this artist, or none. Whom the AIs name changes every week, so without an artist the sentence is read for the names the songs were ordered with. */
