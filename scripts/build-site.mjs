@@ -121,7 +121,7 @@ const allAnswers = sumOf('answers'), COLS = 79;
 const full = Math.floor(allAnswers / COLS), rest = allAnswers % COLS, high = full + (rest ? 1 : 0);
 const dots = `<svg viewBox="0 0 ${COLS * 8} ${high * 8}" role="img" aria-label="AI 답 ${num(allAnswers)}편을 네모 하나씩 그린 그림. BPM을 적은 답은 한 편도 없습니다"><defs><pattern id="one" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#5b7f75"/></pattern></defs><rect width="${COLS * 8}" height="${full * 8}" fill="url(#one)"/>${rest ? `<rect y="${full * 8}" width="${rest * 8}" height="8" fill="url(#one)"/>` : ''}</svg>`;
 const LINE = '루시 노래처럼 비 그친 뒤 자전거 타고 나가는 느낌';
-const VIDEO = 'https://youtu.be/2o7m-sCyBjs';
+const VIDEO = 'https://youtu.be/UMEjykMhqb8';
 
 /* The first HTML already answers: the same rules as the button pick a song for the example line. */
 const pickFor = (wish, reference = '') => {
