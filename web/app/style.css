@@ -96,7 +96,7 @@ input[type=range] { display: block; width: 100%; height: 48px; margin: 0; accent
 /* ---- 해설지: 이 곡을 고른 까닭과 이어서 할 일, 알림 ---- */
 .note { background: var(--paper); color: var(--ink); border: 1px solid #b7791f; border-radius: 4px; padding: var(--s3) var(--s4); margin: var(--s4) 0; } .note p { margin: var(--s1) 0; } .note button { margin-top: var(--s2); } .note.busy { border-color: var(--line); } #home > .note { margin: 0; padding: var(--s4); }
 .next { border-top: 1px solid var(--line); padding-top: var(--s3); } .note p.next { margin-top: var(--s3); }
-.todo h3, .swap h3 { font-size: 16px; margin-top: var(--s3); } .todo .row { margin: var(--s2) 0 0; } .todo .row > * { margin: 0; flex: 1 1 auto; padding-inline: 12px; }
+.todo h3, .swap h3 { font-size: 16px; margin-top: var(--s3); } .todo .row { margin: var(--s2) 0 0; } .todo .row > * { margin: 0; flex: 1 1 auto; padding-inline: 12px; } .todo .more-song { margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: 15px; }
 .meter { height: 6px; background: var(--line); margin: var(--s2) 0; } .meter i { display: block; height: 100%; background: var(--pine); transition: width .4s; }
 .steps { margin: 0; padding-left: 1.4em; color: var(--soft); } .steps li { padding: 3px 0; } .steps .now { color: var(--ink); font-weight: 500; }
 #heard { background: var(--paper); color: var(--ink); border-radius: 4px; padding: var(--s1) var(--s4) var(--s3); margin: var(--s3) 0; } #heard p { margin: 0; display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-size: 16px; }

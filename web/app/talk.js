@@ -181,7 +181,7 @@ const quoted = words => words.map(said).join(', ');
 /** The answer to one line: what was understood, what will change, and the question back. */
 export function answerHtml(r, week, list, other) {
   const a = r.artist, what = `<b>${r.steps.map(esc).join(', ')}</b>`;
-  const heard = !a ? '' : !r.words.length && !r.genre ? `이번 주 AI들의 답에 ${esc(short(a))}의 소리를 설명한 말은 없습니다. ` : `이번 주 AI들이 ${esc(short(a))}에게 쓴 말: ${r.words.length ? quoted(r.words) : '없음'}. ${r.used?.length && !r.genre && r.steps.length ? `${quoted(r.used)}에 맞춰 ` : r.genre ? `이 말로는 바꿀 것이 없어 AI들이 부른 장르 ${said(r.genre)}에 맞춥니다. ` : ''}`;
+  const heard = !a ? '' : !r.words.length && !r.genre ? `이번 주 AI들의 답에 ${esc(short(a))}의 소리를 설명한 말은 없습니다. ` : `이번 주 AI들이 ${esc(short(a))}에게 쓴 말: ${r.words.length ? quoted(r.words) : '없음'}. ${r.used?.length && !r.genre && r.steps.length ? `${quoted(r.used)}에 맞춰 ` : r.genre ? `이 말로는 바꿀 것이 없어 AI들이 추천한 장르 ${said(r.genre)}에 맞춥니다. ` : ''}`;
   const src = a?.slug ? `<p class="src">출처: ${pageOf(a)}, ${day(week)}</p>` : '';
   const more = `${r.say.map(esc).join(' ')}${other ? ` <a href="${other.href}" data-play="${esc(other.id)}">${esc(other.star)}${josa(other.star, '이/가')} 주인공인 “${esc(other.title)}” 듣기</a>` : ''}`;
   if (r.steps.length) return `<p>${heard}${what}. 이렇게 바꿔 볼까요?${more ? ` ${more}` : ''}</p><div class="deck-row"><button type="button" class="go" data-yes>네, 다시 연주</button><button type="button" data-no>다르게</button></div>${src}`;

@@ -29,14 +29,14 @@ const GENRE = {
 };
 const NOT = /^[가-힣]{0,3}\s*(?:거|것|건)?\s*(?:소리)?\s*(?:말고|빼|없이|없는|없게|싫|줄여|줄이|않|아닌|아니|지 말|덜)/;
 
-export const ORDERED = '이 가수를 참고해 쓴 노래';
+export const ORDERED = '이 가수를 참고해 쓴 노래', GENRED = 'AI들이 추천한 장르';
 /** Every sign for one side of the choice: [weight, where it was found, the word]. A word that is turned down counts against it. */
 function signs(kind, { wish = '', words = [], genres = [], genre = '', heard = null, made = null }) {
   const out = [];
   for (const [list, weight] of [[WISH, 3], [SCENE, 2]]) if (list[kind]) for (const m of wish.matchAll(new RegExp(list[kind], 'gi'))) out.push([NOT.test(wish.slice(m.index + m[0].length)) ? -weight : weight, '적은 말', (list === WISH && MOODS[kind] ? wish.slice(m.index).match(new RegExp(`^${m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[가-힣]{0,3}(?![가-힣])`))?.[0] || m[0] : m[0]).trim()]);
   for (const w of words) if (SAID[kind].includes(w)) out.push([1, 'AI들이 쓴 말', w]);
   const near = genres.find(g => GENRE[g]?.indexOf(kind, 1) > 0);      // once, however many of the kinds agree: what was said about the sound weighs more
-  if (near) out.push([.5, 'AI들이 부른 장르', GENRE[near][0]]);
+  if (near) out.push([.5, GENRED, GENRE[near][0]]);
   if (GENRE[genre]?.indexOf(kind, 1) > 0) out.push([2, '고른 장르', GENRE[genre][0]]);
   if (made && (made.mood === kind || made.star === kind)) out.push([2, ORDERED, made.title]);
   if (heard?.ok) {
@@ -64,7 +64,8 @@ export function choose(order) {
 export function another(choice, order, ready, now) {
   if (choice.star.why.some(w => w[1] === '적은 말') || !choice.mood.why.some(w => w[1] === '적은 말')) return choice;
   const next = Object.keys(STARS).filter(k => k !== choice.star.key && ready.some(s => s.mood === choice.mood.key && s.star === k && s !== now)).map(k => ({ k, s: signs(k, { ...order, made: null }).filter(s => s[0] > 0) })).sort((a, b) => b.s.reduce((x, y) => x + y[0], 0) - a.s.reduce((x, y) => x + y[0], 0))[0];
-  return next ? { mood: choice.mood, star: { key: next.k, why: [...next.s, [1, '처음 놓인 노래와 다르게 고른 악기', STARS[next.k]]] } } : choice;
+  const mood = { ...choice.mood, why: choice.mood.why.map(w => w[1] === ORDERED ? [w[0], `${ORDERED}의 분위기`, MOODS[choice.mood.key]] : w) };      // another song plays now
+  return next ? { mood, star: { key: next.k, why: [...next.s, [1, '처음 놓인 노래와 다르게 고른 악기', STARS[next.k]]] } } : choice;
 }
 /** The finished song that was ordered with this artist, or none. Whom the AIs name changes every week, so without an artist the sentence is read for the names the songs were ordered with. */
 export const madeFor = (artist, ready, wish = '') => { const name = (artist || wish && asked(wish, ready.filter(s => s.reference).map(s => ({ name: s.reference }))))?.name; return name && ready.find(s => s.reference === name) || null; };
@@ -155,9 +156,11 @@ export function nextUp(artist, artists) {
   return far.sort((a, b) => close(b) - close(a) || /^[가-힣]/.test(b.name) - /^[가-힣]/.test(a.name) || b.shared.length - a.shared.length || (a.name < b.name ? -1 : 1));
 }
 export const tryNext = (artist, artists) => nextUp(artist, artists)[0] || null;
+/** The signs worth reading. A genre counts for so little that it is named only when nothing else led there. */
+export const main = why => why.some(w => w[1] !== GENRED) ? why.filter(w => w[1] !== GENRED) : why;
 export function reason({ key, why }, names) {
   if (!why.length) return `단서가 없어 ${names[key]}${/[가-힣]$/.test(names[key]) && (names[key].charCodeAt(names[key].length - 1) - 0xac00) % 28 ? '으로' : '로'} 골랐습니다`;
   const by = new Map();
-  for (const [, from, word] of why) by.set(from, [...new Set([...(by.get(from) || []), word])]);
-  return `${[...by].map(([from, words]) => `${from} ${words.slice(0, 3).map(w => `“${w}”`).join(' ')}`).join(', ')}`;
+  for (const [, from, word] of main(why)) by.set(from, [...new Set([...(by.get(from) || []), word])]);
+  return [...by].map(([from, words]) => from.startsWith(ORDERED) ? from : `${from} ${words.slice(0, 3).map(w => `“${w}”`).join(' ')}`).join(', ');
 }
